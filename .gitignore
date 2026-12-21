@@ -1,0 +1,10 @@
+# Reference clones for study only (clean-room: read, never copy)
+scratch/
+# Local
+.env
+.venv/
+__pycache__/
+node_modules/
+dist/
+.claude/worktrees/
+.claude/settings.local.json

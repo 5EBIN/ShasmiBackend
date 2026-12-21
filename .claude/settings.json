@@ -1,0 +1,11 @@
+{
+  "hooks": {
+    "Stop": [
+      { "hooks": [ { "type": "command", "command": "pnpm -s check:changed || exit 2" } ] }
+    ],
+    "PreToolUse": [
+      { "matcher": "Edit|Write",
+        "hooks": [ { "type": "command", "command": "node scripts/guard-paths.mjs" } ] }
+    ]
+  }
+}
