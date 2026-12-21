@@ -178,3 +178,36 @@ Project-scoped routes for estimate work, global routes for libraries (all four w
 - `/settings`, `/admin/{users,roles,audit}`
 - A project route guard (like OCE `ProjectRouteGate`) that loads project context and permissions once;
   redirects for renamed routes (like BinaaCost).
+
+## Excel import/export: how the references do it (added 2026-12-22)
+
+Finding: every reference and Candy keep the bill in their own store. Excel is only an exchange format at the edges, never the engine. Ideas only, clean-room: no code copied.
+
+**Candy (public docs):** Bill Importer takes a pasted or loaded Excel bill. A column dialog marks item no / description / unit / qty, the bill comes in as one long page, and page breaks are set afterwards. It also takes delimited/text files and other BOQ software. Export is an "export to Excel" button on documents and reports, as values only.
+
+**OpenConstructionERP (AGPL, ideas only)** `backend/app/modules/boq/`
+- `importers/excel.py`: one pure parser with no DB. It finds the header row within the first N rows, handles two-row headers, maps columns by multilingual alias, and lets users override the mapping. It sniffs xlsx/xls/csv by file signature, not extension, and handles thousands separators per locale. It finds the item sheets and skips hidden or empty ones, splits out summary/total rows so they aren't imported as items, and infers classification (NRM / MasterFormat codes) from the codes. Errors and warnings are reported per row, with a dry-run mode.
+- `exporters/source_workbook.py`: writes quantities, rates and totals back into the client's own workbook. Lines are matched by item no, and styles, merges and other sheets are kept. Cells holding formulas are never overwritten.
+- `roundtrip.py`: every export carries a hidden "Position ID" column and a meta sheet. On re-import, each row is an update (its id belongs to this BOQ), a create (blank id) or flagged (foreign or duplicate id, never allowed to change data). Rows missing from the file are reported, and deleting them is opt-in.
+- `exchange_fidelity.py`: a report of what was lost in an import or export (truncated text, rounded values, unmapped units, lost hierarchy, markup not representable). It's checked by reading the exported file back and diffing it.
+- `core/upload_guards.py`: rejects xlsx "zip bombs" by capping the decompressed size, because openpyxl expands whole sheets in memory.
+
+**Open Calc Studio (LGPL-3; the xlsx lib is SheetJS)** `src/services/`
+- `importers/safeWorkbook.ts`: hard limits on bytes, expanded bytes, rows, columns, cells and zip entries. It detects workbooks saved without calculated formula values, where cached values are missing, and warns instead of reading zeros.
+- `importers/genericTabularImporter.ts`: parse, then auto-detect the mapping from headers, then a mapping dialog, then build. There's a per-cell issue summary (Excel errors, uncalculated formulas) before commit, and the logic is pure and testable apart from the UI.
+- `excel/excelLinkService.ts`: links individual cost items to Excel cells with an "update all links" action. Known bug 79: the used range doesn't always start at A1, so add the sheet origin offset to get real addresses.
+- `export/inschrijfstaatExporter.ts`: exports to a fixed national tender form layout with typed rows (data / subtotal / total).
+
+**BinaaCost:** CSV only (papaparse) for project costs and the cost library. No xlsx.
+
+**Bidwright (AGPL, ideas only):** an xlsx viewer/editor inside its workspace, and org-level import/export. Not BOQ-centric.
+
+### Rules for Shasmi
+1. Postgres is the source of truth. Excel goes in through the import wizard, out through exporters, and never acts as a live store.
+2. Import pipeline: guard (size, zip bomb, signature) → pick sheets → find the header row → auto-map columns plus user override, saved as a reusable mapping template per client → split out summary/total rows → preview with per-row and per-cell issues (formula with no cached value, Excel errors, locale numbers) → land it as a draft revision and review it in revision diff → apply. Quantities are parsed straight to Decimal, never float.
+3. Exports, using openpyxl (MIT):
+   a. The three prints as xlsx: Client BOQ, Advanced/RA book and Net resource list, all from the same queries and reconciling to the cent.
+   b. Write back into the client's original workbook: fill qty, rate and amount by item no, keep their formulas and styles, and never overwrite a formula cell.
+   c. Round-trip export with hidden row ids, so re-imported edits become updates, and foreign ids are rejected.
+4. A fidelity report on every exchange: what was rounded, truncated or dropped, checked by reading the file back.
+5. Schema gaps to add: `import_mappings` (saved column maps per client/template), `import_jobs` (file, status, issues JSON), `boq_items.source_ref` (sheet / row / original item no, for write-back), and an export audit record.
