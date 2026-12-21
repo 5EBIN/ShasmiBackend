@@ -75,3 +75,9 @@ Commands: `make check` (ruff, mypy --strict, pytest both profiles, vitest, tsc, 
 - Auth: verify Supabase JWT via cached JWKS; desktop-lite server does no auth management.
 - Every route: `authz.require(...)`; every write: audit event in the same transaction.
 - Money and quantities: `Decimal` only; the front end never calculates totals.
+
+## Clean-room rule for scratch/ (21 Dec 2026)
+- `scratch/` holds read-only shallow clones of other estimating apps (several AGPL/GPL/LGPL). Gitignored.
+- Read them for ideas only. Never copy, paste, translate or adapt their code, schemas or tests into Shasmi.
+- Never install, build or run anything from `scratch/`.
+- Work from `docs/reference-study.md` (behaviour in our own words + file paths), then write and test our own code.
