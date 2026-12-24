@@ -10,6 +10,7 @@ from uuid import UUID
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from shasmi.platform.authz.admin import scope_resource
 from shasmi.platform.authz.grants import Grant, Resource, effective_keys
 from shasmi.platform.authz.policies import Policy
 
@@ -24,26 +25,30 @@ __all__ = [
     "resolve_project",
 ]
 
+# unit_path = the scope node's unit: the unit itself for UNIT grants, the project's unit for PROJECT,
+# PACKAGE and BILL grants, so a UNIT grant above them is seen to cover them (scope-tree rule).
 _GRANTS = text("""
 SELECT a.role_id, a.scope_kind, a.scope_id, a.scope_project_id, a.valid_until, r.audience,
-       u.path::text AS unit_path,
+       coalesce(u.path, pu.path)::text AS unit_path,
        coalesce(array_agg(rp.permission_key) FILTER (WHERE rp.permission_key IS NOT NULL), '{}') AS perms
   FROM shasmi.role_assignments a
   JOIN shasmi.roles r ON r.id = a.role_id AND r.org_id = a.org_id
   LEFT JOIN shasmi.role_permissions rp ON rp.role_id = a.role_id
   LEFT JOIN shasmi.org_units u ON a.scope_kind = 'UNIT' AND u.id = a.scope_id AND u.org_id = a.org_id
+  LEFT JOIN shasmi.unit_projects up ON up.org_id = a.org_id AND up.member_project = a.scope_project_id
+  LEFT JOIN shasmi.org_units pu ON pu.id = up.unit_id AND pu.org_id = a.org_id
  WHERE a.org_id = :org AND a.user_id = :user AND a.revoked_at IS NULL AND a.deleted_at IS NULL
    AND a.valid_from <= now() AND (a.valid_until IS NULL OR a.valid_until > now())
- GROUP BY a.id, a.role_id, a.scope_kind, a.scope_id, a.scope_project_id, a.valid_until, r.audience, u.path
+ GROUP BY a.id, a.role_id, a.scope_kind, a.scope_id, a.scope_project_id, a.valid_until, r.audience,
+          u.path, pu.path
 """)
 _DELEGATIONS = text("""
-SELECT d.from_user_id, d.scope_kind, d.scope_id, d.permission_keys, d.valid_until, u.path::text AS unit_path,
-       CASE d.scope_kind
-         WHEN 'PACKAGE' THEN (SELECT k.project_id FROM shasmi.packages k WHERE k.id = d.scope_id)
-         WHEN 'BILL' THEN (SELECT n.project_id FROM shasmi.boq_nodes n WHERE n.id = d.scope_id) END
-       AS scope_project_id
+SELECT d.from_user_id, d.scope_kind, d.scope_id, d.scope_project_id, d.permission_keys, d.valid_until,
+       coalesce(u.path, pu.path)::text AS unit_path
   FROM shasmi.delegations d
-  LEFT JOIN shasmi.org_units u ON d.scope_kind = 'UNIT' AND u.id = d.scope_id
+  LEFT JOIN shasmi.org_units u ON d.scope_kind = 'UNIT' AND u.id = d.scope_id AND u.org_id = d.org_id
+  LEFT JOIN shasmi.unit_projects up ON up.org_id = d.org_id AND up.member_project = d.scope_project_id
+  LEFT JOIN shasmi.org_units pu ON pu.id = up.unit_id AND pu.org_id = d.org_id
  WHERE d.org_id = :org AND d.to_user_id = :user AND d.revoked_at IS NULL AND d.deleted_at IS NULL
    AND d.valid_until > now()
 """)
@@ -96,14 +101,7 @@ def load_grants(s: Session, org: UUID, user: UUID) -> tuple[Grant, ...]:
     grants = _own_grants(s, org, user)
     for d in s.execute(_DELEGATIONS, {"org": org, "user": user}).all():
         lent = _grant(org, d, frozenset(d.permission_keys), role=None, by=d.from_user_id)
-        node = Resource(
-            org,
-            project_id=lent.scope_project_id or (d.scope_id if d.scope_kind == "PROJECT" else None),
-            unit_path=d.unit_path,
-            package_id=d.scope_id if d.scope_kind == "PACKAGE" else None,
-            bill_id=d.scope_id if d.scope_kind == "BILL" else None,
-        )
-        held = effective_keys(_own_grants(s, org, d.from_user_id), node)
+        held = effective_keys(_own_grants(s, org, d.from_user_id), scope_resource(lent))
         if held & lent.permissions:
             grants.append(_grant(org, d, held & lent.permissions, role=None, by=d.from_user_id))
     return tuple(grants)

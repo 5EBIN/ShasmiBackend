@@ -16,6 +16,7 @@ from shasmi.platform import audit, jobs
 from shasmi.platform.audit import CLOUD_CHAIN, ChainBreak
 from shasmi.platform.authz.decide import Decision
 from shasmi.platform.bus import CommandBus, CommandResult, IdempotentRequest, expect_version
+from shasmi.platform.db.engine import make_sessions
 from shasmi.platform.envelope import Command, Event
 from shasmi.platform.idempotency import request_hash
 from shasmi.platform.uow import Runtime, UnitOfWork, transaction
@@ -254,3 +255,40 @@ def test_jobs_run_only_after_commit_and_recheck_permission(
             {"o": world.org},
         ).all()
     assert [r.status for r in rows] == ["DONE", "FAILED"]
+
+
+def test_worker_pass_finds_jobs_across_orgs_and_skips_departed_members(
+    admin_engine: Engine, worker_engine: Engine, rt: Runtime, clock: FakeClock
+) -> None:
+    worlds = []
+    for _ in range(2):
+        w = World(admin_engine)
+        w.sql("INSERT INTO orgs (id, name, currency) VALUES (:o, 'w', 'AED')", o=w.org)
+        w.sql("INSERT INTO org_settings (org_id) VALUES (:o)", o=w.org)
+        w.user("qs")
+        w.user("gone")
+        w.role("RAISE", "variation.raise")
+        p = w.project("J1")
+        w.grant("qs", "RAISE", "PROJECT", p)
+        w.grant("gone", "RAISE", "PROJECT", p)
+        for name, kind in (("qs", "recalc"), ("qs", "mystery"), ("gone", "recalc")):
+            transaction(
+                rt, caller(w, name), lambda u, k=kind, pp=p: u.enqueue(k, {}, project_id=pp), commit=True
+            )
+        w.sql("UPDATE org_memberships SET status = 'SUSPENDED' WHERE user_id = :u", u=w.users["gone"])
+        worlds.append(w)
+
+    worker = Runtime(make_sessions(worker_engine), clock)
+    handlers = {"recalc": jobs.JobHandler("variation.raise", lambda u, j: None)}
+    first = jobs.run_due(worker, handlers)
+    assert first.get("DONE", 0) + first.get("FAILED", 0) >= 2 and first.get("SKIPPED", 0) == 2
+    second = jobs.run_due(worker, handlers)
+    with admin_engine.connect() as c:
+        rows = c.execute(
+            text("SELECT j.org_id, j.kind, j.status FROM shasmi.jobs j WHERE j.org_id = ANY(:o)"),
+            {"o": [w.org for w in worlds]},
+        ).all()
+    done = sorted((r.kind, r.status) for r in rows)
+    assert done.count(("recalc", "DONE")) == 2 and done.count(("mystery", "FAILED")) == 2
+    assert done.count(("recalc", "QUEUED")) == 2  # departed members' jobs wait for an admin
+    assert second.get("SKIPPED", 0) == 2

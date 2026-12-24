@@ -58,7 +58,7 @@ class Grant:
     permissions: frozenset[str]
     role_id: UUID | None = None  # None for a delegation
     audience: Literal["INTERNAL", "EXTERNAL"] = "INTERNAL"
-    unit_path: str | None = None  # UNIT grants: the unit's path
+    unit_path: str | None = None  # the scope node's unit: the unit itself (UNIT) or the project's unit
     scope_project_id: UUID | None = None  # PACKAGE and BILL grants: their project
     valid_until: datetime | None = None
     delegated_by: UUID | None = None

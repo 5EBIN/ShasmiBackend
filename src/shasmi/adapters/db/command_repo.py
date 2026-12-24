@@ -22,6 +22,7 @@ __all__ = [
     "job_finish",
     "job_heartbeat",
     "job_insert",
+    "job_owners",
     "outbox_insert",
     "outbox_mark_published",
     "outbox_pending",
@@ -69,6 +70,7 @@ UPDATE shasmi.jobs SET status = 'RUNNING', locked_until = :lease, attempts = att
               ORDER BY run_after, id LIMIT 1 FOR UPDATE SKIP LOCKED)
 RETURNING id, project_id, kind, payload, requested_by, attempts
 """)
+_JOB_OWNERS = text("SELECT org_id, requested_by FROM shasmi_priv.claimable_job_owners(:now, :limit)")
 _JOB_BEAT = text(
     "UPDATE shasmi.jobs SET locked_until = :lease WHERE id = :id AND org_id = :org AND status = 'RUNNING'"
 )
@@ -128,6 +130,11 @@ def job_insert(s: Session, row: dict[str, Any]) -> None:
 def job_claim(s: Session, org: UUID, user: UUID, now: datetime, lease: datetime) -> dict[str, Any] | None:
     """Claim the user's next ready job (or one whose lease ran out) with SKIP LOCKED."""
     return first_row(s, _JOB_CLAIM, {"org": org, "user": user, "now": now, "lease": lease})
+
+
+def job_owners(s: Session, now: datetime, limit: int) -> list[tuple[UUID, UUID]]:
+    """(org, requester) pairs with claimable jobs; only shasmi_worker may call it (migration 0004)."""
+    return [(r.org_id, r.requested_by) for r in s.execute(_JOB_OWNERS, {"now": now, "limit": limit}).all()]
 
 
 def job_heartbeat(s: Session, org: UUID, job: UUID, lease: datetime) -> None:

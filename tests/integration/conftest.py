@@ -25,6 +25,7 @@ from shasmi.ports.fakes import FakeClock
 
 ROOT = Path(__file__).resolve().parents[2]
 APP_ROLE = "shasmi_api_it"
+WORKER_ROLE = "shasmi_worker_it"
 APP_PASSWORD = "it-only-" + uuid.uuid4().hex  # random per run; throwaway server
 
 
@@ -57,6 +58,8 @@ def admin_engine() -> Iterator[Engine]:
         if not c.execute(text("SELECT 1 FROM pg_roles WHERE rolname = :r"), {"r": APP_ROLE}).first():
             c.execute(text(f"CREATE ROLE {APP_ROLE} LOGIN IN ROLE shasmi_app"))
         c.execute(text(f"ALTER ROLE {APP_ROLE} PASSWORD '{APP_PASSWORD}'"))
+        if not c.execute(text("SELECT 1 FROM pg_roles WHERE rolname = :r"), {"r": WORKER_ROLE}).first():
+            c.execute(text(f"CREATE ROLE {WORKER_ROLE} LOGIN IN ROLE shasmi_worker"))
     yield eng
     eng.dispose()
     with root.connect() as c:
@@ -68,6 +71,14 @@ def admin_engine() -> Iterator[Engine]:
 def app_engine(admin_engine: Engine) -> Iterator[Engine]:
     url = admin_engine.url.set(username=APP_ROLE, password=APP_PASSWORD)
     eng = make_engine(DbConfig(url.render_as_string(hide_password=False), pool_size=4, max_overflow=2))
+    yield eng
+    eng.dispose()
+
+
+@pytest.fixture(scope="session")
+def worker_engine(admin_engine: Engine) -> Iterator[Engine]:
+    url = admin_engine.url.set(username=WORKER_ROLE)
+    eng = make_engine(DbConfig(url.render_as_string(hide_password=False), pool_size=2, max_overflow=1))
     yield eng
     eng.dispose()
 

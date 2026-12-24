@@ -114,12 +114,8 @@ def test_delegation_lends_only_what_the_giver_holds(world: World, rt: Runtime) -
     world.user("boss")
     world.user("deputy")
     world.role("PREP", "ipc.prepare")
-    world.role("VIEW", "cost.net.read")
     p1 = world.project("L1")
-    world.grant("boss", "PREP", "PROJECT", p1)
-    world.grant(
-        "deputy", "VIEW", "PROJECT", p1
-    )  # visibility: the DB's visible_project_ids() has no delegations yet
+    world.grant("boss", "PREP", "PROJECT", p1)  # 0004: the delegation alone makes the project visible
     world.sql(
         "INSERT INTO delegations (id, org_id, from_user_id, to_user_id, scope_kind, scope_id, "
         "permission_keys, "
@@ -154,3 +150,56 @@ def test_lock_timeout_is_409_locked(world: World, rt: Runtime, admin_engine: Eng
             transaction(rt, caller(world, "a"), edit)
         assert e.value.problem_type is ProblemType.CONFLICT_LOCKED
         holder.execute(text("ROLLBACK"))
+
+
+def _delegate(world: World, giver: str, to: str, kind: str, scope: object, *keys: str) -> None:
+    world.sql(
+        "INSERT INTO delegations (id, org_id, from_user_id, to_user_id, scope_kind, scope_id, "
+        "permission_keys, valid_until, reason) "
+        "VALUES (gen_random_uuid(), :o, :a, :b, :k, :s, :keys, now() + interval '1 day', 'x')",
+        o=world.org,
+        a=world.users[giver],
+        b=world.users[to],
+        k=kind,
+        s=scope,
+        keys=list(keys),
+    )
+
+
+def test_unit_grant_holder_can_delegate_a_project_under_the_unit(world: World, rt: Runtime) -> None:
+    """Scope-tree rule: a UNIT grant covers the projects below it, so its holder can lend a key on one
+    of them; a project in a sibling unit gives nothing. (Python side; the deputy also has a view grant
+    so this doesn't depend on the database's visibility function.)"""
+    world.user("head")
+    world.user("dep")
+    world.role("PREP", "ipc.prepare")
+    world.role("VIEW", "cost.net.read")
+    dxb, auh = world.unit("uae.dxb"), world.unit("uae.auh")
+    p_in, p_out = world.project("U1", dxb), world.project("U2", auh)
+    world.grant("head", "PREP", "UNIT", dxb)
+    world.grant("dep", "VIEW", "PROJECT", p_in)
+    world.grant("dep", "VIEW", "PROJECT", p_out)
+    _delegate(world, "head", "dep", "PROJECT", p_in, "ipc.prepare")
+    _delegate(world, "head", "dep", "PROJECT", p_out, "ipc.prepare")
+    with UnitOfWork(rt, caller(world, "dep")) as uow:
+        assert uow.require("ipc.prepare", uow.project(p_in)).allowed
+        with pytest.raises(ShasmiError):
+            uow.require("ipc.prepare", uow.project(p_out))
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason="needs the giver_holds() UNIT-over-project fix in the next migration "
+    "(SQL in project files shasmi/t2/giver_holds_unit_fix.sql); remove this mark when it lands",
+)
+def test_unit_grant_delegation_makes_the_project_visible_in_the_database(world: World, rt: Runtime) -> None:
+    """Database side of the same rule: shasmi.giver_holds() must see the UNIT grant over the project."""
+    world.user("head")
+    world.user("dep")
+    world.role("PREP", "ipc.prepare")
+    dxb = world.unit("uae.dxb")
+    p_in = world.project("V1", dxb)
+    world.grant("head", "PREP", "UNIT", dxb)
+    _delegate(world, "head", "dep", "PROJECT", p_in, "ipc.prepare")
+    with UnitOfWork(rt, caller(world, "dep")) as uow:
+        assert uow.require("ipc.prepare", uow.project(p_in)).allowed

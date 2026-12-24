@@ -16,11 +16,12 @@ from typing import Any
 from uuid import UUID
 
 from shasmi.adapters.db import command_repo
-from shasmi.core.problems import ShasmiError
+from shasmi.core.problems import ProblemType, ShasmiError
 from shasmi.platform.authz.grants import Resource
-from shasmi.platform.uow import UnitOfWork
+from shasmi.platform.envelope import ActorKind
+from shasmi.platform.uow import Caller, Runtime, UnitOfWork, transaction
 
-__all__ = ["Job", "claim", "publish_outbox", "run_claimed"]
+__all__ = ["Job", "JobHandler", "claim", "publish_outbox", "run_claimed", "run_due"]
 
 LEASE = timedelta(minutes=10)  # matches shasmi_worker's statement_timeout
 
@@ -99,3 +100,49 @@ def publish_outbox(
         if done:
             command_repo.outbox_mark_published(uow.session, uow.caller.org_id, done, uow.now())
     return len(done)
+
+
+@dataclass(frozen=True, slots=True)
+class JobHandler:
+    """How to run one job kind: the permission re-checked at run time and the work itself."""
+
+    permission: str
+    work: Callable[[UnitOfWork, Job], str | None]
+
+
+def _run_one(uow: UnitOfWork, handlers: Mapping[str, JobHandler]) -> str | None:
+    job = claim(uow)
+    if job is None:
+        return None
+    h = handlers.get(job.kind)
+    if h is None:
+        command_repo.job_finish(
+            uow.session,
+            {"org": job.org_id, "id": job.id, "at": uow.now(), "status": "FAILED", "error": "unknown kind"},
+        )
+        return "FAILED"
+    return run_claimed(uow, job, h.permission, h.work)
+
+
+def run_due(rt: Runtime, handlers: Mapping[str, JobHandler], limit: int = 100) -> dict[str, int]:
+    """One worker pass. `rt` must use the worker login (a member of shasmi_worker).
+
+    Asks shasmi_priv.claimable_job_owners() which (org, requester) pairs have work (it reveals no
+    payloads), then for each pair binds that org and user, exactly as a request would, so RLS and the
+    membership check apply, and claims and runs one job in its own committed transaction. A requester
+    who is no longer an active member is skipped (their jobs stay queued for an admin to cancel).
+    """
+    with rt.sessions.begin() as s:
+        owners = command_repo.job_owners(s, rt.clock.now(), limit)
+    counts: dict[str, int] = {}
+    for org, user in owners:
+        caller = Caller(org, user, kind=ActorKind.WORKER)
+        try:
+            status = transaction(rt, caller, lambda u: _run_one(u, handlers), commit=True)
+        except ShasmiError as exc:
+            if exc.problem_type is not ProblemType.AUTHZ_DENIED:
+                raise
+            status = "SKIPPED"
+        if status is not None:
+            counts[status] = counts.get(status, 0) + 1
+    return counts

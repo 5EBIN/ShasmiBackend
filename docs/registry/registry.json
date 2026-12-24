@@ -303,6 +303,18 @@
    "exported": true
   },
   {
+   "id": "py:shasmi.adapters.db.command_repo.job_owners",
+   "lang": "py",
+   "kind": "function",
+   "name": "job_owners",
+   "qualname": "shasmi.adapters.db.command_repo.job_owners",
+   "module": "shasmi.adapters.db.command_repo",
+   "file": "src/shasmi/adapters/db/command_repo.py",
+   "signature": "(s: Session, now: datetime, limit: int) -> list[tuple[UUID, UUID]]",
+   "doc": "(org, requester) pairs with claimable jobs; only shasmi_worker may call it (migration 0004).",
+   "exported": true
+  },
+  {
    "id": "py:shasmi.adapters.db.command_repo.outbox_insert",
    "lang": "py",
    "kind": "function",
@@ -2727,7 +2739,7 @@
    "module": "shasmi.platform.authz.admin",
    "file": "src/shasmi/platform/authz/admin.py",
    "signature": "(a: Grant, b: Grant) -> bool",
-   "doc": "a's scope node is b's node or below it. Units need the project's unit path, so a UNIT grant is",
+   "doc": "a's scope node is b's node or below it. A project-level grant whose unit isn't known is treated",
    "exported": false
   },
   {
@@ -2775,7 +2787,7 @@
    "module": "shasmi.platform.authz.admin",
    "file": "src/shasmi/platform/authz/admin.py",
    "signature": "(g: Grant) -> Resource",
-   "doc": "The scope node of a grant, as a Resource.",
+   "doc": "The scope node of a grant, as a Resource (with its unit path, so UNIT grants above it cover it).",
    "exported": true
   },
   {
@@ -3607,6 +3619,30 @@
    "exported": true
   },
   {
+   "id": "py:shasmi.platform.jobs.JobHandler",
+   "lang": "py",
+   "kind": "class",
+   "name": "JobHandler",
+   "qualname": "shasmi.platform.jobs.JobHandler",
+   "module": "shasmi.platform.jobs",
+   "file": "src/shasmi/platform/jobs.py",
+   "signature": "",
+   "doc": "How to run one job kind: the permission re-checked at run time and the work itself.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.platform.jobs._run_one",
+   "lang": "py",
+   "kind": "function",
+   "name": "_run_one",
+   "qualname": "shasmi.platform.jobs._run_one",
+   "module": "shasmi.platform.jobs",
+   "file": "src/shasmi/platform/jobs.py",
+   "signature": "(uow: UnitOfWork, handlers: Mapping[str, JobHandler]) -> str | None",
+   "doc": "",
+   "exported": false
+  },
+  {
    "id": "py:shasmi.platform.jobs.claim",
    "lang": "py",
    "kind": "function",
@@ -3640,6 +3676,18 @@
    "file": "src/shasmi/platform/jobs.py",
    "signature": "(uow: UnitOfWork, job: Job, permission: str, work: Callable[[UnitOfWork, Job], str | None], retry_in: timedelta=timedelta(minutes=1)) -> str",
    "doc": "Re-check `permission`, run `work` (returns an optional result storage key) and record the end state.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.platform.jobs.run_due",
+   "lang": "py",
+   "kind": "function",
+   "name": "run_due",
+   "qualname": "shasmi.platform.jobs.run_due",
+   "module": "shasmi.platform.jobs",
+   "file": "src/shasmi/platform/jobs.py",
+   "signature": "(rt: Runtime, handlers: Mapping[str, JobHandler], limit: int=100) -> dict[str, int]",
+   "doc": "One worker pass. `rt` must use the worker login (a member of shasmi_worker).",
    "exported": true
   },
   {
