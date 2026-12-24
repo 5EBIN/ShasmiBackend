@@ -1,0 +1,42 @@
+[project]
+name = "shasmi"
+version = "0.0.1"
+description = "Shasmi construction estimating: Python core, cloud and desktop-lite profiles"
+requires-python = ">=3.13"
+dependencies = [
+  "pydantic>=2.12",
+  "fastapi>=0.128",
+  "starlette>=0.49",          # explicit floor past the known Starlette vulnerabilities
+  "sqlalchemy>=2.1",
+  "alembic>=1.16",
+  "psycopg[binary]>=3.2",
+  "uvicorn>=0.32",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "hypothesis>=6", "ruff>=0.8", "mypy>=1.13", "pip-audit>=2.7", "httpx>=0.28"]
+
+[tool.pytest.ini_options]
+pythonpath = ["backend/src"]
+testpaths = ["backend/tests"]
+addopts = "-q"
+filterwarnings = ["error", "ignore:Using `httpx` with `starlette.testclient` is deprecated"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py313"
+src = ["backend/src", "backend/tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "PL", "RUF", "DTZ"]
+ignore = ["PLR2004", "S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"backend/tests/**" = ["S", "PLR"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+mypy_path = "backend/src"
+packages = ["shasmi"]
+plugins = ["pydantic.mypy"]

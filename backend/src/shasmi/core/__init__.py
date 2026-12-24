@@ -1,0 +1,1 @@
+"""Shasmi package."""
