@@ -19,6 +19,24 @@ import fnmatch, json, os, re, subprocess, sys
 from pathlib import Path
 
 args = sys.argv[1:]
+if args[:1] == ["--selftest"]:
+    # Waiver rules (same as stack_gate/electron_gate): a G line without '# reason' is a G0 finding and
+    # is not applied; '*' and '?' stay inside one folder, '**' crosses folders.
+    import tempfile
+    wf = "on: push\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo ${{ github.event.issue.title }}\n"
+    with tempfile.TemporaryDirectory() as t:
+        tp = Path(t)
+        for rel, text in {"tools/gate-allow.txt": "G2 .github/*  # too broad: must not reach workflows/\nG2 .github/workflows/b.yml\n"
+                                                  "G2 .github/**/c.yml  # '**' crosses folders\n",
+                          ".github/workflows/a.yml": wf, ".github/workflows/b.yml": wf, ".github/workflows/c.yml": wf}.items():
+            (tp / rel).parent.mkdir(parents=True, exist_ok=True)
+            (tp / rel).write_text(text)
+        out = subprocess.run([sys.executable, "-I", __file__, t], capture_output=True, text=True).stdout
+    want = {"G0   tools/gate-allow.txt:2": True, "G2   .github/workflows/a.yml": True,
+            "G2   .github/workflows/b.yml": True, "G2   .github/workflows/c.yml": False}
+    miss = [k for k, v in want.items() if (k in out) != v]
+    print("ci_gate selftest " + ("PASS" if not miss else f"FAIL {miss}\n{out}"))
+    sys.exit(1 if miss else 0)
 if not args or args[0].startswith("-"):
     print(__doc__); sys.exit(64)
 ROOT = Path(args[0]).resolve()
@@ -26,10 +44,21 @@ opt = lambda k: (args[args.index(k) + 1] if k in args and args.index(k) + 1 < le
 findings, warns = [], []
 allow = []
 af = ROOT / "tools" / "gate-allow.txt"
+def glob_match(r, g):
+    """Waiver glob: '*' and '?' stay inside one folder, '**' crosses folders (fnmatch's '*' crosses '/')."""
+    rx = "".join(".*" if t == "**" else "[^/]*" if t == "*" else "[^/]" if t == "?" else re.escape(t)
+                 for t in re.split(r"(\*\*|\*|\?)", g) if t)
+    return re.fullmatch(rx, r.replace("\\", "/")) is not None
+
 if af.exists():
-    for ln in af.read_text().splitlines():
-        p = ln.split("#")[0].split()
-        if len(p) >= 2 and "#" in ln:  # a waiver needs a reason
+    for n, ln in enumerate(af.read_text().splitlines(), 1):
+        body, _, reason = ln.partition("#")
+        p = body.split()
+        if len(p) >= 2:
+            if not reason.strip():  # a waiver needs a reason; G lines without one are a finding, never applied
+                if re.fullmatch(r"G\d+", p[0]):
+                    findings.append(f"G0   tools/gate-allow.txt:{n}  waiver without '# reason': {ln.strip()}")
+                continue
             allow.append((p[0], p[1]))
 
 def rel(p):
@@ -38,7 +67,7 @@ def rel(p):
 
 def bad(rule, where, msg, warn=False):
     r = rel(where)
-    if any(rule == a and fnmatch.fnmatch(r, g) for a, g in allow): return
+    if any(rule == a and glob_match(r, g) for a, g in allow): return
     (warns if warn else findings).append(f"{rule:4} {r}  {msg}")
 
 def read(p):

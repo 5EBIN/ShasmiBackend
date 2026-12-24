@@ -10,24 +10,50 @@ lines "CHECK_ID path-glob  # reason + ADR".
 import ast, fnmatch, json, re, sys
 from pathlib import Path
 
+if sys.argv[1:2] == ["--selftest"]:
+    # Waiver rules: no reason -> finding and not applied; "dir/*" covers only files directly in dir.
+    import subprocess, tempfile
+    with tempfile.TemporaryDirectory() as t:
+        tp = Path(t)
+        for rel, text in {"tools/gate-allow.txt": "S6 tools/gates/*  # gate source quotes the patterns\nS6 apps/x.ts\n",
+                          "tools/gates/g.py": "SUPABASE_SERVICE_ROLE_KEY=x\n", "tools/gates/sub/h.py": "SUPABASE_SERVICE_ROLE_KEY=x\n",
+                          "apps/x.ts": "SUPABASE_SERVICE_ROLE_KEY=x\n"}.items():
+            (tp / rel).parent.mkdir(parents=True, exist_ok=True)
+            (tp / rel).write_text(text)
+        out = subprocess.run([sys.executable, "-I", __file__, t, "--layer=supply"], capture_output=True, text=True).stdout
+    want = {"WAIVER  tools/gate-allow.txt:2": True, "S6  tools/gates/sub/h.py": True, "S6  apps/x.ts": True, "S6  tools/gates/g.py": False}
+    miss = [k for k, v in want.items() if (k in out) != v]
+    print("stack_gate selftest " + ("PASS" if not miss else f"FAIL {miss}\n{out}"))
+    sys.exit(1 if miss else 0)
+
 ROOT = Path(sys.argv[1] if len(sys.argv) > 1 else ".").resolve()
 LAYERS = None
 for a in sys.argv[2:]:
     if a.startswith("--layer"):
         LAYERS = set(a.split("=", 1)[1].split(",")) if "=" in a else None
 SKIP = {"node_modules", ".git", "scratch", "dist", "build", ".venv", "v", "__pycache__"}
+def glob_match(rel, g):
+    """Waiver glob: '*' and '?' stay inside one folder, '**' crosses folders (fnmatch's '*' crosses '/')."""
+    rx = "".join(".*" if t == "**" else "[^/]*" if t == "*" else "[^/]" if t == "?" else re.escape(t)
+                 for t in re.split(r"(\*\*|\*|\?)", g) if t)
+    return re.fullmatch(rx, rel.replace("\\", "/")) is not None
+
 allow = []
+viol = []
 af = ROOT / "tools" / "gate-allow.txt"
 if af.exists():
-    for ln in af.read_text().splitlines():
-        ln = ln.split("#")[0].split()
+    for n, raw in enumerate(af.read_text().splitlines(), 1):
+        body, _, reason = raw.partition("#")
+        ln = body.split()
         if len(ln) >= 2:
+            if not reason.strip():  # a waiver needs a reason (as ci_gate); without one it is refused, not applied
+                viol.append(f"WAIVER  tools/gate-allow.txt:{n}  waiver without '# reason': {raw.strip()}")
+                continue
             allow.append((ln[0], ln[1]))
-viol = []
 
 def bad(cid, path, msg):
     rel = str(Path(path).relative_to(ROOT)) if str(path).startswith(str(ROOT)) else str(path)
-    if any(c == cid and fnmatch.fnmatch(rel, g) for c, g in allow):
+    if any(c == cid and glob_match(rel, g) for c, g in allow):
         return
     viol.append(f"{cid}  {rel}  {msg}")
 
@@ -208,6 +234,10 @@ if on("supply"):
     for key in ("minimumReleaseAge", "trustPolicy", "blockExoticSubdeps", "allowBuilds"):
         if key not in s:
             bad("S5", ws, f"pnpm {key} not set")
+    # The JS checks (CI pnpm steps, `make js`) run only when the workspace root has package.json.
+    for app in ("apps/web", "apps/desktop"):
+        if (ROOT / app).is_dir() and not (ROOT / "package.json").exists():
+            bad("S7", ROOT / "package.json", f"{app} exists without a root package.json (CI and make js would skip its checks)")
     if (ROOT / ".npmrc").exists() and "ignore-scripts=false" in (ROOT / ".npmrc").read_text():
         bad("S5", ROOT / ".npmrc", "ignore-scripts=false")
     for f in files(".py", ".ts", ".tsx", ".js", ".yml", ".yaml", ".json", ".toml", ".env"):

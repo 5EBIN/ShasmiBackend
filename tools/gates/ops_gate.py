@@ -16,16 +16,28 @@ SKIP = {"node_modules", ".git", "scratch", "dist", "build", ".venv", "v", "__pyc
 PII_COL = re.compile(r"^\s+(\w*(email|phone|mobile|ip|contact|full_name|display_name|address|passport|emirates_id)\w*)\s+[A-Z]", re.I)
 RUNBOOKS = ["restore", "breach-notice", "key-rotation", "tenant-export-delete", "region-outage", "audit-chain-break"]
 
+def glob_match(r, g):
+    """Waiver glob: '*' and '?' stay inside one folder, '**' crosses folders (fnmatch's '*' crosses '/')."""
+    rx = "".join(".*" if t == "**" else "[^/]*" if t == "*" else "[^/]" if t == "?" else re.escape(t)
+                 for t in re.split(r"(\*\*|\*|\?)", g) if t)
+    return re.fullmatch(rx, r.replace("\\", "/")) is not None
+
 def static(root: Path):
     out, allow = [], []
     af = root / "tools" / "gate-allow.txt"
     if af.exists():
-        for ln in af.read_text().splitlines():
-            p = ln.split("#")[0].split()
-            if len(p) >= 2: allow.append((p[0], p[1]))
+        for n, raw in enumerate(af.read_text().splitlines(), 1):
+            body, _, reason = raw.partition("#")
+            p = body.split()
+            if len(p) >= 2:
+                if not reason.strip():  # a waiver needs a reason; without one it is refused, not applied
+                    if re.fullmatch(r"OP\d+", p[0]):
+                        out.append(f"WAIVER  tools/gate-allow.txt:{n}  waiver without '# reason': {raw.strip()}")
+                    continue
+                allow.append((p[0], p[1]))
     def bad(i, path, msg):
         rel = str(path.relative_to(root)) if isinstance(path, Path) and str(path).startswith(str(root)) else str(path)
-        if not any(i == a and fnmatch.fnmatch(rel, g) for a, g in allow): out.append(f"{i}  {rel}  {msg}")
+        if not any(i == a and glob_match(rel, g) for a, g in allow): out.append(f"{i}  {rel}  {msg}")
     allf = []
     for d, dirs, fs in os.walk(root):
         dirs[:] = [x for x in dirs if x not in SKIP]

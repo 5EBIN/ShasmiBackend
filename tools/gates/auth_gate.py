@@ -18,8 +18,9 @@ def allow(root):
     out = set()
     if f.exists():
         for line in f.read_text().splitlines():
-            parts = line.split(None, 2)
-            if len(parts) >= 3 and parts[0].startswith("AU-"): out.add((parts[0], parts[1]))
+            body, _, reason = line.partition("#")
+            parts = body.split()
+            if len(parts) >= 2 and reason.strip() and parts[0].startswith("AU-"): out.add((parts[0], parts[1]))
     return out
 
 def files(root, exts, skip=("node_modules", ".git", "scratch", ".venv", "dist", "build")):
