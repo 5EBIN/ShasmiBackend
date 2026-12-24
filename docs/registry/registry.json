@@ -131,6 +131,105 @@
    "ast_hash": "52b151d75f4848bc"
   },
   {
+   "id": "py:shasmi.core.canon.CanonError",
+   "lang": "py",
+   "kind": "class",
+   "name": "CanonError",
+   "qualname": "shasmi.core.canon.CanonError",
+   "module": "shasmi.core.canon",
+   "file": "src/shasmi/core/canon.py",
+   "line": 24,
+   "signature": "(ValueError)",
+   "doc": "A value has no canonical form (float, NaN, naive datetime, unknown type).",
+   "exported": true,
+   "calls": [],
+   "called_by": [
+    "py:shasmi.core.canon._scalar",
+    "py:shasmi.core.canon.canon_value"
+   ],
+   "ast_hash": null
+  },
+  {
+   "id": "py:shasmi.core.canon.canon_decimal",
+   "lang": "py",
+   "kind": "function",
+   "name": "canon_decimal",
+   "qualname": "shasmi.core.canon.canon_decimal",
+   "module": "shasmi.core.canon",
+   "file": "src/shasmi/core/canon.py",
+   "line": 28,
+   "signature": "(value: Decimal) -> str",
+   "doc": "Plain-notation string of a finite Decimal: 1.50 -> '1.5', 1E+2 -> '100', -0 -> '0'.",
+   "exported": true,
+   "calls": [
+    "py:shasmi.core.money.NumberError"
+   ],
+   "called_by": [
+    "py:shasmi.core.canon._scalar"
+   ],
+   "ast_hash": "b406511eaa676999"
+  },
+  {
+   "id": "py:shasmi.core.canon._scalar",
+   "lang": "py",
+   "kind": "function",
+   "name": "_scalar",
+   "qualname": "shasmi.core.canon._scalar",
+   "module": "shasmi.core.canon",
+   "file": "src/shasmi/core/canon.py",
+   "line": 38,
+   "signature": "(value: object) -> object",
+   "doc": "",
+   "exported": false,
+   "calls": [
+    "py:shasmi.core.canon.CanonError",
+    "py:shasmi.core.canon.canon_decimal"
+   ],
+   "called_by": [
+    "py:shasmi.core.canon.canon_value"
+   ],
+   "ast_hash": "1ce3d269a27a1ee4"
+  },
+  {
+   "id": "py:shasmi.core.canon.canon_value",
+   "lang": "py",
+   "kind": "function",
+   "name": "canon_value",
+   "qualname": "shasmi.core.canon.canon_value",
+   "module": "shasmi.core.canon",
+   "file": "src/shasmi/core/canon.py",
+   "line": 54,
+   "signature": "(value: object) -> object",
+   "doc": "Turn a value into plain JSON types under the canonical rules.",
+   "exported": true,
+   "calls": [
+    "py:shasmi.core.canon.CanonError",
+    "py:shasmi.core.canon._scalar"
+   ],
+   "called_by": [
+    "py:shasmi.core.canon.canon_json"
+   ],
+   "ast_hash": "a33b22f1abd25f6f"
+  },
+  {
+   "id": "py:shasmi.core.canon.canon_json",
+   "lang": "py",
+   "kind": "function",
+   "name": "canon_json",
+   "qualname": "shasmi.core.canon.canon_json",
+   "module": "shasmi.core.canon",
+   "file": "src/shasmi/core/canon.py",
+   "line": 67,
+   "signature": "(value: object) -> bytes",
+   "doc": "Canonical UTF-8 JSON bytes of a value (sorted keys, no whitespace).",
+   "exported": true,
+   "calls": [
+    "py:shasmi.core.canon.canon_value"
+   ],
+   "called_by": [],
+   "ast_hash": "66ae3bedc9334b81"
+  },
+  {
    "id": "py:shasmi.core.money.engine_context",
    "lang": "py",
    "kind": "function",
@@ -144,7 +243,8 @@
    "exported": true,
    "calls": [],
    "called_by": [
-    "py:shasmi.core.money.quantize"
+    "py:shasmi.core.money.quantize",
+    "py:shasmi.engine.errors.guarded"
    ],
    "ast_hash": null
   },
@@ -162,9 +262,11 @@
    "exported": true,
    "calls": [],
    "called_by": [
+    "py:shasmi.core.canon.canon_decimal",
     "py:shasmi.core.money.D",
     "py:shasmi.core.money.check",
-    "py:shasmi.core.money.quantize"
+    "py:shasmi.core.money.quantize",
+    "py:shasmi.engine.rounding.RoundingPolicy.__post_init__"
    ],
    "ast_hash": null
   },
@@ -249,7 +351,8 @@
    ],
    "called_by": [
     "py:shasmi.core.money.check",
-    "py:shasmi.core.money.quantize"
+    "py:shasmi.core.money.quantize",
+    "py:shasmi.engine.formula.parser._Parser._operand"
    ],
    "ast_hash": "0f85be7745049192"
   },
@@ -291,7 +394,11 @@
     "py:shasmi.core.money.NumberError",
     "py:shasmi.core.money.engine_context"
    ],
-   "called_by": [],
+   "called_by": [
+    "py:shasmi.engine.rounding.RoundingPolicy.amount",
+    "py:shasmi.engine.rounding.RoundingPolicy.cache",
+    "py:shasmi.engine.rounding.RoundingPolicy.rate"
+   ],
    "ast_hash": "bf0802e04530035f"
   },
   {
@@ -318,7 +425,7 @@
    "qualname": "shasmi.core.problems.ProblemType.uri",
    "module": "shasmi.core.problems",
    "file": "src/shasmi/core/problems.py",
-   "line": 32,
+   "line": 34,
    "signature": "(self) -> str",
    "doc": "Absolute type URI.",
    "exported": true,
@@ -334,7 +441,7 @@
    "qualname": "shasmi.core.problems.ProblemType.status",
    "module": "shasmi.core.problems",
    "file": "src/shasmi/core/problems.py",
-   "line": 37,
+   "line": 39,
    "signature": "(self) -> int",
    "doc": "HTTP status for this type.",
    "exported": true,
@@ -350,7 +457,7 @@
    "qualname": "shasmi.core.problems.Problem",
    "module": "shasmi.core.problems",
    "file": "src/shasmi/core/problems.py",
-   "line": 57,
+   "line": 61,
    "signature": "",
    "doc": "One RFC 9457 problem document.",
    "exported": true,
@@ -369,7 +476,7 @@
    "qualname": "shasmi.core.problems.Problem.to_json",
    "module": "shasmi.core.problems",
    "file": "src/shasmi/core/problems.py",
-   "line": 66,
+   "line": 70,
    "signature": "(self) -> dict[str, object]",
    "doc": "Serialise for `application/problem+json`; internal details never appear here.",
    "exported": true,
@@ -385,12 +492,15 @@
    "qualname": "shasmi.core.problems.ShasmiError",
    "module": "shasmi.core.problems",
    "file": "src/shasmi/core/problems.py",
-   "line": 78,
+   "line": 82,
    "signature": "(Exception)",
    "doc": "Raised by services; the API's one exception mapper turns it into a Problem.",
    "exported": true,
    "calls": [],
    "called_by": [
+    "py:shasmi.platform.authz.admin.check_grantable",
+    "py:shasmi.platform.authz.admin.check_sod",
+    "py:shasmi.platform.authz.decide.require_decision",
     "py:shasmi.ports.fakes.FakeIdentity.verify",
     "py:shasmi.ports.fakes.FakeSecrets.get",
     "py:shasmi.ports.fakes.FakeStorage._key",
@@ -406,7 +516,7 @@
    "qualname": "shasmi.core.problems.ShasmiError.__init__",
    "module": "shasmi.core.problems",
    "file": "src/shasmi/core/problems.py",
-   "line": 81,
+   "line": 85,
    "signature": "(self, problem_type: ProblemType, title: str, detail: str | None=None) -> None",
    "doc": "",
    "exported": true,
@@ -422,12 +532,723 @@
    "qualname": "shasmi.core.problems.ShasmiError.problem",
    "module": "shasmi.core.problems",
    "file": "src/shasmi/core/problems.py",
-   "line": 87,
+   "line": 91,
    "signature": "(self, instance: str | None=None) -> Problem",
    "doc": "Build the Problem for this error.",
    "exported": true,
    "calls": [
     "py:shasmi.core.problems.Problem"
+   ],
+   "called_by": [],
+   "ast_hash": null
+  },
+  {
+   "id": "py:shasmi.engine.errors.CalcCode",
+   "lang": "py",
+   "kind": "class",
+   "name": "CalcCode",
+   "qualname": "shasmi.engine.errors.CalcCode",
+   "module": "shasmi.engine.errors",
+   "file": "src/shasmi/engine/errors.py",
+   "line": 21,
+   "signature": "(StrEnum)",
+   "doc": "Why a calculation failed. Stable values; the API puts them in the problem's `errors`.",
+   "exported": true,
+   "calls": [],
+   "called_by": [],
+   "ast_hash": null
+  },
+  {
+   "id": "py:shasmi.engine.errors.CalcError",
+   "lang": "py",
+   "kind": "class",
+   "name": "CalcError",
+   "qualname": "shasmi.engine.errors.CalcError",
+   "module": "shasmi.engine.errors",
+   "file": "src/shasmi/engine/errors.py",
+   "line": 37,
+   "signature": "(ShasmiError)",
+   "doc": "A calculation failed. `position` is the 0-based character offset in a formula, if any.",
+   "exported": true,
+   "calls": [],
+   "called_by": [
+    "py:shasmi.engine.errors.guarded",
+    "py:shasmi.engine.formula.evaluator._apply",
+    "py:shasmi.engine.formula.evaluator._call",
+    "py:shasmi.engine.formula.evaluator._load",
+    "py:shasmi.engine.formula.evaluator.evaluate",
+    "py:shasmi.engine.formula.evaluator.solve_variables",
+    "py:shasmi.engine.formula.parser._Parser._open",
+    "py:shasmi.engine.formula.parser._Parser._operand",
+    "py:shasmi.engine.formula.parser._syntax",
+    "py:shasmi.engine.formula.parser._tokenize"
+   ],
+   "ast_hash": null
+  },
+  {
+   "id": "py:shasmi.engine.errors.CalcError.__init__",
+   "lang": "py",
+   "kind": "method",
+   "name": "__init__",
+   "qualname": "shasmi.engine.errors.CalcError.__init__",
+   "module": "shasmi.engine.errors",
+   "file": "src/shasmi/engine/errors.py",
+   "line": 40,
+   "signature": "(self, code: CalcCode, detail: str, *, position: int | None=None, subject: str | None=None) -> None",
+   "doc": "",
+   "exported": true,
+   "calls": [],
+   "called_by": [],
+   "ast_hash": "4a2b5192a19ae7cc"
+  },
+  {
+   "id": "py:shasmi.engine.errors.guarded",
+   "lang": "py",
+   "kind": "function",
+   "name": "guarded",
+   "qualname": "shasmi.engine.errors.guarded",
+   "module": "shasmi.engine.errors",
+   "file": "src/shasmi/engine/errors.py",
+   "line": 50,
+   "signature": "(subject: str | None=None) -> Iterator[None]",
+   "doc": "Run a block under ENGINE_CTX and turn Decimal traps into CalcError.",
+   "exported": true,
+   "calls": [
+    "py:shasmi.core.money.engine_context",
+    "py:shasmi.engine.errors.CalcError"
+   ],
+   "called_by": [
+    "py:shasmi.engine.formula.evaluator.evaluate"
+   ],
+   "ast_hash": "c636c338cc78fc37"
+  },
+  {
+   "id": "py:shasmi.engine.formula.evaluator.evaluate",
+   "lang": "py",
+   "kind": "function",
+   "name": "evaluate",
+   "qualname": "shasmi.engine.formula.evaluator.evaluate",
+   "module": "shasmi.engine.formula.evaluator",
+   "file": "src/shasmi/engine/formula/evaluator.py",
+   "line": 20,
+   "signature": "(formula: Formula, env: Mapping[str, Decimal] | None=None) -> Decimal",
+   "doc": "Evaluate under ENGINE_CTX. Names are looked up in `env` (upper-case keys).",
+   "exported": true,
+   "calls": [
+    "py:shasmi.engine.errors.CalcError",
+    "py:shasmi.engine.errors.guarded",
+    "py:shasmi.engine.formula.evaluator._apply"
+   ],
+   "called_by": [
+    "py:shasmi.engine.formula.evaluator.solve_variables"
+   ],
+   "ast_hash": "a51b60af62339459"
+  },
+  {
+   "id": "py:shasmi.engine.formula.evaluator._apply",
+   "lang": "py",
+   "kind": "function",
+   "name": "_apply",
+   "qualname": "shasmi.engine.formula.evaluator._apply",
+   "module": "shasmi.engine.formula.evaluator",
+   "file": "src/shasmi/engine/formula/evaluator.py",
+   "line": 51,
+   "signature": "(step: Step, stack: list[Decimal], env: Mapping[str, Decimal]) -> Decimal",
+   "doc": "",
+   "exported": false,
+   "calls": [
+    "py:shasmi.engine.errors.CalcError",
+    "py:shasmi.engine.formula.evaluator._call",
+    "py:shasmi.engine.formula.evaluator._load"
+   ],
+   "called_by": [
+    "py:shasmi.engine.formula.evaluator.evaluate"
+   ],
+   "ast_hash": "42477ee9ba6ed302"
+  },
+  {
+   "id": "py:shasmi.engine.formula.evaluator._load",
+   "lang": "py",
+   "kind": "function",
+   "name": "_load",
+   "qualname": "shasmi.engine.formula.evaluator._load",
+   "module": "shasmi.engine.formula.evaluator",
+   "file": "src/shasmi/engine/formula/evaluator.py",
+   "line": 80,
+   "signature": "(step: Step, env: Mapping[str, Decimal]) -> Decimal",
+   "doc": "",
+   "exported": false,
+   "calls": [
+    "py:shasmi.engine.errors.CalcError"
+   ],
+   "called_by": [
+    "py:shasmi.engine.formula.evaluator._apply"
+   ],
+   "ast_hash": "4db6adcca6f93cf7"
+  },
+  {
+   "id": "py:shasmi.engine.formula.evaluator._call",
+   "lang": "py",
+   "kind": "function",
+   "name": "_call",
+   "qualname": "shasmi.engine.formula.evaluator._call",
+   "module": "shasmi.engine.formula.evaluator",
+   "file": "src/shasmi/engine/formula/evaluator.py",
+   "line": 90,
+   "signature": "(step: Step, args: list[Decimal]) -> Decimal",
+   "doc": "",
+   "exported": false,
+   "calls": [
+    "py:shasmi.engine.errors.CalcError"
+   ],
+   "called_by": [
+    "py:shasmi.engine.formula.evaluator._apply"
+   ],
+   "ast_hash": "22ff6e6c5edce1d4"
+  },
+  {
+   "id": "py:shasmi.engine.formula.evaluator.solve_variables",
+   "lang": "py",
+   "kind": "function",
+   "name": "solve_variables",
+   "qualname": "shasmi.engine.formula.evaluator.solve_variables",
+   "module": "shasmi.engine.formula.evaluator",
+   "file": "src/shasmi/engine/formula/evaluator.py",
+   "line": 111,
+   "signature": "(definitions: Mapping[str, Formula], given: Mapping[str, Decimal] | None=None) -> dict[str, Decimal]",
+   "doc": "Evaluate named formulas that may read each other (and `given` values).",
+   "exported": true,
+   "calls": [
+    "py:shasmi.engine.errors.CalcError",
+    "py:shasmi.engine.formula.evaluator.evaluate"
+   ],
+   "called_by": [],
+   "ast_hash": "17969a234e2d17e6"
+  },
+  {
+   "id": "py:shasmi.engine.formula.parser.Limits",
+   "lang": "py",
+   "kind": "class",
+   "name": "Limits",
+   "qualname": "shasmi.engine.formula.parser.Limits",
+   "module": "shasmi.engine.formula.parser",
+   "file": "src/shasmi/engine/formula/parser.py",
+   "line": 27,
+   "signature": "",
+   "doc": "Parser caps.",
+   "exported": false,
+   "calls": [],
+   "called_by": [],
+   "ast_hash": null
+  },
+  {
+   "id": "py:shasmi.engine.formula.parser.Op",
+   "lang": "py",
+   "kind": "class",
+   "name": "Op",
+   "qualname": "shasmi.engine.formula.parser.Op",
+   "module": "shasmi.engine.formula.parser",
+   "file": "src/shasmi/engine/formula/parser.py",
+   "line": 50,
+   "signature": "(Enum)",
+   "doc": "Reverse-Polish instruction kinds.",
+   "exported": true,
+   "calls": [],
+   "called_by": [],
+   "ast_hash": null
+  },
+  {
+   "id": "py:shasmi.engine.formula.parser.Step",
+   "lang": "py",
+   "kind": "class",
+   "name": "Step",
+   "qualname": "shasmi.engine.formula.parser.Step",
+   "module": "shasmi.engine.formula.parser",
+   "file": "src/shasmi/engine/formula/parser.py",
+   "line": 66,
+   "signature": "",
+   "doc": "One instruction: `value` is a Decimal for NUM, a name for VAR and CALL; `argc` for CALL.",
+   "exported": true,
+   "calls": [],
+   "called_by": [
+    "py:shasmi.engine.formula.parser._Parser._binary",
+    "py:shasmi.engine.formula.parser._Parser._close",
+    "py:shasmi.engine.formula.parser._Parser._operand",
+    "py:shasmi.engine.formula.parser._Parser._operator",
+    "py:shasmi.engine.formula.parser._Parser._pop_to_frame",
+    "py:shasmi.engine.formula.parser._Parser.run"
+   ],
+   "ast_hash": null
+  },
+  {
+   "id": "py:shasmi.engine.formula.parser.Formula",
+   "lang": "py",
+   "kind": "class",
+   "name": "Formula",
+   "qualname": "shasmi.engine.formula.parser.Formula",
+   "module": "shasmi.engine.formula.parser",
+   "file": "src/shasmi/engine/formula/parser.py",
+   "line": 76,
+   "signature": "",
+   "doc": "A parsed formula: the source, its program and the names it reads.",
+   "exported": true,
+   "calls": [],
+   "called_by": [
+    "py:shasmi.engine.formula.parser._Parser.run"
+   ],
+   "ast_hash": null
+  },
+  {
+   "id": "py:shasmi.engine.formula.parser.Formula.constant",
+   "lang": "py",
+   "kind": "method",
+   "name": "constant",
+   "qualname": "shasmi.engine.formula.parser.Formula.constant",
+   "module": "shasmi.engine.formula.parser",
+   "file": "src/shasmi/engine/formula/parser.py",
+   "line": 84,
+   "signature": "(self) -> Decimal | None",
+   "doc": "The value if the formula is a plain number, else None.",
+   "exported": true,
+   "calls": [],
+   "called_by": [],
+   "ast_hash": "58a75122a9f2a2c6"
+  },
+  {
+   "id": "py:shasmi.engine.formula.parser._Tok",
+   "lang": "py",
+   "kind": "class",
+   "name": "_Tok",
+   "qualname": "shasmi.engine.formula.parser._Tok",
+   "module": "shasmi.engine.formula.parser",
+   "file": "src/shasmi/engine/formula/parser.py",
+   "line": 99,
+   "signature": "",
+   "doc": "",
+   "exported": false,
+   "calls": [],
+   "called_by": [
+    "py:shasmi.engine.formula.parser._tokenize"
+   ],
+   "ast_hash": null
+  },
+  {
+   "id": "py:shasmi.engine.formula.parser._syntax",
+   "lang": "py",
+   "kind": "function",
+   "name": "_syntax",
+   "qualname": "shasmi.engine.formula.parser._syntax",
+   "module": "shasmi.engine.formula.parser",
+   "file": "src/shasmi/engine/formula/parser.py",
+   "line": 105,
+   "signature": "(msg: str, pos: int) -> CalcError",
+   "doc": "",
+   "exported": false,
+   "calls": [
+    "py:shasmi.engine.errors.CalcError"
+   ],
+   "called_by": [
+    "py:shasmi.engine.formula.parser._Parser._close",
+    "py:shasmi.engine.formula.parser._Parser._operand",
+    "py:shasmi.engine.formula.parser._Parser._operator",
+    "py:shasmi.engine.formula.parser._Parser._pop_to_frame",
+    "py:shasmi.engine.formula.parser._Parser.run",
+    "py:shasmi.engine.formula.parser._tokenize"
+   ],
+   "ast_hash": null
+  },
+  {
+   "id": "py:shasmi.engine.formula.parser._scan_number",
+   "lang": "py",
+   "kind": "function",
+   "name": "_scan_number",
+   "qualname": "shasmi.engine.formula.parser._scan_number",
+   "module": "shasmi.engine.formula.parser",
+   "file": "src/shasmi/engine/formula/parser.py",
+   "line": 109,
+   "signature": "(source: str, i: int) -> int",
+   "doc": "",
+   "exported": false,
+   "calls": [],
+   "called_by": [
+    "py:shasmi.engine.formula.parser._tokenize"
+   ],
+   "ast_hash": "f1cf3bdf1de55f07"
+  },
+  {
+   "id": "py:shasmi.engine.formula.parser._scan_name",
+   "lang": "py",
+   "kind": "function",
+   "name": "_scan_name",
+   "qualname": "shasmi.engine.formula.parser._scan_name",
+   "module": "shasmi.engine.formula.parser",
+   "file": "src/shasmi/engine/formula/parser.py",
+   "line": 120,
+   "signature": "(source: str, i: int) -> int",
+   "doc": "",
+   "exported": false,
+   "calls": [],
+   "called_by": [
+    "py:shasmi.engine.formula.parser._tokenize"
+   ],
+   "ast_hash": "c309d49b90851a06"
+  },
+  {
+   "id": "py:shasmi.engine.formula.parser._tokenize",
+   "lang": "py",
+   "kind": "function",
+   "name": "_tokenize",
+   "qualname": "shasmi.engine.formula.parser._tokenize",
+   "module": "shasmi.engine.formula.parser",
+   "file": "src/shasmi/engine/formula/parser.py",
+   "line": 127,
+   "signature": "(source: str) -> list[_Tok]",
+   "doc": "",
+   "exported": false,
+   "calls": [
+    "py:shasmi.engine.errors.CalcError",
+    "py:shasmi.engine.formula.parser._Tok",
+    "py:shasmi.engine.formula.parser._scan_name",
+    "py:shasmi.engine.formula.parser._scan_number",
+    "py:shasmi.engine.formula.parser._syntax"
+   ],
+   "called_by": [
+    "py:shasmi.engine.formula.parser._Parser.__init__"
+   ],
+   "ast_hash": "abbad79dbcab497f"
+  },
+  {
+   "id": "py:shasmi.engine.formula.parser._Frame",
+   "lang": "py",
+   "kind": "class",
+   "name": "_Frame",
+   "qualname": "shasmi.engine.formula.parser._Frame",
+   "module": "shasmi.engine.formula.parser",
+   "file": "src/shasmi/engine/formula/parser.py",
+   "line": 158,
+   "signature": "",
+   "doc": "An open parenthesis on the operator stack; `fn` is set for a call.",
+   "exported": false,
+   "calls": [],
+   "called_by": [
+    "py:shasmi.engine.formula.parser._Parser._open"
+   ],
+   "ast_hash": null
+  },
+  {
+   "id": "py:shasmi.engine.formula.parser._Parser",
+   "lang": "py",
+   "kind": "class",
+   "name": "_Parser",
+   "qualname": "shasmi.engine.formula.parser._Parser",
+   "module": "shasmi.engine.formula.parser",
+   "file": "src/shasmi/engine/formula/parser.py",
+   "line": 169,
+   "signature": "",
+   "doc": "Shunting-yard state machine; every loop is bounded by the token cap.",
+   "exported": false,
+   "calls": [],
+   "called_by": [
+    "py:shasmi.engine.formula.parser.compile_formula"
+   ],
+   "ast_hash": null
+  },
+  {
+   "id": "py:shasmi.engine.formula.parser._Parser.__init__",
+   "lang": "py",
+   "kind": "method",
+   "name": "__init__",
+   "qualname": "shasmi.engine.formula.parser._Parser.__init__",
+   "module": "shasmi.engine.formula.parser",
+   "file": "src/shasmi/engine/formula/parser.py",
+   "line": 172,
+   "signature": "(self, source: str) -> None",
+   "doc": "",
+   "exported": false,
+   "calls": [
+    "py:shasmi.engine.formula.parser._tokenize"
+   ],
+   "called_by": [],
+   "ast_hash": "b759a371c0d72229"
+  },
+  {
+   "id": "py:shasmi.engine.formula.parser._Parser.run",
+   "lang": "py",
+   "kind": "method",
+   "name": "run",
+   "qualname": "shasmi.engine.formula.parser._Parser.run",
+   "module": "shasmi.engine.formula.parser",
+   "file": "src/shasmi/engine/formula/parser.py",
+   "line": 181,
+   "signature": "(self) -> Formula",
+   "doc": "",
+   "exported": false,
+   "calls": [
+    "py:shasmi.engine.formula.parser.Formula",
+    "py:shasmi.engine.formula.parser.Step",
+    "py:shasmi.engine.formula.parser._Parser._operand",
+    "py:shasmi.engine.formula.parser._Parser._operator",
+    "py:shasmi.engine.formula.parser._syntax"
+   ],
+   "called_by": [],
+   "ast_hash": "b68c31555f40e7fa"
+  },
+  {
+   "id": "py:shasmi.engine.formula.parser._Parser._open",
+   "lang": "py",
+   "kind": "method",
+   "name": "_open",
+   "qualname": "shasmi.engine.formula.parser._Parser._open",
+   "module": "shasmi.engine.formula.parser",
+   "file": "src/shasmi/engine/formula/parser.py",
+   "line": 199,
+   "signature": "(self, pos: int, fn: str | None) -> None",
+   "doc": "",
+   "exported": false,
+   "calls": [
+    "py:shasmi.engine.errors.CalcError",
+    "py:shasmi.engine.formula.parser._Frame"
+   ],
+   "called_by": [
+    "py:shasmi.engine.formula.parser._Parser._operand"
+   ],
+   "ast_hash": "5d9e6d4691f9a9c2"
+  },
+  {
+   "id": "py:shasmi.engine.formula.parser._Parser._operand",
+   "lang": "py",
+   "kind": "method",
+   "name": "_operand",
+   "qualname": "shasmi.engine.formula.parser._Parser._operand",
+   "module": "shasmi.engine.formula.parser",
+   "file": "src/shasmi/engine/formula/parser.py",
+   "line": 205,
+   "signature": "(self, tok: _Tok, following: _Tok | None) -> int",
+   "doc": "",
+   "exported": false,
+   "calls": [
+    "py:shasmi.core.money.D",
+    "py:shasmi.engine.errors.CalcError",
+    "py:shasmi.engine.formula.parser.Step",
+    "py:shasmi.engine.formula.parser._Parser._open",
+    "py:shasmi.engine.formula.parser._syntax"
+   ],
+   "called_by": [
+    "py:shasmi.engine.formula.parser._Parser.run"
+   ],
+   "ast_hash": "5c22ebcfe2174e0f"
+  },
+  {
+   "id": "py:shasmi.engine.formula.parser._Parser._operator",
+   "lang": "py",
+   "kind": "method",
+   "name": "_operator",
+   "qualname": "shasmi.engine.formula.parser._Parser._operator",
+   "module": "shasmi.engine.formula.parser",
+   "file": "src/shasmi/engine/formula/parser.py",
+   "line": 226,
+   "signature": "(self, tok: _Tok) -> int",
+   "doc": "",
+   "exported": false,
+   "calls": [
+    "py:shasmi.engine.formula.parser.Step",
+    "py:shasmi.engine.formula.parser._Parser._binary",
+    "py:shasmi.engine.formula.parser._Parser._close",
+    "py:shasmi.engine.formula.parser._syntax"
+   ],
+   "called_by": [
+    "py:shasmi.engine.formula.parser._Parser.run"
+   ],
+   "ast_hash": "4e11dfc19417808a"
+  },
+  {
+   "id": "py:shasmi.engine.formula.parser._Parser._binary",
+   "lang": "py",
+   "kind": "method",
+   "name": "_binary",
+   "qualname": "shasmi.engine.formula.parser._Parser._binary",
+   "module": "shasmi.engine.formula.parser",
+   "file": "src/shasmi/engine/formula/parser.py",
+   "line": 237,
+   "signature": "(self, tok: _Tok) -> None",
+   "doc": "",
+   "exported": false,
+   "calls": [
+    "py:shasmi.engine.formula.parser.Step"
+   ],
+   "called_by": [
+    "py:shasmi.engine.formula.parser._Parser._operator"
+   ],
+   "ast_hash": "224cce173ff2b760"
+  },
+  {
+   "id": "py:shasmi.engine.formula.parser._Parser._close",
+   "lang": "py",
+   "kind": "method",
+   "name": "_close",
+   "qualname": "shasmi.engine.formula.parser._Parser._close",
+   "module": "shasmi.engine.formula.parser",
+   "file": "src/shasmi/engine/formula/parser.py",
+   "line": 249,
+   "signature": "(self, tok: _Tok) -> None",
+   "doc": "",
+   "exported": false,
+   "calls": [
+    "py:shasmi.engine.formula.parser.Step",
+    "py:shasmi.engine.formula.parser._Parser._pop_to_frame",
+    "py:shasmi.engine.formula.parser._syntax"
+   ],
+   "called_by": [
+    "py:shasmi.engine.formula.parser._Parser._operator"
+   ],
+   "ast_hash": "a586a98663e9977d"
+  },
+  {
+   "id": "py:shasmi.engine.formula.parser._Parser._pop_to_frame",
+   "lang": "py",
+   "kind": "method",
+   "name": "_pop_to_frame",
+   "qualname": "shasmi.engine.formula.parser._Parser._pop_to_frame",
+   "module": "shasmi.engine.formula.parser",
+   "file": "src/shasmi/engine/formula/parser.py",
+   "line": 266,
+   "signature": "(self, pos: int) -> _Frame",
+   "doc": "",
+   "exported": false,
+   "calls": [
+    "py:shasmi.engine.formula.parser.Step",
+    "py:shasmi.engine.formula.parser._syntax"
+   ],
+   "called_by": [
+    "py:shasmi.engine.formula.parser._Parser._close"
+   ],
+   "ast_hash": "34d7a1b2eb07d4e8"
+  },
+  {
+   "id": "py:shasmi.engine.formula.parser.compile_formula",
+   "lang": "py",
+   "kind": "function",
+   "name": "compile_formula",
+   "qualname": "shasmi.engine.formula.parser.compile_formula",
+   "module": "shasmi.engine.formula.parser",
+   "file": "src/shasmi/engine/formula/parser.py",
+   "line": 276,
+   "signature": "(source: str) -> Formula",
+   "doc": "Parse a formula (cached by its text). Raises CalcError with the offending position.",
+   "exported": true,
+   "calls": [
+    "py:shasmi.engine.formula.parser._Parser"
+   ],
+   "called_by": [],
+   "ast_hash": null
+  },
+  {
+   "id": "py:shasmi.engine.rounding.RoundingPolicy",
+   "lang": "py",
+   "kind": "class",
+   "name": "RoundingPolicy",
+   "qualname": "shasmi.engine.rounding.RoundingPolicy",
+   "module": "shasmi.engine.rounding",
+   "file": "src/shasmi/engine/rounding.py",
+   "line": 22,
+   "signature": "",
+   "doc": "Decimal places and mode for rates and amounts (one policy per project).",
+   "exported": true,
+   "calls": [],
+   "called_by": [],
+   "ast_hash": null
+  },
+  {
+   "id": "py:shasmi.engine.rounding.RoundingPolicy.__post_init__",
+   "lang": "py",
+   "kind": "method",
+   "name": "__post_init__",
+   "qualname": "shasmi.engine.rounding.RoundingPolicy.__post_init__",
+   "module": "shasmi.engine.rounding",
+   "file": "src/shasmi/engine/rounding.py",
+   "line": 30,
+   "signature": "(self) -> None",
+   "doc": "Reject places outside 0..8 for rates and 0..4 for amounts (the database scales).",
+   "exported": true,
+   "calls": [
+    "py:shasmi.core.money.NumberError"
+   ],
+   "called_by": [],
+   "ast_hash": "4752f3feb2d46d9b"
+  },
+  {
+   "id": "py:shasmi.engine.rounding.RoundingPolicy.rate",
+   "lang": "py",
+   "kind": "method",
+   "name": "rate",
+   "qualname": "shasmi.engine.rounding.RoundingPolicy.rate",
+   "module": "shasmi.engine.rounding",
+   "file": "src/shasmi/engine/rounding.py",
+   "line": 37,
+   "signature": "(self, value: Decimal) -> Decimal",
+   "doc": "Round a unit rate to the policy's rate places.",
+   "exported": true,
+   "calls": [
+    "py:shasmi.core.money.quantize"
+   ],
+   "called_by": [
+    "py:shasmi.engine.rounding.RoundingPolicy.extend"
+   ],
+   "ast_hash": null
+  },
+  {
+   "id": "py:shasmi.engine.rounding.RoundingPolicy.amount",
+   "lang": "py",
+   "kind": "method",
+   "name": "amount",
+   "qualname": "shasmi.engine.rounding.RoundingPolicy.amount",
+   "module": "shasmi.engine.rounding",
+   "file": "src/shasmi/engine/rounding.py",
+   "line": 41,
+   "signature": "(self, value: Decimal) -> Decimal",
+   "doc": "Round an amount to the policy's amount places.",
+   "exported": true,
+   "calls": [
+    "py:shasmi.core.money.quantize"
+   ],
+   "called_by": [
+    "py:shasmi.engine.rounding.RoundingPolicy.extend"
+   ],
+   "ast_hash": null
+  },
+  {
+   "id": "py:shasmi.engine.rounding.RoundingPolicy.extend",
+   "lang": "py",
+   "kind": "method",
+   "name": "extend",
+   "qualname": "shasmi.engine.rounding.RoundingPolicy.extend",
+   "module": "shasmi.engine.rounding",
+   "file": "src/shasmi/engine/rounding.py",
+   "line": 45,
+   "signature": "(self, qty: Decimal, rate: Decimal) -> Decimal",
+   "doc": "Amount for qty x rate; the rate is rounded first when the policy says so.",
+   "exported": true,
+   "calls": [
+    "py:shasmi.engine.rounding.RoundingPolicy.amount",
+    "py:shasmi.engine.rounding.RoundingPolicy.rate"
+   ],
+   "called_by": [],
+   "ast_hash": "cac64e592b377ea4"
+  },
+  {
+   "id": "py:shasmi.engine.rounding.RoundingPolicy.cache",
+   "lang": "py",
+   "kind": "method",
+   "name": "cache",
+   "qualname": "shasmi.engine.rounding.RoundingPolicy.cache",
+   "module": "shasmi.engine.rounding",
+   "file": "src/shasmi/engine/rounding.py",
+   "line": 50,
+   "signature": "(self, kind: Kind, value: Decimal) -> Decimal",
+   "doc": "Round an exact engine value to a database kind's scale for a cache column.",
+   "exported": true,
+   "calls": [
+    "py:shasmi.core.money.quantize"
    ],
    "called_by": [],
    "ast_hash": null
@@ -451,6 +1272,106 @@
    "ast_hash": "29ec5cc857ed9f8b"
   },
   {
+   "id": "py:shasmi.platform.authz.admin.scope_resource",
+   "lang": "py",
+   "kind": "function",
+   "name": "scope_resource",
+   "qualname": "shasmi.platform.authz.admin.scope_resource",
+   "module": "shasmi.platform.authz.admin",
+   "file": "src/shasmi/platform/authz/admin.py",
+   "line": 29,
+   "signature": "(g: Grant) -> Resource",
+   "doc": "The scope node of a grant, as a Resource.",
+   "exported": true,
+   "calls": [
+    "py:shasmi.platform.authz.grants.Resource"
+   ],
+   "called_by": [
+    "py:shasmi.platform.authz.admin._within",
+    "py:shasmi.platform.authz.admin.check_grantable"
+   ],
+   "ast_hash": "89e4b2983bf5d030"
+  },
+  {
+   "id": "py:shasmi.platform.authz.admin._within",
+   "lang": "py",
+   "kind": "function",
+   "name": "_within",
+   "qualname": "shasmi.platform.authz.admin._within",
+   "module": "shasmi.platform.authz.admin",
+   "file": "src/shasmi/platform/authz/admin.py",
+   "line": 45,
+   "signature": "(a: Grant, b: Grant) -> bool",
+   "doc": "a's scope node is b's node or below it. Units need the project's unit path, so a UNIT grant is",
+   "exported": false,
+   "calls": [
+    "py:shasmi.platform.authz.admin.scope_resource",
+    "py:shasmi.platform.authz.grants.unit_contains"
+   ],
+   "called_by": [
+    "py:shasmi.platform.authz.admin.overlaps"
+   ],
+   "ast_hash": "4185db696b218ff6"
+  },
+  {
+   "id": "py:shasmi.platform.authz.admin.overlaps",
+   "lang": "py",
+   "kind": "function",
+   "name": "overlaps",
+   "qualname": "shasmi.platform.authz.admin.overlaps",
+   "module": "shasmi.platform.authz.admin",
+   "file": "src/shasmi/platform/authz/admin.py",
+   "line": 55,
+   "signature": "(a: Grant, b: Grant) -> bool",
+   "doc": "Two grants share at least one node of the scope tree.",
+   "exported": true,
+   "calls": [
+    "py:shasmi.platform.authz.admin._within"
+   ],
+   "called_by": [
+    "py:shasmi.platform.authz.admin.check_sod"
+   ],
+   "ast_hash": "c4fd977978f8b37c"
+  },
+  {
+   "id": "py:shasmi.platform.authz.admin.check_sod",
+   "lang": "py",
+   "kind": "function",
+   "name": "check_sod",
+   "qualname": "shasmi.platform.authz.admin.check_sod",
+   "module": "shasmi.platform.authz.admin",
+   "file": "src/shasmi/platform/authz/admin.py",
+   "line": 60,
+   "signature": "(existing: Iterable[Grant], new: Grant, pairs: frozenset[tuple[str, str]]=SOD_PAIRS) -> None",
+   "doc": "Refuse a grant that would let one person hold both keys of a pair on overlapping scopes.",
+   "exported": true,
+   "calls": [
+    "py:shasmi.core.problems.ShasmiError",
+    "py:shasmi.platform.authz.admin.overlaps"
+   ],
+   "called_by": [],
+   "ast_hash": "8755e343babf5db1"
+  },
+  {
+   "id": "py:shasmi.platform.authz.admin.check_grantable",
+   "lang": "py",
+   "kind": "function",
+   "name": "check_grantable",
+   "qualname": "shasmi.platform.authz.admin.check_grantable",
+   "module": "shasmi.platform.authz.admin",
+   "file": "src/shasmi/platform/authz/admin.py",
+   "line": 79,
+   "signature": "(grantor: Iterable[Grant], new: Grant, *, manages_members: bool=False) -> None",
+   "doc": "A grantor gives only keys they hold at that scope. A member manager (Owner/Admin) may give",
+   "exported": true,
+   "calls": [
+    "py:shasmi.core.problems.ShasmiError",
+    "py:shasmi.platform.authz.admin.scope_resource"
+   ],
+   "called_by": [],
+   "ast_hash": "be6a7766d6e1a83e"
+  },
+  {
    "id": "py:shasmi.platform.authz.catalogue.Perm",
    "lang": "py",
    "kind": "class",
@@ -463,8 +1384,411 @@
    "doc": "One permission key's metadata.",
    "exported": true,
    "calls": [],
+   "called_by": [
+    "py:shasmi.platform.authz.decide._allowed_keys"
+   ],
+   "ast_hash": null
+  },
+  {
+   "id": "py:shasmi.platform.authz.decide.is_read_key",
+   "lang": "py",
+   "kind": "function",
+   "name": "is_read_key",
+   "qualname": "shasmi.platform.authz.decide.is_read_key",
+   "module": "shasmi.platform.authz.decide",
+   "file": "src/shasmi/platform/authz/decide.py",
+   "line": 24,
+   "signature": "(key: str) -> bool",
+   "doc": "Read keys end in `.read`; everything else changes something.",
+   "exported": true,
+   "calls": [],
+   "called_by": [
+    "py:shasmi.platform.authz.decide._allowed_keys",
+    "py:shasmi.platform.authz.decide._keys"
+   ],
+   "ast_hash": null
+  },
+  {
+   "id": "py:shasmi.platform.authz.decide.Principal",
+   "lang": "py",
+   "kind": "class",
+   "name": "Principal",
+   "qualname": "shasmi.platform.authz.decide.Principal",
+   "module": "shasmi.platform.authz.decide",
+   "file": "src/shasmi/platform/authz/decide.py",
+   "line": 30,
+   "signature": "",
+   "doc": "Everything a decision needs about the caller, loaded per request (never from token claims).",
+   "exported": true,
+   "calls": [],
    "called_by": [],
    "ast_hash": null
+  },
+  {
+   "id": "py:shasmi.platform.authz.decide.Principal.role_ids",
+   "lang": "py",
+   "kind": "method",
+   "name": "role_ids",
+   "qualname": "shasmi.platform.authz.decide.Principal.role_ids",
+   "module": "shasmi.platform.authz.decide",
+   "file": "src/shasmi/platform/authz/decide.py",
+   "line": 43,
+   "signature": "(self) -> frozenset[UUID]",
+   "doc": "Roles the caller holds anywhere in the org (policies target roles).",
+   "exported": true,
+   "calls": [],
+   "called_by": [],
+   "ast_hash": "1e755309bdee63a0"
+  },
+  {
+   "id": "py:shasmi.platform.authz.decide.Decision",
+   "lang": "py",
+   "kind": "class",
+   "name": "Decision",
+   "qualname": "shasmi.platform.authz.decide.Decision",
+   "module": "shasmi.platform.authz.decide",
+   "file": "src/shasmi/platform/authz/decide.py",
+   "line": 49,
+   "signature": "",
+   "doc": "Result of one check. `reason` is safe to show the user.",
+   "exported": true,
+   "calls": [],
+   "called_by": [
+    "py:shasmi.platform.authz.decide.decide"
+   ],
+   "ast_hash": null
+  },
+  {
+   "id": "py:shasmi.platform.authz.decide._keys",
+   "lang": "py",
+   "kind": "function",
+   "name": "_keys",
+   "qualname": "shasmi.platform.authz.decide._keys",
+   "module": "shasmi.platform.authz.decide",
+   "file": "src/shasmi/platform/authz/decide.py",
+   "line": 60,
+   "signature": "(p: Principal, resource: Resource) -> frozenset[str]",
+   "doc": "",
+   "exported": false,
+   "calls": [
+    "py:shasmi.platform.authz.decide.is_read_key",
+    "py:shasmi.platform.authz.grants.effective_keys"
+   ],
+   "called_by": [
+    "py:shasmi.platform.authz.decide._allowed_keys",
+    "py:shasmi.platform.authz.decide.decide"
+   ],
+   "ast_hash": "f45ccf8b2e7bab12"
+  },
+  {
+   "id": "py:shasmi.platform.authz.decide._allowed_keys",
+   "lang": "py",
+   "kind": "function",
+   "name": "_allowed_keys",
+   "qualname": "shasmi.platform.authz.decide._allowed_keys",
+   "module": "shasmi.platform.authz.decide",
+   "file": "src/shasmi/platform/authz/decide.py",
+   "line": 72,
+   "signature": "(p: Principal, resource: Resource, outcome: Outcome) -> frozenset[str]",
+   "doc": "",
+   "exported": false,
+   "calls": [
+    "py:shasmi.platform.authz.catalogue.Perm",
+    "py:shasmi.platform.authz.decide._keys",
+    "py:shasmi.platform.authz.decide.is_read_key"
+   ],
+   "called_by": [
+    "py:shasmi.platform.authz.decide.decide"
+   ],
+   "ast_hash": "1b02b1f1dbfa117f"
+  },
+  {
+   "id": "py:shasmi.platform.authz.decide._shape_error",
+   "lang": "py",
+   "kind": "function",
+   "name": "_shape_error",
+   "qualname": "shasmi.platform.authz.decide._shape_error",
+   "module": "shasmi.platform.authz.decide",
+   "file": "src/shasmi/platform/authz/decide.py",
+   "line": 85,
+   "signature": "(p: Principal, perm: Perm | None, resource: Resource) -> str",
+   "doc": "",
+   "exported": false,
+   "calls": [],
+   "called_by": [
+    "py:shasmi.platform.authz.decide.decide"
+   ],
+   "ast_hash": "4a2f23d97380310c"
+  },
+  {
+   "id": "py:shasmi.platform.authz.decide.decide",
+   "lang": "py",
+   "kind": "function",
+   "name": "decide",
+   "qualname": "shasmi.platform.authz.decide.decide",
+   "module": "shasmi.platform.authz.decide",
+   "file": "src/shasmi/platform/authz/decide.py",
+   "line": 95,
+   "signature": "(p: Principal, key: str, resource: Resource) -> Decision",
+   "doc": "Decide one permission on one resource. Unknown keys are denied.",
+   "exported": true,
+   "calls": [
+    "py:shasmi.platform.authz.decide.Decision",
+    "py:shasmi.platform.authz.decide._allowed_keys",
+    "py:shasmi.platform.authz.decide._keys",
+    "py:shasmi.platform.authz.decide._shape_error",
+    "py:shasmi.platform.authz.policies.evaluate"
+   ],
+   "called_by": [
+    "py:shasmi.platform.authz.decide.require_decision"
+   ],
+   "ast_hash": "a82d830c77fc24e6"
+  },
+  {
+   "id": "py:shasmi.platform.authz.decide.require_decision",
+   "lang": "py",
+   "kind": "function",
+   "name": "require_decision",
+   "qualname": "shasmi.platform.authz.decide.require_decision",
+   "module": "shasmi.platform.authz.decide",
+   "file": "src/shasmi/platform/authz/decide.py",
+   "line": 117,
+   "signature": "(p: Principal, key: str, resource: Resource) -> Decision",
+   "doc": "decide() or raise the problem the API returns (403 authz/denied or authz/step-up).",
+   "exported": true,
+   "calls": [
+    "py:shasmi.core.problems.ShasmiError",
+    "py:shasmi.platform.authz.decide.decide"
+   ],
+   "called_by": [],
+   "ast_hash": "456337044a878eb3"
+  },
+  {
+   "id": "py:shasmi.platform.authz.grants.unit_contains",
+   "lang": "py",
+   "kind": "function",
+   "name": "unit_contains",
+   "qualname": "shasmi.platform.authz.grants.unit_contains",
+   "module": "shasmi.platform.authz.grants",
+   "file": "src/shasmi/platform/authz/grants.py",
+   "line": 20,
+   "signature": "(ancestor: str, path: str | None) -> bool",
+   "doc": "True when ltree `path` equals `ancestor` or lies under it ('uae' contains 'uae.dubai').",
+   "exported": true,
+   "calls": [],
+   "called_by": [
+    "py:shasmi.platform.authz.admin._within",
+    "py:shasmi.platform.authz.grants.Grant.covers"
+   ],
+   "ast_hash": "1d7b199fa9b76abe"
+  },
+  {
+   "id": "py:shasmi.platform.authz.grants.Resource",
+   "lang": "py",
+   "kind": "class",
+   "name": "Resource",
+   "qualname": "shasmi.platform.authz.grants.Resource",
+   "module": "shasmi.platform.authz.grants",
+   "file": "src/shasmi/platform/authz/grants.py",
+   "line": 26,
+   "signature": "",
+   "doc": "What a request acts on, resolved through its parent path (the API never trusts the client's ids).",
+   "exported": true,
+   "calls": [],
+   "called_by": [
+    "py:shasmi.platform.authz.admin.scope_resource"
+   ],
+   "ast_hash": null
+  },
+  {
+   "id": "py:shasmi.platform.authz.grants.Resource.level",
+   "lang": "py",
+   "kind": "method",
+   "name": "level",
+   "qualname": "shasmi.platform.authz.grants.Resource.level",
+   "module": "shasmi.platform.authz.grants",
+   "file": "src/shasmi/platform/authz/grants.py",
+   "line": 40,
+   "signature": "(self) -> ScopeKind",
+   "doc": "The deepest scope level this resource names.",
+   "exported": true,
+   "calls": [],
+   "called_by": [],
+   "ast_hash": "df88b16df39bd8ec"
+  },
+  {
+   "id": "py:shasmi.platform.authz.grants.Grant",
+   "lang": "py",
+   "kind": "class",
+   "name": "Grant",
+   "qualname": "shasmi.platform.authz.grants.Grant",
+   "module": "shasmi.platform.authz.grants",
+   "file": "src/shasmi/platform/authz/grants.py",
+   "line": 52,
+   "signature": "",
+   "doc": "One live role assignment (or delegation) with the role's permission keys.",
+   "exported": true,
+   "calls": [],
+   "called_by": [],
+   "ast_hash": null
+  },
+  {
+   "id": "py:shasmi.platform.authz.grants.Grant.covers",
+   "lang": "py",
+   "kind": "method",
+   "name": "covers",
+   "qualname": "shasmi.platform.authz.grants.Grant.covers",
+   "module": "shasmi.platform.authz.grants",
+   "file": "src/shasmi/platform/authz/grants.py",
+   "line": 67,
+   "signature": "(self, r: Resource) -> bool",
+   "doc": "Whether this grant's scope node is the resource's node or an ancestor of it.",
+   "exported": true,
+   "calls": [
+    "py:shasmi.platform.authz.grants.unit_contains"
+   ],
+   "called_by": [],
+   "ast_hash": "105eeec3a419e1aa"
+  },
+  {
+   "id": "py:shasmi.platform.authz.grants.effective_keys",
+   "lang": "py",
+   "kind": "function",
+   "name": "effective_keys",
+   "qualname": "shasmi.platform.authz.grants.effective_keys",
+   "module": "shasmi.platform.authz.grants",
+   "file": "src/shasmi/platform/authz/grants.py",
+   "line": 77,
+   "signature": "(grants: Iterable[Grant], resource: Resource) -> frozenset[str]",
+   "doc": "Union of the permissions of every grant that covers the resource.",
+   "exported": true,
+   "calls": [],
+   "called_by": [
+    "py:shasmi.platform.authz.decide._keys"
+   ],
+   "ast_hash": "85420b56a068dac5"
+  },
+  {
+   "id": "py:shasmi.platform.authz.policies.AccessContext",
+   "lang": "py",
+   "kind": "class",
+   "name": "AccessContext",
+   "qualname": "shasmi.platform.authz.policies.AccessContext",
+   "module": "shasmi.platform.authz.policies",
+   "file": "src/shasmi/platform/authz/policies.py",
+   "line": 23,
+   "signature": "",
+   "doc": "Facts about this request that context rules look at.",
+   "exported": true,
+   "calls": [],
+   "called_by": [],
+   "ast_hash": null
+  },
+  {
+   "id": "py:shasmi.platform.authz.policies.Policy",
+   "lang": "py",
+   "kind": "class",
+   "name": "Policy",
+   "qualname": "shasmi.platform.authz.policies.Policy",
+   "module": "shasmi.platform.authz.policies",
+   "file": "src/shasmi/platform/authz/policies.py",
+   "line": 36,
+   "signature": "",
+   "doc": "One access_policies row.",
+   "exported": true,
+   "calls": [],
+   "called_by": [],
+   "ast_hash": null
+  },
+  {
+   "id": "py:shasmi.platform.authz.policies.Policy.applies",
+   "lang": "py",
+   "kind": "method",
+   "name": "applies",
+   "qualname": "shasmi.platform.authz.policies.Policy.applies",
+   "module": "shasmi.platform.authz.policies",
+   "file": "src/shasmi/platform/authz/policies.py",
+   "line": 53,
+   "signature": "(self, role_ids: frozenset[UUID], audience: str) -> bool",
+   "doc": "Whether the policy targets this actor.",
+   "exported": true,
+   "calls": [],
+   "called_by": [],
+   "ast_hash": "faca2c0e39853148"
+  },
+  {
+   "id": "py:shasmi.platform.authz.policies.Policy.broken_by",
+   "lang": "py",
+   "kind": "method",
+   "name": "broken_by",
+   "qualname": "shasmi.platform.authz.policies.Policy.broken_by",
+   "module": "shasmi.platform.authz.policies",
+   "file": "src/shasmi/platform/authz/policies.py",
+   "line": 61,
+   "signature": "(self, ctx: AccessContext) -> str | None",
+   "doc": "The first condition this request fails, or None.",
+   "exported": true,
+   "calls": [
+    "py:shasmi.platform.authz.policies.Policy._in_hours"
+   ],
+   "called_by": [],
+   "ast_hash": "b54452caa8060b8e"
+  },
+  {
+   "id": "py:shasmi.platform.authz.policies.Policy._in_hours",
+   "lang": "py",
+   "kind": "method",
+   "name": "_in_hours",
+   "qualname": "shasmi.platform.authz.policies.Policy._in_hours",
+   "module": "shasmi.platform.authz.policies",
+   "file": "src/shasmi/platform/authz/policies.py",
+   "line": 80,
+   "signature": "(self, now: time) -> bool",
+   "doc": "",
+   "exported": false,
+   "calls": [],
+   "called_by": [
+    "py:shasmi.platform.authz.policies.Policy.broken_by"
+   ],
+   "ast_hash": "8ffae56f1cf407a5"
+  },
+  {
+   "id": "py:shasmi.platform.authz.policies.Outcome",
+   "lang": "py",
+   "kind": "class",
+   "name": "Outcome",
+   "qualname": "shasmi.platform.authz.policies.Outcome",
+   "module": "shasmi.platform.authz.policies",
+   "file": "src/shasmi/platform/authz/policies.py",
+   "line": 88,
+   "signature": "",
+   "doc": "The strongest effect among broken policies, with the rule that caused it.",
+   "exported": true,
+   "calls": [],
+   "called_by": [
+    "py:shasmi.platform.authz.policies.evaluate"
+   ],
+   "ast_hash": null
+  },
+  {
+   "id": "py:shasmi.platform.authz.policies.evaluate",
+   "lang": "py",
+   "kind": "function",
+   "name": "evaluate",
+   "qualname": "shasmi.platform.authz.policies.evaluate",
+   "module": "shasmi.platform.authz.policies",
+   "file": "src/shasmi/platform/authz/policies.py",
+   "line": 96,
+   "signature": "(policies: Iterable[Policy], role_ids: frozenset[UUID], ctx: AccessContext) -> Outcome",
+   "doc": "Apply every policy; the strongest broken one wins (DENY_SIGNIN > DENY_ACCESS > READ_ONLY > STEP_UP).",
+   "exported": true,
+   "calls": [
+    "py:shasmi.platform.authz.policies.Outcome"
+   ],
+   "called_by": [
+    "py:shasmi.platform.authz.decide.decide"
+   ],
+   "ast_hash": "65dbb4cd7402749d"
   },
   {
    "id": "py:shasmi.platform.envelope.ActorKind",
