@@ -1,0 +1,108 @@
+# Shasmi personal data map (ops checklist OP11). Every column or store that holds personal data, with why it is
+# kept, Shasmi's role, how long and how it is erased. tests/ops/test_ops_data_map.py fails when a migration
+# adds a column with COMMENT 'pii: ...' (or a name the ops gate treats as personal) that has no entry here.
+# role: controller = Shasmi decides (its own account data); processor = kept for a customer company, which
+# decides (DPDP: Data Fiduciary / Data Processor; UAE PDPL: Controller / Processor).
+version: 1
+schema: migrations/sql/0001_schema_v0_6.sql
+updated: 2026-12-24
+
+columns:
+  - column: users.email
+    subjects: account users
+    purpose: sign-in identity, invitations, service notices
+    role: controller
+    retention: account life
+    erasure: pseudonymise (replace value, set users.pseudonymised_at); delete the Supabase Auth user via Admin API
+  - column: users.name
+    subjects: account users
+    purpose: shown on activity, approvals and comments
+    role: controller
+    retention: account life
+    erasure: pseudonymise with users.email
+  - column: user_identities.idp_subject
+    subjects: account users
+    purpose: links a sign-in (Supabase, SSO) to the user
+    role: controller
+    retention: account life
+    erasure: soft delete (deleted_at), hard delete with the Supabase Auth user
+  - column: invitations.email
+    subjects: invited people
+    purpose: deliver and match a single-use invitation
+    role: controller
+    retention: 30 days after expiry
+    erasure: purge job deletes expired invitations after 30 days
+  - column: vendors.contact
+    subjects: subcontractor and supplier contacts
+    purpose: invite and reach bidders
+    role: processor
+    retention: company (org) life
+    erasure: on the company's instruction, or with the company's deletion
+  - column: audit_events.ip
+    subjects: account users
+    purpose: security investigation (sign-in, access, changes)
+    role: controller
+    retention: 400 days (DPDP Rules 2025 Rule 6(e) keeps logs one year), then nulled
+    erasure: shasmi_purger nulls ip; ip is outside AUDIT_HASH_FIELDS so the chain still verifies
+  - column: audit_events.actor_user_id
+    subjects: account users
+    purpose: who did what (tamper-evident history)
+    role: controller
+    retention: company life; ids only, the person is erased by pseudonymising users
+    erasure: kept as an id; pseudonymising users removes the link to a person
+  - column: shasmi_priv.auth_sessions.idp_session_id
+    subjects: account users
+    purpose: server-side session check and revocation
+    role: controller
+    retention: until absolute expiry, then deleted
+    erasure: delete the user's sessions
+  - column: devices.public_key
+    subjects: account users (desktop devices)
+    purpose: device-bound offline grace and signed sync
+    role: controller
+    retention: until revoked plus 400 days
+    erasure: revoke (revoked_at), delete with the user
+  - column: projects.client_name
+    subjects: tender clients (usually companies, sometimes a person)
+    purpose: project record
+    role: processor
+    retention: company life; projects are archived, not deleted
+    erasure: on the company's instruction, or with the company's deletion
+  - column: comments.body
+    subjects: anyone a user writes about (incidental)
+    purpose: review comments on BOQ items
+    role: processor
+    retention: company life
+    erasure: on the company's instruction, or with the company's deletion
+  - column: attachments.file_name
+    subjects: incidental (names in file names)
+    purpose: identify uploaded files
+    role: processor
+    retention: company life; the stored object follows the same rule
+    erasure: delete the row and the storage object
+
+stores:
+  - store: supabase auth schema (auth.users, auth.sessions, auth.audit_log_entries)
+    subjects: account users
+    purpose: authentication, run by Supabase (Shasmi's subprocessor)
+    role: controller
+    retention: account life; Supabase auth logs per Supabase's plan
+    erasure: Admin API delete user
+  - store: application logs (CloudWatch, JSON)
+    subjects: account users (user_id uuid, org_id; never email, query strings, headers or bodies)
+    purpose: operations and security
+    role: controller
+    retention: 400 days (log group retention set in code)
+    erasure: ages out
+  - store: nightly backups (S3, separate account, Object Lock)
+    subjects: everything above
+    purpose: restore
+    role: controller and processor
+    retention: 35 days planned (bucket not created yet)
+    erasure: ages out; deleted data is gone from backups 35 days after deletion
+  - store: error tracker
+    subjects: none until chosen
+    purpose: crash reports
+    role: controller
+    retention: not set up; when added, bodies, frame variables, cookies and user info are off (OP01)
+    erasure: n/a
