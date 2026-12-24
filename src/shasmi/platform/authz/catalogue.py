@@ -49,4 +49,6 @@ PERMISSIONS = {  # plain assignment: the RBAC gate reads it with ast
     "markup.edit": Perm(scope="PROJECT", tier="HIGH", external_ok=False, module="boq"),
     "estimate.prepare": Perm(scope="PROJECT", tier="HIGH", external_ok=False, module="boq"),
     "estimate.lock": Perm(scope="PROJECT", tier="CRITICAL", external_ok=False, module="boq"),
+    "sync.checkout": Perm(scope="PROJECT", tier="LOW", external_ok=False, module="sync"),
+    "suggestion.accept": Perm(scope="PROJECT", tier="LOW", external_ok=False, module="ml"),
 }
