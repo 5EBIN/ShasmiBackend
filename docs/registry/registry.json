@@ -471,6 +471,54 @@
    "exported": true
   },
   {
+   "id": "py:shasmi.adapters.ml.repo.decide",
+   "lang": "py",
+   "kind": "function",
+   "name": "decide",
+   "qualname": "shasmi.adapters.ml.repo.decide",
+   "module": "shasmi.adapters.ml.repo",
+   "file": "src/shasmi/adapters/ml/repo.py",
+   "signature": "(s: Session, row: dict[str, Any]) -> bool",
+   "doc": "Move an OPEN suggestion to ACCEPTED or DISMISSED; False if it was already decided.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.adapters.ml.repo.get_for_update",
+   "lang": "py",
+   "kind": "function",
+   "name": "get_for_update",
+   "qualname": "shasmi.adapters.ml.repo.get_for_update",
+   "module": "shasmi.adapters.ml.repo",
+   "file": "src/shasmi/adapters/ml/repo.py",
+   "signature": "(s: Session, org: UUID, sid: UUID) -> dict[str, Any] | None",
+   "doc": "One live suggestion, locked until the deciding transaction ends.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.adapters.ml.repo.insert",
+   "lang": "py",
+   "kind": "function",
+   "name": "insert",
+   "qualname": "shasmi.adapters.ml.repo.insert",
+   "module": "shasmi.adapters.ml.repo",
+   "file": "src/shasmi/adapters/ml/repo.py",
+   "signature": "(s: Session, row: dict[str, Any]) -> None",
+   "doc": "Store one new OPEN suggestion.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.adapters.ml.repo.list_open",
+   "lang": "py",
+   "kind": "function",
+   "name": "list_open",
+   "qualname": "shasmi.adapters.ml.repo.list_open",
+   "module": "shasmi.adapters.ml.repo",
+   "file": "src/shasmi/adapters/ml/repo.py",
+   "signature": "(s: Session, org: UUID, project: UUID, subject: UUID | None) -> list[dict[str, Any]]",
+   "doc": "Open suggestions of a project (optionally one item), best score first.",
+   "exported": true
+  },
+  {
    "id": "py:shasmi.adapters.sync.repo._one",
    "lang": "py",
    "kind": "function",
@@ -564,6 +612,18 @@
    "file": "src/shasmi/adapters/sync/repo.py",
    "signature": "(s: Session, org: UUID, device: UUID, seq: int) -> None",
    "doc": "Move the device's acknowledged seq forward (never back).",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.adapters.sync.repo.device_chain",
+   "lang": "py",
+   "kind": "function",
+   "name": "device_chain",
+   "qualname": "shasmi.adapters.sync.repo.device_chain",
+   "module": "shasmi.adapters.sync.repo",
+   "file": "src/shasmi/adapters/sync/repo.py",
+   "signature": "(s: Session, org: UUID, device: UUID, sha: str) -> None",
+   "doc": "Record the last fully processed package; the next one must name it (B3).",
    "exported": true
   },
   {
@@ -2707,66 +2767,6 @@
    "exported": true
   },
   {
-   "id": "py:shasmi.ml.suggestions.InMemorySuggestionStore",
-   "lang": "py",
-   "kind": "class",
-   "name": "InMemorySuggestionStore",
-   "qualname": "shasmi.ml.suggestions.InMemorySuggestionStore",
-   "module": "shasmi.ml.suggestions",
-   "file": "src/shasmi/ml/suggestions.py",
-   "signature": "",
-   "doc": "Dict-backed store for tests and desktop-lite until the table exists.",
-   "exported": true
-  },
-  {
-   "id": "py:shasmi.ml.suggestions.InMemorySuggestionStore.__init__",
-   "lang": "py",
-   "kind": "method",
-   "name": "__init__",
-   "qualname": "shasmi.ml.suggestions.InMemorySuggestionStore.__init__",
-   "module": "shasmi.ml.suggestions",
-   "file": "src/shasmi/ml/suggestions.py",
-   "signature": "(self) -> None",
-   "doc": "",
-   "exported": true
-  },
-  {
-   "id": "py:shasmi.ml.suggestions.InMemorySuggestionStore.get",
-   "lang": "py",
-   "kind": "method",
-   "name": "get",
-   "qualname": "shasmi.ml.suggestions.InMemorySuggestionStore.get",
-   "module": "shasmi.ml.suggestions",
-   "file": "src/shasmi/ml/suggestions.py",
-   "signature": "(self, org_id: UUID, suggestion_id: UUID) -> Suggestion | None",
-   "doc": "One suggestion of the org.",
-   "exported": true
-  },
-  {
-   "id": "py:shasmi.ml.suggestions.InMemorySuggestionStore.put",
-   "lang": "py",
-   "kind": "method",
-   "name": "put",
-   "qualname": "shasmi.ml.suggestions.InMemorySuggestionStore.put",
-   "module": "shasmi.ml.suggestions",
-   "file": "src/shasmi/ml/suggestions.py",
-   "signature": "(self, items: Sequence[Suggestion]) -> None",
-   "doc": "Store new suggestions.",
-   "exported": true
-  },
-  {
-   "id": "py:shasmi.ml.suggestions.InMemorySuggestionStore.replace",
-   "lang": "py",
-   "kind": "method",
-   "name": "replace",
-   "qualname": "shasmi.ml.suggestions.InMemorySuggestionStore.replace",
-   "module": "shasmi.ml.suggestions",
-   "file": "src/shasmi/ml/suggestions.py",
-   "signature": "(self, item: Suggestion) -> None",
-   "doc": "Save a decided suggestion.",
-   "exported": true
-  },
-  {
    "id": "py:shasmi.ml.suggestions.Proposal",
    "lang": "py",
    "kind": "class",
@@ -2851,62 +2851,50 @@
    "exported": true
   },
   {
-   "id": "py:shasmi.ml.suggestions.SuggestionStorePort",
-   "lang": "py",
-   "kind": "class",
-   "name": "SuggestionStorePort",
-   "qualname": "shasmi.ml.suggestions.SuggestionStorePort",
-   "module": "shasmi.ml.suggestions",
-   "file": "src/shasmi/ml/suggestions.py",
-   "signature": "(Protocol)",
-   "doc": "Where suggestions live until a person decides.",
-   "exported": true
-  },
-  {
-   "id": "py:shasmi.ml.suggestions.SuggestionStorePort.get",
-   "lang": "py",
-   "kind": "method",
-   "name": "get",
-   "qualname": "shasmi.ml.suggestions.SuggestionStorePort.get",
-   "module": "shasmi.ml.suggestions",
-   "file": "src/shasmi/ml/suggestions.py",
-   "signature": "(self, org_id: UUID, suggestion_id: UUID) -> Suggestion | None",
-   "doc": "One suggestion of the org, or None.",
-   "exported": true
-  },
-  {
-   "id": "py:shasmi.ml.suggestions.SuggestionStorePort.put",
-   "lang": "py",
-   "kind": "method",
-   "name": "put",
-   "qualname": "shasmi.ml.suggestions.SuggestionStorePort.put",
-   "module": "shasmi.ml.suggestions",
-   "file": "src/shasmi/ml/suggestions.py",
-   "signature": "(self, items: Sequence[Suggestion]) -> None",
-   "doc": "Store new suggestions.",
-   "exported": true
-  },
-  {
-   "id": "py:shasmi.ml.suggestions.SuggestionStorePort.replace",
-   "lang": "py",
-   "kind": "method",
-   "name": "replace",
-   "qualname": "shasmi.ml.suggestions.SuggestionStorePort.replace",
-   "module": "shasmi.ml.suggestions",
-   "file": "src/shasmi/ml/suggestions.py",
-   "signature": "(self, item: Suggestion) -> None",
-   "doc": "Save a decided suggestion.",
-   "exported": true
-  },
-  {
-   "id": "py:shasmi.ml.suggestions._open",
+   "id": "py:shasmi.ml.suggestions._decide",
    "lang": "py",
    "kind": "function",
-   "name": "_open",
-   "qualname": "shasmi.ml.suggestions._open",
+   "name": "_decide",
+   "qualname": "shasmi.ml.suggestions._decide",
    "module": "shasmi.ml.suggestions",
    "file": "src/shasmi/ml/suggestions.py",
-   "signature": "(store: SuggestionStorePort, caller: Caller, suggestion_id: UUID) -> Suggestion",
+   "signature": "(uow: UnitOfWork, s: Suggestion, status: Status, command_id: UUID | None) -> None",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.ml.suggestions._locked_open",
+   "lang": "py",
+   "kind": "function",
+   "name": "_locked_open",
+   "qualname": "shasmi.ml.suggestions._locked_open",
+   "module": "shasmi.ml.suggestions",
+   "file": "src/shasmi/ml/suggestions.py",
+   "signature": "(uow: UnitOfWork, suggestion_id: UUID) -> Suggestion",
+   "doc": "The suggestion, locked, if OPEN and the caller may decide on it; else 404/403/409.",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.ml.suggestions._person",
+   "lang": "py",
+   "kind": "function",
+   "name": "_person",
+   "qualname": "shasmi.ml.suggestions._person",
+   "module": "shasmi.ml.suggestions",
+   "file": "src/shasmi/ml/suggestions.py",
+   "signature": "(caller: Caller) -> None",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.ml.suggestions._row",
+   "lang": "py",
+   "kind": "function",
+   "name": "_row",
+   "qualname": "shasmi.ml.suggestions._row",
+   "module": "shasmi.ml.suggestions",
+   "file": "src/shasmi/ml/suggestions.py",
+   "signature": "(r: dict[str, Any]) -> Suggestion",
    "doc": "",
    "exported": false
   },
@@ -2918,7 +2906,7 @@
    "qualname": "shasmi.ml.suggestions.accept",
    "module": "shasmi.ml.suggestions",
    "file": "src/shasmi/ml/suggestions.py",
-   "signature": "(rt: Runtime, caller: Caller, bus: CommandBus, store: SuggestionStorePort, req: AcceptSuggestion) -> Outcome",
+   "signature": "(rt: Runtime, caller: Caller, bus: CommandBus, req: AcceptSuggestion) -> Outcome",
    "doc": "Run the proposed command as the person accepting it; a stale proposal fails with 409 as usual.",
    "exported": true
   },
@@ -2930,8 +2918,32 @@
    "qualname": "shasmi.ml.suggestions.dismiss",
    "module": "shasmi.ml.suggestions",
    "file": "src/shasmi/ml/suggestions.py",
-   "signature": "(store: SuggestionStorePort, caller: Caller, suggestion_id: UUID) -> Suggestion",
+   "signature": "(rt: Runtime, caller: Caller, suggestion_id: UUID) -> None",
    "doc": "Mark a suggestion dismissed; nothing is written to the project.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ml.suggestions.open_for",
+   "lang": "py",
+   "kind": "function",
+   "name": "open_for",
+   "qualname": "shasmi.ml.suggestions.open_for",
+   "module": "shasmi.ml.suggestions",
+   "file": "src/shasmi/ml/suggestions.py",
+   "signature": "(rt: Runtime, caller: Caller, project_id: UUID, subject_id: UUID | None=None) -> list[Suggestion]",
+   "doc": "Open suggestions of a project (or one item), best first.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ml.suggestions.propose",
+   "lang": "py",
+   "kind": "function",
+   "name": "propose",
+   "qualname": "shasmi.ml.suggestions.propose",
+   "module": "shasmi.ml.suggestions",
+   "file": "src/shasmi/ml/suggestions.py",
+   "signature": "(rt: Runtime, caller: Caller, items: Sequence[Suggestion]) -> None",
+   "doc": "Store a model's suggestions (from a job running as the requesting user); nothing else changes.",
    "exported": true
   },
   {
@@ -5571,7 +5583,7 @@
    "module": "shasmi.sync.checkout",
    "file": "src/shasmi/sync/checkout.py",
    "signature": "",
-   "doc": "What the device asks to check out. `permission` is the edit key the calling route requires.",
+   "doc": "What the device asks to check out.",
    "exported": true
   },
   {

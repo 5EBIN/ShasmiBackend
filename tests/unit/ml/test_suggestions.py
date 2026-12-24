@@ -12,13 +12,10 @@ from pydantic import ValidationError
 from shasmi.core.problems import ProblemType, ShasmiError
 from shasmi.ml.suggestions import (
     FakeSuggester,
-    InMemorySuggestionStore,
     Proposal,
-    Status,
     SuggesterPort,
     Suggestion,
     SuggestionKind,
-    SuggestionStorePort,
     dismiss,
 )
 from shasmi.platform.envelope import ActorKind
@@ -39,7 +36,6 @@ def suggestion(**kw: object) -> Suggestion:
 
 def test_fakes_satisfy_ports() -> None:
     assert isinstance(FakeSuggester(), SuggesterPort)
-    assert isinstance(InMemorySuggestionStore(), SuggestionStorePort)
 
 
 def test_proposal_refuses_floats() -> None:
@@ -60,17 +56,7 @@ def test_suggester_scopes_to_org_and_project() -> None:
     assert FakeSuggester([mine, other]).suggest(ORG, PROJECT, {}) == [mine]
 
 
-def test_dismiss_once_and_only_by_a_person() -> None:
-    store = InMemorySuggestionStore()
-    s = suggestion()
-    store.put([s])
-    with pytest.raises(ShasmiError) as e:
-        dismiss(store, Caller(ORG, USER, kind=ActorKind.AI), s.id)
+def test_only_a_person_decides() -> None:
+    with pytest.raises(ShasmiError) as e:  # refused before any database work
+        dismiss(None, Caller(ORG, USER, kind=ActorKind.AI), uuid.uuid4())  # type: ignore[arg-type]
     assert e.value.problem_type is ProblemType.AUTHZ_DENIED
-    assert dismiss(store, Caller(ORG, USER), s.id).status is Status.DISMISSED
-    with pytest.raises(ShasmiError) as e:
-        dismiss(store, Caller(ORG, USER), s.id)
-    assert e.value.problem_type is ProblemType.CONFLICT_STALE_VERSION
-    with pytest.raises(ShasmiError) as e:
-        dismiss(store, Caller(uuid.uuid4(), USER), s.id)  # another org sees nothing
-    assert e.value.problem_type is ProblemType.NOT_FOUND

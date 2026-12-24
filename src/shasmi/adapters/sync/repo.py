@@ -19,6 +19,7 @@ __all__ = [
     "checkout_release_expired",
     "checkout_renew",
     "device_ack",
+    "device_chain",
     "device_get",
     "project_base",
     "quarantine_list",
@@ -28,12 +29,13 @@ __all__ = [
 ]
 
 _DEVICE = text("""
-SELECT id, user_id, public_key, grace_until, last_acked_seq, revoked_at
+SELECT id, user_id, public_key, grace_until, last_acked_seq, last_package_sha256, revoked_at
   FROM shasmi.devices WHERE org_id = :org AND id = :id FOR UPDATE
 """)
 _ACK = text("""
 UPDATE shasmi.devices SET last_acked_seq = GREATEST(last_acked_seq, :seq) WHERE org_id = :org AND id = :id
 """)
+_CHAIN = text("UPDATE shasmi.devices SET last_package_sha256 = :sha WHERE org_id = :org AND id = :id")
 _BASE = text("""
 SELECT p.version, coalesce((SELECT max(c.rev) FROM shasmi.change_events c
                             WHERE c.org_id = :org AND c.project_id = p.id), 0) AS rev
@@ -99,6 +101,11 @@ def device_get(s: Session, org: UUID, device: UUID) -> dict[str, Any] | None:
 def device_ack(s: Session, org: UUID, device: UUID, seq: int) -> None:
     """Move the device's acknowledged seq forward (never back)."""
     s.execute(_ACK, {"org": org, "id": device, "seq": seq})
+
+
+def device_chain(s: Session, org: UUID, device: UUID, sha: str) -> None:
+    """Record the last fully processed package; the next one must name it (B3)."""
+    s.execute(_CHAIN, {"org": org, "id": device, "sha": sha})
 
 
 def project_base(s: Session, org: UUID, project: UUID) -> dict[str, Any] | None:

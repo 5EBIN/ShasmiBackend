@@ -19,9 +19,19 @@ from shasmi.platform.audit import AuditEntry
 from shasmi.platform.ids import new_id
 from shasmi.platform.uow import Caller, Runtime, UnitOfWork, transaction
 
-__all__ = ["DEFAULT_LEASE", "CheckoutRequest", "Lease", "acquire", "live_device", "release", "renew"]
+__all__ = [
+    "DEFAULT_LEASE",
+    "PERMISSION",
+    "CheckoutRequest",
+    "Lease",
+    "acquire",
+    "live_device",
+    "release",
+    "renew",
+]
 
 DEFAULT_LEASE = timedelta(days=14)  # capped by the device's grace_until
+PERMISSION = "sync.checkout"
 
 
 @dataclass(frozen=True, slots=True)
@@ -39,11 +49,10 @@ class Lease:
 
 @dataclass(frozen=True, slots=True)
 class CheckoutRequest:
-    """What the device asks to check out. `permission` is the edit key the calling route requires."""
+    """What the device asks to check out."""
 
     project_id: UUID
     device_id: UUID
-    permission: str
     scope_node_id: UUID | None = None
     ttl: timedelta = DEFAULT_LEASE
 
@@ -70,7 +79,7 @@ def acquire(rt: Runtime, caller: Caller, req: CheckoutRequest) -> Lease:
     project_id, device_id, scope_node_id = req.project_id, req.device_id, req.scope_node_id
 
     def run(uow: UnitOfWork) -> Lease:
-        uow.require(req.permission, uow.project(project_id))
+        uow.require(PERMISSION, uow.project(project_id))
         d = live_device(uow, device_id)
         org, now = uow.caller.org_id, uow.now()
         base = repo.project_base(uow.session, org, project_id)

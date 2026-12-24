@@ -1,11 +1,11 @@
 """ML seams: suggestions a model proposes and a person accepts (AGENTS invariant 3).
 
 A suggestion is a proposed Command (rate match from past analyses, item classification, rows extracted
-from a document) plus the model's explanation. Models only propose; nothing is written until a person
-accepts it, and then the proposed command runs through the command bus with that person's own
-permissions, so the engine still computes every rate and total. No models or paid services here:
-`SuggesterPort` and `SuggestionStorePort` are seams with in-memory fakes; real adapters and the
-`suggestions` table come later.
+from a document) plus the model's explanation, stored in `suggestions` (migration 0008). Models only
+propose; nothing changes until a person accepts. Accepting runs the proposed command through the command
+bus with that person's own permissions (so the engine still computes every rate and total), and the
+suggestion is marked ACCEPTED in that same transaction. `SuggesterPort` is the model seam; no models or
+paid services here, only `FakeSuggester`.
 """
 
 from __future__ import annotations
@@ -18,26 +18,27 @@ from uuid import UUID
 
 from pydantic import Field, field_validator
 
+from shasmi.adapters.ml import repo
 from shasmi.api.types import Ratio, StrictModel
 from shasmi.core.canon import CanonError, canon_value
 from shasmi.core.problems import ProblemType, ShasmiError
-from shasmi.platform.bus import CommandBus, IdempotentRequest, Outcome
+from shasmi.platform.bus import CommandBus, DispatchOptions, Outcome
 from shasmi.platform.envelope import ActorKind, Command
-from shasmi.platform.idempotency import request_hash
-from shasmi.platform.uow import Caller, Runtime
+from shasmi.platform.uow import Caller, Runtime, UnitOfWork, transaction
 
 __all__ = [
+    "PERMISSION",
     "AcceptSuggestion",
     "FakeSuggester",
-    "InMemorySuggestionStore",
     "Proposal",
     "Status",
     "SuggesterPort",
     "Suggestion",
     "SuggestionKind",
-    "SuggestionStorePort",
     "accept",
     "dismiss",
+    "open_for",
+    "propose",
 ]
 
 
@@ -112,23 +113,6 @@ class SuggesterPort(Protocol):
         ...
 
 
-@runtime_checkable
-class SuggestionStorePort(Protocol):
-    """Where suggestions live until a person decides."""
-
-    def put(self, items: Sequence[Suggestion]) -> None:
-        """Store new suggestions."""
-        ...
-
-    def get(self, org_id: UUID, suggestion_id: UUID) -> Suggestion | None:
-        """One suggestion of the org, or None."""
-        ...
-
-    def replace(self, item: Suggestion) -> None:
-        """Save a decided suggestion."""
-        ...
-
-
 class FakeSuggester:
     """Returns canned suggestions for every subject."""
 
@@ -142,65 +126,89 @@ class FakeSuggester:
         return [s for s in self._items if s.org_id == org_id and s.project_id == project_id]
 
 
-class InMemorySuggestionStore:
-    """Dict-backed store for tests and desktop-lite until the table exists."""
-
-    def __init__(self) -> None:
-        self._items: dict[tuple[UUID, UUID], Suggestion] = {}
-
-    def put(self, items: Sequence[Suggestion]) -> None:
-        """Store new suggestions."""
-        for s in items:
-            self._items[(s.org_id, s.id)] = s
-
-    def get(self, org_id: UUID, suggestion_id: UUID) -> Suggestion | None:
-        """One suggestion of the org."""
-        return self._items.get((org_id, suggestion_id))
-
-    def replace(self, item: Suggestion) -> None:
-        """Save a decided suggestion."""
-        self._items[(item.org_id, item.id)] = item
+PERMISSION = "suggestion.accept"
 
 
-def _open(store: SuggestionStorePort, caller: Caller, suggestion_id: UUID) -> Suggestion:
+def _row(r: dict[str, Any]) -> Suggestion:
+    return Suggestion.model_validate(r)
+
+
+def _person(caller: Caller) -> None:
     if caller.kind is not ActorKind.USER:
         raise ShasmiError(ProblemType.AUTHZ_DENIED, "Only a person can decide on a suggestion")
-    s = store.get(caller.org_id, suggestion_id)
-    if s is None:
+
+
+def _locked_open(uow: UnitOfWork, suggestion_id: UUID) -> Suggestion:
+    """The suggestion, locked, if OPEN and the caller may decide on it; else 404/403/409."""
+    r = repo.get_for_update(uow.session, uow.caller.org_id, suggestion_id)
+    if r is None:
         raise ShasmiError(ProblemType.NOT_FOUND, "Not found")
+    s = _row(r)
+    uow.require(PERMISSION, uow.project(s.project_id) if s.project_id else None)
     if s.status is not Status.OPEN:
         raise ShasmiError(ProblemType.CONFLICT_STALE_VERSION, "This suggestion was already decided")
     return s
 
 
-def accept(
-    rt: Runtime, caller: Caller, bus: CommandBus, store: SuggestionStorePort, req: AcceptSuggestion
-) -> Outcome:
+def _decide(uow: UnitOfWork, s: Suggestion, status: Status, command_id: UUID | None) -> None:
+    row = {"org": uow.caller.org_id, "id": s.id, "status": status.value, "by": uow.caller.user_id,
+           "at": uow.now(), "cmd": command_id}  # fmt: skip
+    if not repo.decide(uow.session, row):
+        raise ShasmiError(ProblemType.CONFLICT_STALE_VERSION, "This suggestion was already decided")
+
+
+def propose(rt: Runtime, caller: Caller, items: Sequence[Suggestion]) -> None:
+    """Store a model's suggestions (from a job running as the requesting user); nothing else changes."""
+
+    def run(uow: UnitOfWork) -> None:
+        for s in items:
+            if s.org_id != uow.caller.org_id or s.status is not Status.OPEN:
+                raise ShasmiError(ProblemType.VALIDATION, "Suggestions must be new and for this organisation")
+            if s.project_id is not None:
+                uow.project(s.project_id)
+            repo.insert(
+                uow.session,
+                {"id": s.id, "org": s.org_id, "project": s.project_id, "kind": s.kind.value,
+                 "subject": s.subject_id, "proposal": s.proposal.model_dump(), "explanation": s.explanation,
+                 "model": s.model, "score": s.score, "at": s.created_at},
+            )  # fmt: skip
+
+    transaction(rt, caller, run, commit=True)
+
+
+def open_for(
+    rt: Runtime, caller: Caller, project_id: UUID, subject_id: UUID | None = None
+) -> list[Suggestion]:
+    """Open suggestions of a project (or one item), best first."""
+    return transaction(
+        rt,
+        caller,
+        lambda uow: [_row(r) for r in repo.list_open(uow.session, caller.org_id, project_id, subject_id)],
+    )
+
+
+def accept(rt: Runtime, caller: Caller, bus: CommandBus, req: AcceptSuggestion) -> Outcome:
     """Run the proposed command as the person accepting it; a stale proposal fails with 409 as usual."""
-    s = _open(store, caller, req.suggestion_id)
+    _person(caller)
+    s = transaction(rt, caller, lambda uow: _locked_open(uow, req.suggestion_id))
     p = s.proposal
     cmd = Command(
         type=p.type, version=p.version, client_command_id=req.client_command_id, org_id=caller.org_id,
         project_id=p.project_id, expected_version=p.expected_version, issued_at=rt.clock.now(),
         payload=p.payload,
     )  # fmt: skip
-    key = f"suggestion:{s.id}"  # a retried accept replays instead of running twice
-    out = bus.dispatch(rt, caller, cmd, IdempotentRequest(key, request_hash("POST", key, cmd.payload)))
-    store.replace(
-        s.model_copy(
-            update={
-                "status": Status.ACCEPTED,
-                "decided_by": caller.user_id,
-                "command_id": cmd.client_command_id,
-            }
-        )
-    )
-    return out
+
+    def after(uow: UnitOfWork, out: Outcome) -> None:  # same transaction as the command
+        _decide(uow, _locked_open(uow, s.id), Status.ACCEPTED, cmd.client_command_id)
+
+    return bus.dispatch_with(rt, caller, cmd, DispatchOptions(after=after))
 
 
-def dismiss(store: SuggestionStorePort, caller: Caller, suggestion_id: UUID) -> Suggestion:
+def dismiss(rt: Runtime, caller: Caller, suggestion_id: UUID) -> None:
     """Mark a suggestion dismissed; nothing is written to the project."""
-    s = _open(store, caller, suggestion_id)
-    done = s.model_copy(update={"status": Status.DISMISSED, "decided_by": caller.user_id})
-    store.replace(done)
-    return done
+    _person(caller)
+
+    def run(uow: UnitOfWork) -> None:
+        _decide(uow, _locked_open(uow, suggestion_id), Status.DISMISSED, None)
+
+    transaction(rt, caller, run, commit=True)

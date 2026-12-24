@@ -1,7 +1,9 @@
 """Cloud side of upload: verify the package, then re-run each command through the command bus (ADR 0004).
 
-Order of checks: the caller's own live device, its key, the org/user/device binding, no seq gap, a live
-checkout lease held by this device. Then each command, in local_seq order:
+Order of checks: the caller's own live device, its key, the org/user/device binding, the package chain
+(prev_package_sha256 names the last package the cloud finished, or this is that package again), no seq
+gap, a live checkout lease held by this device. The chain moves on only once every command has a receipt.
+Then each command, in local_seq order:
   - a stored receipt is returned as is (dedupe forever, A4);
   - otherwise it is dispatched as an offline-authored command (offline context rules apply, A9);
   - a stale version or a missing target is CONFLICT, any other refusal is REJECTED; both go to
@@ -69,6 +71,11 @@ def _verify(uow: UnitOfWork, data: bytes) -> tuple[Package, bool]:
     m: Manifest = pkg.manifest
     if (m.org_id, m.user_id, m.device_id) != (c.org_id, c.user_id, c.device_id):
         raise ShasmiError(ProblemType.AUTHZ_DENIED, "Package is bound to another org, user or device")
+    last = d["last_package_sha256"]
+    if last not in (pkg.sha256, m.prev_package_sha256):  # same package again, or the next one
+        raise ShasmiError(
+            ProblemType.VALIDATION, "Sync package rejected", "prev_package_sha256 does not match the cloud"
+        )
     if m.local_seq_from > int(d["last_acked_seq"]) + 1:
         raise ShasmiError(
             ProblemType.VALIDATION, "Sync package rejected", f"gap: cloud has seq {d['last_acked_seq']}"
@@ -174,4 +181,7 @@ def upload(rt: Runtime, caller: Caller, bus: CommandBus, data: bytes) -> UploadR
             receipts.append(_record(up, cmd, "APPLIED", _applied(out)))
         else:  # `after` wrote this receipt in the command's own transaction
             receipts.append(Receipt(cmd.client_command_id, int(cmd.local_seq or 0), "APPLIED", _applied(out)))
+    transaction(
+        rt, caller, lambda uow: repo.device_chain(uow.session, caller.org_id, device, pkg.sha256), commit=True
+    )
     return UploadResult(pkg.sha256, tuple(receipts))

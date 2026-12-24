@@ -51,10 +51,13 @@ class Dev:
 def env(world: World) -> tuple[World, uuid.UUID, Dev]:
     world.user("qs")
     world.user("other")
-    world.role("RAISE", PERM)
+    world.user("online")
+    world.role("RAISE", PERM, checkout.PERMISSION)
+    world.role("EDIT_ONLY", PERM)
     p = world.project("S1")
     world.grant("qs", "RAISE", "PROJECT", p)
     world.grant("other", "RAISE", "PROJECT", p)
+    world.grant("online", "EDIT_ONLY", "PROJECT", p)
     return world, p, Dev(world, "qs")
 
 
@@ -69,12 +72,14 @@ def commands(
     ]  # fmt: skip
 
 
-def package(w: World, p: uuid.UUID, d: Dev, lease: uuid.UUID, cmds: list[Command]) -> bytes:
+def package(
+    w: World, p: uuid.UUID, d: Dev, lease: uuid.UUID, cmds: list[Command], prev: str | None = None
+) -> bytes:
     header: dict[str, object] = {
         "format_version": 1, "schema_version": "0.6", "engine_version": "1.0.0", "app_version": "1.0.0",
         "command_schema_version": 1, "org_id": w.org, "project_id": p, "device_id": d.id,
         "user_id": w.users[d.user], "package_id": uuid.uuid4(), "checkout_id": lease, "base_rev": 0,
-        "prev_package_sha256": None, "device_chain_head": "00" * 32, "created_at_device": NOW,
+        "prev_package_sha256": prev, "device_chain_head": "00" * 32, "created_at_device": NOW,
     }  # fmt: skip
     return export_package(cmds, d.key, header)[0]
 
@@ -86,7 +91,7 @@ def project(w: World, p: uuid.UUID) -> tuple[str, int]:
 
 
 def take(rt: Runtime, w: World, p: uuid.UUID, d: Dev) -> checkout.Lease:
-    return checkout.acquire(rt, d.caller(w), checkout.CheckoutRequest(p, d.id, PERM))
+    return checkout.acquire(rt, d.caller(w), checkout.CheckoutRequest(p, d.id))
 
 
 def test_one_live_lease_per_project(rt: Runtime, env: tuple[World, uuid.UUID, Dev], clock: FakeClock) -> None:
@@ -104,7 +109,7 @@ def test_one_live_lease_per_project(rt: Runtime, env: tuple[World, uuid.UUID, De
 
 def test_lapsed_lease_is_taken_over(rt: Runtime, env: tuple[World, uuid.UUID, Dev], clock: FakeClock) -> None:
     w, p, d = env
-    checkout.acquire(rt, d.caller(w), checkout.CheckoutRequest(p, d.id, PERM, ttl=timedelta(hours=1)))
+    checkout.acquire(rt, d.caller(w), checkout.CheckoutRequest(p, d.id, ttl=timedelta(hours=1)))
     clock.advance(timedelta(hours=2))
     assert take(rt, w, p, Dev(w, "other")).project_id == p
 
@@ -113,10 +118,14 @@ def test_lease_needs_permission_and_own_device(rt: Runtime, env: tuple[World, uu
     w, p, d = env
     w.user("viewer")
     with pytest.raises(ShasmiError) as e:
-        checkout.acquire(rt, caller(w, "viewer", device_id=d.id), checkout.CheckoutRequest(p, d.id, PERM))
+        checkout.acquire(rt, caller(w, "viewer", device_id=d.id), checkout.CheckoutRequest(p, d.id))
     assert e.value.problem_type is ProblemType.NOT_FOUND  # no grant: the project is hidden, not refused
+    online = Dev(w, "online")
+    with pytest.raises(ShasmiError) as e:  # can edit online, but holds no sync.checkout
+        checkout.acquire(rt, online.caller(w), checkout.CheckoutRequest(p, online.id))
+    assert e.value.problem_type is ProblemType.AUTHZ_DENIED
     with pytest.raises(ShasmiError) as e:
-        checkout.acquire(rt, caller(w, "other"), checkout.CheckoutRequest(p, d.id, PERM))
+        checkout.acquire(rt, caller(w, "other"), checkout.CheckoutRequest(p, d.id))
     assert e.value.title == "Unknown device"
 
 
@@ -158,7 +167,7 @@ def test_expired_lease_quarantines_everything(
     rt: Runtime, env: tuple[World, uuid.UUID, Dev], clock: FakeClock
 ) -> None:
     w, p, d = env
-    lease = checkout.acquire(rt, d.caller(w), checkout.CheckoutRequest(p, d.id, PERM, ttl=timedelta(hours=1)))
+    lease = checkout.acquire(rt, d.caller(w), checkout.CheckoutRequest(p, d.id, ttl=timedelta(hours=1)))
     clock.advance(timedelta(hours=2))
     res = upload(rt, d.caller(w), BUS, package(w, p, d, lease.id, commands(w, p, d, ["X"])))
     assert [(r.outcome, r.result["reason"]) for r in res.receipts] == [("CONFLICT", "lease_expired")]
@@ -211,3 +220,19 @@ def test_receipt_commits_with_the_command(
     assert [r.outcome for r in res.receipts] == ["APPLIED"]
     assert project(w, p) == ("A", 2)
     assert upload(rt, d.caller(w), BUS, data).receipts == res.receipts
+
+
+def test_packages_must_chain(rt: Runtime, env: tuple[World, uuid.UUID, Dev]) -> None:
+    """B3: a package names the last one the cloud finished; re-sending is fine, skipping is not."""
+    w, p, d = env
+    lease = take(rt, w, p, d)
+    data = package(w, p, d, lease.id, commands(w, p, d, ["A"]))
+    first = upload(rt, d.caller(w), BUS, data)
+    assert upload(rt, d.caller(w), BUS, data).receipts == first.receipts  # same package again
+    stray = package(w, p, d, lease.id, commands(w, p, d, ["B"], start=2, version=2))  # prev missing
+    with pytest.raises(ShasmiError) as e:
+        upload(rt, d.caller(w), BUS, stray)
+    assert e.value.detail == "prev_package_sha256 does not match the cloud"
+    nxt = package(w, p, d, lease.id, commands(w, p, d, ["B"], start=2, version=2), prev=first.package_sha256)
+    assert [r.outcome for r in upload(rt, d.caller(w), BUS, nxt).receipts] == ["APPLIED"]
+    assert project(w, p) == ("B", 3)
