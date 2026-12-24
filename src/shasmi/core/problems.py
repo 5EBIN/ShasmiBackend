@@ -20,8 +20,10 @@ class ProblemType(StrEnum):
     VALIDATION = "validation"
     AUTHN_REQUIRED = "authn/required"
     AUTHZ_DENIED = "authz/denied"
+    AUTHZ_STEP_UP = "authz/step-up"
     NOT_FOUND = "not-found"
     CONFLICT_STALE_VERSION = "conflict/stale-version"
+    CONFLICT_LOCKED = "conflict/locked"
     IDEMPOTENCY_IN_PROGRESS = "idempotency/in-progress"
     IDEMPOTENCY_MISMATCH = "idempotency/key-reused"
     RATE_LIMITED = "rate-limited"
@@ -43,8 +45,10 @@ _STATUS: dict[ProblemType, int] = {
     ProblemType.VALIDATION: 422,
     ProblemType.AUTHN_REQUIRED: 401,
     ProblemType.AUTHZ_DENIED: 403,
+    ProblemType.AUTHZ_STEP_UP: 403,
     ProblemType.NOT_FOUND: 404,
     ProblemType.CONFLICT_STALE_VERSION: 409,
+    ProblemType.CONFLICT_LOCKED: 409,
     ProblemType.IDEMPOTENCY_IN_PROGRESS: 409,
     ProblemType.IDEMPOTENCY_MISMATCH: 422,
     ProblemType.RATE_LIMITED: 429,
