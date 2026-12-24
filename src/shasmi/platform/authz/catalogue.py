@@ -37,4 +37,16 @@ PERMISSIONS = {  # plain assignment: the RBAC gate reads it with ast
         scope="PROJECT", tier="HIGH", external_ok=False, module="boq", field_class="NET_COST"
     ),
     "margin.read": Perm(scope="PROJECT", tier="HIGH", external_ok=False, module="boq", field_class="MARGIN"),
+    # 0007: Sprint 1 modules (RBAC design section 4). BOQ keys are checked on the bill (BILL grants work).
+    "project.read": Perm(scope="PROJECT", tier="LOW", external_ok=False, module="project"),
+    "project.create": Perm(scope="ORG", tier="LOW", external_ok=False, module="project"),
+    "project.edit": Perm(scope="PROJECT", tier="HIGH", external_ok=False, module="project"),
+    "project.archive": Perm(scope="PROJECT", tier="HIGH", external_ok=False, module="project"),
+    "boq.structure.edit": Perm(scope="PROJECT", tier="LOW", external_ok=False, module="boq"),
+    "boq.qty.edit": Perm(scope="PROJECT", tier="LOW", external_ok=False, module="boq"),
+    "boq.rate.edit": Perm(scope="PROJECT", tier="LOW", external_ok=False, module="boq"),
+    "ra.edit": Perm(scope="PROJECT", tier="LOW", external_ok=False, module="boq"),
+    "markup.edit": Perm(scope="PROJECT", tier="HIGH", external_ok=False, module="boq"),
+    "estimate.prepare": Perm(scope="PROJECT", tier="HIGH", external_ok=False, module="boq"),
+    "estimate.lock": Perm(scope="PROJECT", tier="CRITICAL", external_ok=False, module="boq"),
 }

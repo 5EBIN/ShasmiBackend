@@ -24,6 +24,8 @@ class ProblemType(StrEnum):
     NOT_FOUND = "not-found"
     CONFLICT_STALE_VERSION = "conflict/stale-version"
     CONFLICT_LOCKED = "conflict/locked"
+    PRECONDITION_FAILED = "precondition/failed"  # If-Match names an older version (RFC 9110 13.1.1)
+    PRECONDITION_REQUIRED = "precondition/required"  # If-Match missing (RFC 6585 3)
     IDEMPOTENCY_IN_PROGRESS = "idempotency/in-progress"
     IDEMPOTENCY_MISMATCH = "idempotency/key-reused"
     RATE_LIMITED = "rate-limited"
@@ -49,6 +51,8 @@ _STATUS: dict[ProblemType, int] = {
     ProblemType.NOT_FOUND: 404,
     ProblemType.CONFLICT_STALE_VERSION: 409,
     ProblemType.CONFLICT_LOCKED: 409,
+    ProblemType.PRECONDITION_FAILED: 412,
+    ProblemType.PRECONDITION_REQUIRED: 428,
     ProblemType.IDEMPOTENCY_IN_PROGRESS: 409,
     ProblemType.IDEMPOTENCY_MISMATCH: 422,
     ProblemType.RATE_LIMITED: 429,

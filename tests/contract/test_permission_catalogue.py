@@ -1,4 +1,4 @@
-"""The Python permission catalogue and the database seed (0001 plus later migrations) agree."""
+"""The Python permission catalogue and the database seed (every migration's SQL, in order) agree."""
 
 import re
 from pathlib import Path
@@ -11,10 +11,11 @@ UPDATE = re.compile(r"SET tier = '(LOW|HIGH|CRITICAL)' WHERE key = '([a-z_.]+)'"
 
 
 def _seed() -> dict[str, tuple[str, str, bool, str | None]]:
-    sql = (MIGRATIONS / "sql" / "0001_schema_v0_6.sql").read_text(encoding="utf-8")
-    rows = {
-        k: (m, t, e == "true", None if f == "NULL" else f.strip("'")) for k, m, t, e, f in ROW.findall(sql)
-    }
+    rows: dict[str, tuple[str, str, bool, str | None]] = {}
+    for path in sorted((MIGRATIONS / "sql").glob("0*.sql")):
+        for k, m, t, e, f in ROW.findall(path.read_text(encoding="utf-8")):
+            assert k not in rows, f"{k} seeded twice"
+            rows[k] = (m, t, e == "true", None if f == "NULL" else f.strip("'"))
     for path in sorted((MIGRATIONS / "versions").glob("0*.py")):
         for tier, key in UPDATE.findall(path.read_text(encoding="utf-8")):
             module, _, external, field = rows[key]
@@ -24,7 +25,7 @@ def _seed() -> dict[str, tuple[str, str, bool, str | None]]:
 
 def test_catalogue_matches_seed() -> None:
     seed = _seed()
-    assert len(seed) == 11
+    assert len(seed) == 22
     assert set(seed) == set(PERMISSIONS)
     for key, (module, tier, external, field) in seed.items():
         perm = PERMISSIONS[key]
