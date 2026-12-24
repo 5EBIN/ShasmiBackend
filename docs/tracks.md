@@ -6,9 +6,9 @@ fast-forward only). A branch that can't pass yet merges within 3 commits or 1 da
 
 | Track | Owns | Needs first |
 |---|---|---|
-| T0 Contracts | `pyproject.toml`, `backend/src/shasmi/{core,ports,api/types.py,platform/envelope.py,profiles}`, `backend/migrations/` | nothing |
+| T0 Contracts | `pyproject.toml`, `backend/src/shasmi/{core,ports,api/types.py,api/app.py,platform/envelope.py,platform/errors.py,profiles}`, `backend/migrations/` | nothing |
 | T1 Engine | `backend/src/shasmi/engine/`, `backend/tests/**/engine*` | T0 |
-| T2 Platform | `backend/src/shasmi/platform/` (not envelope), `backend/src/shasmi/adapters/{identity,tenancy,db}` | T0 |
+| T2 Platform | `backend/src/shasmi/platform/` (not envelope, errors), `backend/src/shasmi/adapters/{identity,tenancy,db}` | T0 |
 | T3 Tooling | `tools/registry/`, `docs/registry/` | T0 |
 | T4 Modules | `backend/src/shasmi/modules/`, `backend/src/shasmi/api/routes/` | T2 interfaces |
 | T5 Sync + ML seams | `backend/src/shasmi/{sync,ml}/`, `backend/src/shasmi/adapters/{sync,ml}` | T2 interfaces |

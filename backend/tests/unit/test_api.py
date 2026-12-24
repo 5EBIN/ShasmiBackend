@@ -34,7 +34,7 @@ def test_extra_fields_rejected() -> None:
 
 def test_health_and_problem_json() -> None:
     client = TestClient(create_app())
-    ok = client.get("/v1/health")
+    ok = client.get("/health")
     assert ok.status_code == 200 and ok.json()["status"] == "ok"
     assert ok.headers["x-request-id"]
     missing = client.get("/v1/nope")
@@ -42,3 +42,10 @@ def test_health_and_problem_json() -> None:
     assert missing.headers["content-type"].startswith("application/problem+json")
     body = missing.json()
     assert body["type"] == "https://shasmi.app/errors/not-found" and body["instance"]
+
+
+def test_openapi_contract() -> None:
+    spec = create_app().openapi()
+    op = spec["paths"]["/health"]["get"]
+    assert op["operationId"] == "ops_health"
+    assert "application/problem+json" in op["responses"]["default"]["content"]
