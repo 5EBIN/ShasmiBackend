@@ -1,0 +1,10 @@
+# Every path needs Sebin's review; gates, CI and agent rules above all.
+*                    @5EBIN
+/tools/gates/        @5EBIN
+/tools/gate-allow.txt @5EBIN
+/.github/            @5EBIN
+/Makefile            @5EBIN
+/.githooks/          @5EBIN
+/AGENTS.md           @5EBIN
+/CLAUDE.md           @5EBIN
+/.claude/            @5EBIN

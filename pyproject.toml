@@ -30,6 +30,7 @@ filterwarnings = ["error", "ignore:Using `httpx` with `starlette.testclient` is 
 line-length = 110
 target-version = "py313"
 src = ["src", "tests", "tools"]
+extend-exclude = ["tools/gates"]  # stdlib gate scripts, linted by their own self-tests
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "S", "PL", "RUF", "DTZ"]

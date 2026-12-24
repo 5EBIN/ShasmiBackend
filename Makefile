@@ -1,0 +1,44 @@
+# ShasmiBackend checks. `make check` must pass before every push to main (AGENTS.md).
+# Protected file: changes go on a review branch, never straight to main.
+PY := .venv/bin/python
+GATES := tools/gates
+ALLOW := tools/gate-allow.txt
+
+.PHONY: check lint types test contract gates gates-db install-hooks
+
+check: lint types test contract gates
+
+lint:
+	.venv/bin/ruff check .
+	.venv/bin/ruff format --check .
+
+types:
+	.venv/bin/mypy
+
+test:
+	$(PY) -m pytest
+
+contract:
+	PYTHONPATH=src $(PY) tools/export_openapi.py --check
+	python3 -I $(GATES)/api_gate.py openapi.json --allow $(ALLOW)
+
+gates:
+	python3 -I $(GATES)/stack_gate.py . --layer=api,ci,supply
+	python3 -I $(GATES)/backend_gate.py . --src src/shasmi
+	python3 -I $(GATES)/auth_gate.py static src
+	python3 -I $(GATES)/rbac_gate.py static src
+	python3 -I $(GATES)/ops_gate.py static .
+	python3 -I $(GATES)/ci_gate.py .
+
+# Needs SHASMI_TEST_DSN (libpq conninfo, superuser on a throwaway Postgres 16 with pgvector).
+# CI runs it in the db job; locally point it at a scratch cluster, never at a real database.
+gates-db:
+	SHASMI_MIGRATE_DSN="postgresql+psycopg://$(SHASMI_TEST_DSN)" .venv/bin/alembic -c alembic.ini upgrade head
+	psql "postgresql://$(SHASMI_TEST_DSN)" -v ON_ERROR_STOP=1 -v app_schema=shasmi -v app_role=shasmi_app -f $(GATES)/db-gate.sql
+	python3 -I $(GATES)/auth_gate.py db "postgresql://$(SHASMI_TEST_DSN)"
+	python3 -I $(GATES)/sync_gate.py db --dsn "postgresql://$(SHASMI_TEST_DSN)"
+	python3 -I $(GATES)/rbac_gate.py db "postgresql://$(SHASMI_TEST_DSN)"
+	python3 -I $(GATES)/ops_gate.py db "postgresql://$(SHASMI_TEST_DSN)" --head $$(ls migrations/versions | grep -E "^[0-9]{4}_" | sort | tail -1 | cut -c1-4)
+
+install-hooks:
+	git config core.hooksPath .githooks

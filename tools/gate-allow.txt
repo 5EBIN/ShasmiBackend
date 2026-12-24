@@ -1,0 +1,13 @@
+# Gate waivers: "RULE path-glob  # reason". Protected file: changes go on a review branch for Sebin.
+# Gate scripts contain the patterns they look for.
+A9 tools/gates/*  # gate source quotes the CORS pattern it detects
+S6 tools/gates/*  # gate source quotes the secret patterns it detects
+EL4 tools/gates/*  # gate source quotes the PyInstaller flag it detects
+RB-07 tools/gates/*  # gate source quotes the JWT-claims pattern it detects
+# No Node toolchain in ShasmiBackend; pnpm rules apply in the shasmi (frontend) repo.
+S4 .  # backend repo has no pnpm lockfile by design
+S5 pnpm-workspace.yaml  # backend repo has no pnpm workspace by design
+OP05 tools/gates/*  # gate source quotes the hash-column pattern it detects
+# Temporary: T8 (CI and ops) writes these in Sprint 1. Remove each line when its file lands.
+OP07 docs/runbooks/*.md  # TEMPORARY until T8 writes the six runbooks
+OP11 docs/data-map.yaml  # TEMPORARY until T8 writes the PII data map
