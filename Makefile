@@ -4,9 +4,9 @@ PY := .venv/bin/python
 GATES := tools/gates
 ALLOW := tools/gate-allow.txt
 
-.PHONY: check lint types test contract gates gates-db install-hooks
+.PHONY: check lint types test contract gates gates-db install-hooks registry registry-check registry-find
 
-check: lint types test contract gates
+check: lint types test contract registry-check gates
 
 lint:
 	.venv/bin/ruff check .
@@ -21,6 +21,19 @@ test:
 contract:
 	PYTHONPATH=src $(PY) tools/export_openapi.py --check
 	python3 -I $(GATES)/api_gate.py openapi.json --allow $(ALLOW)
+
+REGISTRY := python3 -I tools/registry/gen_registry.py
+
+# Code registry (docs/registry/REGISTRY-spec.md): regenerate after any change under src/.
+registry:
+	$(REGISTRY)
+
+# Fails if docs/registry/* is stale or two function bodies are structural duplicates.
+registry-check:
+	$(REGISTRY) --check --base origin/main
+
+registry-find:
+	$(REGISTRY) find "$(q)"
 
 gates:
 	python3 -I $(GATES)/stack_gate.py . --layer=api,ci,supply

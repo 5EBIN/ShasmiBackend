@@ -32,8 +32,10 @@ the API contract: `openapi.json` is committed here, and the frontend generates i
 12. Profile-specific code only in `shasmi/profiles/`; everything else depends on ports.
 
 ## Before you write a function
-- Read `docs/registry/CODE_REGISTRY.md` (once T3 lands, `make registry-find q="words"`).
-- Reuse or extend what exists; a near-duplicate fails the registry check.
+- Read `docs/registry/CODE_REGISTRY.md` or run `make registry-find q="words"`.
+- Reuse or extend what exists. A copied body fails `make registry-check`; a near-duplicate warns.
+  If the copy is deliberate, put `# registry-allow-duplicate: <reason>` above the def.
+- After changing `src/`, run `make registry` and commit `docs/registry/*` (CI fails if stale).
 - Every public symbol has a one-line docstring.
 
 ## Commands
