@@ -5,12 +5,13 @@ S6 tools/gates/*  # gate source quotes the secret patterns it detects
 EL4 tools/gates/*  # gate source quotes the PyInstaller flag it detects
 RB-07 tools/gates/*  # gate source quotes the JWT-claims pattern it detects
 # No Node toolchain in ShasmiBackend; pnpm rules apply in the shasmi (frontend) repo.
-S4 .  # backend repo has no pnpm lockfile by design
+S4 pnpm-lock.yaml  # backend repo has no pnpm lockfile by design (uv.lock stays required)
 S5 pnpm-workspace.yaml  # backend repo has no pnpm workspace by design
 OP05 tools/gates/*  # gate source quotes the hash-column pattern it detects
-# Temporary: T8 (CI and ops) writes these in Sprint 1. Remove each line when its file lands.
-OP07 docs/runbooks/*.md  # TEMPORARY until T8 writes the six runbooks
-OP11 docs/data-map.yaml  # TEMPORARY until T8 writes the PII data map
+# T8 (CI and ops) writes these in Sprint 1. Remove each line when its file lands.
+# TEMPORARY waivers need "TEMPORARY expires YYYY-MM-DD"; allow_expiry.py fails past the date.
+OP07 docs/runbooks/*.md  # TEMPORARY expires 2027-01-08 until T8 writes the six runbooks
+OP11 docs/data-map.yaml  # TEMPORARY expires 2027-01-08 until T8 writes the PII data map
 OP01 tools/gates/*  # gate source quotes the pattern it detects (self-test fixtures)
 OP02 tools/gates/*  # gate source quotes the pattern it detects (self-test fixtures)
 OP10 tools/gates/*  # gate source quotes the pattern it detects (self-test fixtures)

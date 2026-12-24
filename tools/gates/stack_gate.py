@@ -202,7 +202,7 @@ if on("supply"):
     for need, cid in [("SECURITY.md", "S1"), (".github/CODEOWNERS", "S2"), (".github/dependabot.yml", "S3"),
                       ("uv.lock", "S4"), ("pnpm-lock.yaml", "S4")]:
         if not (ROOT / need).exists():
-            bad(cid, ROOT, f"missing {need}")
+            bad(cid, ROOT / need, f"missing {need}")
     ws = ROOT / "pnpm-workspace.yaml"
     s = ws.read_text() if ws.exists() else ""
     for key in ("minimumReleaseAge", "trustPolicy", "blockExoticSubdeps", "allowBuilds"):
