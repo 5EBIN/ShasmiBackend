@@ -2,19 +2,19 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://shasmi.dev/schema/registry/v1",
   "title": "Shasmi code registry",
-  "description": "Shared by every extractor: Python (tools/registry/gen_registry.py, lang py) and the frontend's TypeScript extractor (lang ts). Output is deterministic: symbols sorted by file, line, qualname; lists sorted; no timestamps.",
+  "description": "Shared by every extractor: Python (tools/registry/gen_registry.py, lang py) and the frontend's TypeScript extractor (lang ts). Output is deterministic: symbols sorted by file then qualname; no timestamps. Line numbers, call edges and body hashes are not committed (they move on every edit and cause merge conflicts); the query tools compute them live.",
   "type": "object",
   "required": ["format", "generator", "symbols"],
   "additionalProperties": false,
   "properties": {
-    "format": {"const": 1},
+    "format": {"const": 2},
     "generator": {"type": "string"},
     "symbols": {"type": "array", "items": {"$ref": "#/$defs/symbol"}}
   },
   "$defs": {
     "symbol": {
       "type": "object",
-      "required": ["id", "lang", "kind", "name", "qualname", "module", "file", "line", "signature", "doc", "exported", "calls", "called_by", "ast_hash"],
+      "required": ["id", "lang", "kind", "name", "qualname", "module", "file", "signature", "doc", "exported"],
       "additionalProperties": false,
       "properties": {
         "id": {"type": "string", "pattern": "^(py|ts):", "description": "<lang>:<qualname>, unique across the registry"},
@@ -24,13 +24,9 @@
         "qualname": {"type": "string", "description": "module.Class.member (py) or package/path.member (ts)"},
         "module": {"type": "string"},
         "file": {"type": "string", "description": "path from the repo root, forward slashes"},
-        "line": {"type": "integer", "minimum": 1},
         "signature": {"type": "string"},
         "doc": {"type": "string", "description": "first line of the docstring or JSDoc"},
         "exported": {"type": "boolean"},
-        "calls": {"type": "array", "items": {"type": "string"}, "description": "ids this symbol calls, resolved through imports"},
-        "called_by": {"type": "array", "items": {"type": "string"}},
-        "ast_hash": {"type": ["string", "null"], "description": "16 hex of sha256 over the normalised body; null for stubs and tiny bodies"},
         "route": {"type": "object", "required": ["method", "path"], "properties": {"method": {"type": "string"}, "path": {"type": "string"}}},
         "allow_duplicate": {"type": "string", "description": "reason from a registry-allow-duplicate comment"}
       }

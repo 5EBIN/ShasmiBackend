@@ -5,22 +5,25 @@ search before writing new code, and a check that fails when the map is stale or 
 
 ## Use it
 - Regenerate: `python3 -I tools/registry/gen_registry.py` (writes the files below; commit them).
-- Search before you write: `python3 -I tools/registry/gen_registry.py find "round rate"`
-  (ranked `file:line qualname(signature) doc`, with callers).
-- Callers: `python3 -I tools/registry/gen_registry.py who-calls quantize` (name or qualname).
-- Check (CI): `python3 -I tools/registry/gen_registry.py --check --base origin/main`.
-- Rebase conflict in `docs/registry/*`: take either side, rerun the generator, commit.
+- Search before you write: `make registry-find q="round rate"` (ranked `file:line
+  qualname(signature) doc`, with callers; lines and callers are read live from the code).
+- Callers: `python3 -I tools/registry/gen_registry.py who-calls quantize` (name or qualname, live).
+- Check (CI): `make registry-check` (`--check --base origin/main`).
+- Rebase conflict in `docs/registry/*`: take either side, rerun the generator, commit. Conflicts
+  are rare because the files change only when a symbol is added, removed, renamed, re-signed or
+  re-documented: no line numbers, call edges or body hashes are committed. No union or custom
+  merge driver.
 
 Stdlib only (`ast`, `json`, `hashlib`), run with `python -I` like the gates, so it needs no venv.
 
 ## Outputs (generated, committed; never edit by hand)
-- `docs/registry/registry.json`: one record per symbol, format in `registry.schema.json`:
-  `{id, lang, kind, name, qualname, module, file, line, signature, doc, exported, calls[],
-  called_by[], ast_hash, route?, allow_duplicate?}`. Call edges are in the records, so there is
-  no separate graph.json.
+- `docs/registry/registry.json`: one record per symbol, format 2 in `registry.schema.json`:
+  `{id, lang, kind, name, qualname, module, file, signature, doc, exported, route?,
+  allow_duplicate?}`.
 - `docs/registry/CODE_REGISTRY.md`: routes table, then per module one row per symbol:
-  `| symbol | path:line | signature | 1-line doc | callers | calls |`.
-- Deterministic: sorted by file, line, qualname; no timestamps. `--check` compares bytes.
+  `| symbol | file | signature | 1-line doc |`.
+- Deterministic: sorted by file then qualname; no timestamps. `--check` compares bytes.
+- Lines, call edges and structural hashes are computed on every run but never committed.
 
 ## What is extracted (Python, `src/`)
 - Module-level functions and classes, methods of those classes, and route handlers anywhere

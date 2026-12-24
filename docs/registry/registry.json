@@ -1,23 +1,7 @@
 {
- "format": 1,
+ "format": 2,
  "generator": "tools/registry/gen_registry.py",
  "symbols": [
-  {
-   "id": "py:shasmi.api.app.operation_id",
-   "lang": "py",
-   "kind": "function",
-   "name": "operation_id",
-   "qualname": "shasmi.api.app.operation_id",
-   "module": "shasmi.api.app",
-   "file": "src/shasmi/api/app.py",
-   "line": 35,
-   "signature": "(route: APIRoute) -> str",
-   "doc": "Stable client method names: `<tag>_<function>`; renaming a function is a breaking change.",
-   "exported": false,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": "5f9acca7d220c3f2"
-  },
   {
    "id": "py:shasmi.api.app.create_app",
    "lang": "py",
@@ -26,17 +10,9 @@
    "qualname": "shasmi.api.app.create_app",
    "module": "shasmi.api.app",
    "file": "src/shasmi/api/app.py",
-   "line": 40,
    "signature": "(profile: Profile=Profile.TEST) -> FastAPI",
    "doc": "Build the app for a profile.",
-   "exported": true,
-   "calls": [
-    "py:shasmi.platform.authz.public_route",
-    "py:shasmi.platform.errors.install_problem_handlers",
-    "py:shasmi.profiles.build"
-   ],
-   "called_by": [],
-   "ast_hash": "2f12d315e591580f"
+   "exported": true
   },
   {
    "id": "py:shasmi.api.app.create_app.health",
@@ -46,17 +22,25 @@
    "qualname": "shasmi.api.app.create_app.health",
    "module": "shasmi.api.app",
    "file": "src/shasmi/api/app.py",
-   "line": 64,
    "signature": "() -> dict[str, str]",
    "doc": "",
    "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null,
    "route": {
     "method": "GET",
     "path": "/health"
    }
+  },
+  {
+   "id": "py:shasmi.api.app.operation_id",
+   "lang": "py",
+   "kind": "function",
+   "name": "operation_id",
+   "qualname": "shasmi.api.app.operation_id",
+   "module": "shasmi.api.app",
+   "file": "src/shasmi/api/app.py",
+   "signature": "(route: APIRoute) -> str",
+   "doc": "Stable client method names: `<tag>_<function>`; renaming a function is a breaking change.",
+   "exported": false
   },
   {
    "id": "py:shasmi.api.types.StrictModel",
@@ -66,33 +50,9 @@
    "qualname": "shasmi.api.types.StrictModel",
    "module": "shasmi.api.types",
    "file": "src/shasmi/api/types.py",
-   "line": 19,
    "signature": "(BaseModel)",
    "doc": "Base for every request and response model: unknown fields are rejected, models are frozen.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.api.types._parse",
-   "lang": "py",
-   "kind": "function",
-   "name": "_parse",
-   "qualname": "shasmi.api.types._parse",
-   "module": "shasmi.api.types",
-   "file": "src/shasmi/api/types.py",
-   "line": 25,
-   "signature": "(kind: Kind) -> Any",
-   "doc": "",
-   "exported": false,
-   "calls": [
-    "py:shasmi.core.money.check"
-   ],
-   "called_by": [
-    "py:shasmi.api.types._exact"
-   ],
-   "ast_hash": "bb20b76ab6694270"
+   "exported": true
   },
   {
    "id": "py:shasmi.api.types._exact",
@@ -102,15 +62,21 @@
    "qualname": "shasmi.api.types._exact",
    "module": "shasmi.api.types",
    "file": "src/shasmi/api/types.py",
-   "line": 37,
    "signature": "(kind: Kind) -> Any",
    "doc": "",
-   "exported": false,
-   "calls": [
-    "py:shasmi.api.types._parse"
-   ],
-   "called_by": [],
-   "ast_hash": "6ccd8ddbf4f1ea53"
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.types._parse",
+   "lang": "py",
+   "kind": "function",
+   "name": "_parse",
+   "qualname": "shasmi.api.types._parse",
+   "module": "shasmi.api.types",
+   "file": "src/shasmi/api/types.py",
+   "signature": "(kind: Kind) -> Any",
+   "doc": "",
+   "exported": false
   },
   {
    "id": "py:shasmi.cli.main",
@@ -120,15 +86,9 @@
    "qualname": "shasmi.cli.main",
    "module": "shasmi.cli",
    "file": "src/shasmi/cli.py",
-   "line": 12,
    "signature": "(argv: list[str] | None=None) -> int",
    "doc": "Entry point.",
-   "exported": true,
-   "calls": [
-    "py:shasmi.profiles.Profile"
-   ],
-   "called_by": [],
-   "ast_hash": "52b151d75f4848bc"
+   "exported": true
   },
   {
    "id": "py:shasmi.core.canon.CanonError",
@@ -138,36 +98,9 @@
    "qualname": "shasmi.core.canon.CanonError",
    "module": "shasmi.core.canon",
    "file": "src/shasmi/core/canon.py",
-   "line": 24,
    "signature": "(ValueError)",
    "doc": "A value has no canonical form (float, NaN, naive datetime, unknown type).",
-   "exported": true,
-   "calls": [],
-   "called_by": [
-    "py:shasmi.core.canon._scalar",
-    "py:shasmi.core.canon.canon_value"
-   ],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.core.canon.canon_decimal",
-   "lang": "py",
-   "kind": "function",
-   "name": "canon_decimal",
-   "qualname": "shasmi.core.canon.canon_decimal",
-   "module": "shasmi.core.canon",
-   "file": "src/shasmi/core/canon.py",
-   "line": 28,
-   "signature": "(value: Decimal) -> str",
-   "doc": "Plain-notation string of a finite Decimal: 1.50 -> '1.5', 1E+2 -> '100', -0 -> '0'.",
-   "exported": true,
-   "calls": [
-    "py:shasmi.core.money.NumberError"
-   ],
-   "called_by": [
-    "py:shasmi.core.canon._scalar"
-   ],
-   "ast_hash": "b406511eaa676999"
+   "exported": true
   },
   {
    "id": "py:shasmi.core.canon._scalar",
@@ -177,39 +110,21 @@
    "qualname": "shasmi.core.canon._scalar",
    "module": "shasmi.core.canon",
    "file": "src/shasmi/core/canon.py",
-   "line": 38,
    "signature": "(value: object) -> object",
    "doc": "",
-   "exported": false,
-   "calls": [
-    "py:shasmi.core.canon.CanonError",
-    "py:shasmi.core.canon.canon_decimal"
-   ],
-   "called_by": [
-    "py:shasmi.core.canon.canon_value"
-   ],
-   "ast_hash": "1ce3d269a27a1ee4"
+   "exported": false
   },
   {
-   "id": "py:shasmi.core.canon.canon_value",
+   "id": "py:shasmi.core.canon.canon_decimal",
    "lang": "py",
    "kind": "function",
-   "name": "canon_value",
-   "qualname": "shasmi.core.canon.canon_value",
+   "name": "canon_decimal",
+   "qualname": "shasmi.core.canon.canon_decimal",
    "module": "shasmi.core.canon",
    "file": "src/shasmi/core/canon.py",
-   "line": 54,
-   "signature": "(value: object) -> object",
-   "doc": "Turn a value into plain JSON types under the canonical rules.",
-   "exported": true,
-   "calls": [
-    "py:shasmi.core.canon.CanonError",
-    "py:shasmi.core.canon._scalar"
-   ],
-   "called_by": [
-    "py:shasmi.core.canon.canon_json"
-   ],
-   "ast_hash": "a33b22f1abd25f6f"
+   "signature": "(value: Decimal) -> str",
+   "doc": "Plain-notation string of a finite Decimal: 1.50 -> '1.5', 1E+2 -> '100', -0 -> '0'.",
+   "exported": true
   },
   {
    "id": "py:shasmi.core.canon.canon_json",
@@ -219,120 +134,21 @@
    "qualname": "shasmi.core.canon.canon_json",
    "module": "shasmi.core.canon",
    "file": "src/shasmi/core/canon.py",
-   "line": 67,
    "signature": "(value: object) -> bytes",
    "doc": "Canonical UTF-8 JSON bytes of a value (sorted keys, no whitespace).",
-   "exported": true,
-   "calls": [
-    "py:shasmi.core.canon.canon_value"
-   ],
-   "called_by": [],
-   "ast_hash": "66ae3bedc9334b81"
+   "exported": true
   },
   {
-   "id": "py:shasmi.core.money.engine_context",
+   "id": "py:shasmi.core.canon.canon_value",
    "lang": "py",
    "kind": "function",
-   "name": "engine_context",
-   "qualname": "shasmi.core.money.engine_context",
-   "module": "shasmi.core.money",
-   "file": "src/shasmi/core/money.py",
-   "line": 27,
-   "signature": "() -> AbstractContextManager[decimal.Context]",
-   "doc": "Return a context manager that runs a block under ENGINE_CTX.",
-   "exported": true,
-   "calls": [],
-   "called_by": [
-    "py:shasmi.core.money.quantize",
-    "py:shasmi.engine.errors.guarded"
-   ],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.core.money.NumberError",
-   "lang": "py",
-   "kind": "class",
-   "name": "NumberError",
-   "qualname": "shasmi.core.money.NumberError",
-   "module": "shasmi.core.money",
-   "file": "src/shasmi/core/money.py",
-   "line": 32,
-   "signature": "(ValueError)",
-   "doc": "A value is not a valid exact number for its kind.",
-   "exported": true,
-   "calls": [],
-   "called_by": [
-    "py:shasmi.core.canon.canon_decimal",
-    "py:shasmi.core.money.D",
-    "py:shasmi.core.money.check",
-    "py:shasmi.core.money.quantize",
-    "py:shasmi.engine.rounding.RoundingPolicy.__post_init__"
-   ],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.core.money.RoundingMode",
-   "lang": "py",
-   "kind": "class",
-   "name": "RoundingMode",
-   "qualname": "shasmi.core.money.RoundingMode",
-   "module": "shasmi.core.money",
-   "file": "src/shasmi/core/money.py",
-   "line": 36,
-   "signature": "(StrEnum)",
-   "doc": "Rounding modes a project's rounding policy may name.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.core.money._Spec",
-   "lang": "py",
-   "kind": "class",
-   "name": "_Spec",
-   "qualname": "shasmi.core.money._Spec",
-   "module": "shasmi.core.money",
-   "file": "src/shasmi/core/money.py",
-   "line": 44,
-   "signature": "",
-   "doc": "",
-   "exported": false,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.core.money.Kind",
-   "lang": "py",
-   "kind": "class",
-   "name": "Kind",
-   "qualname": "shasmi.core.money.Kind",
-   "module": "shasmi.core.money",
-   "file": "src/shasmi/core/money.py",
-   "line": 52,
-   "signature": "(StrEnum)",
-   "doc": "Number kinds, each matching one database domain.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.core.money.Kind.spec",
-   "lang": "py",
-   "kind": "method",
-   "name": "spec",
-   "qualname": "shasmi.core.money.Kind.spec",
-   "module": "shasmi.core.money",
-   "file": "src/shasmi/core/money.py",
-   "line": 65,
-   "signature": "(self) -> _Spec",
-   "doc": "Precision, scale and bounds of this kind.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
+   "name": "canon_value",
+   "qualname": "shasmi.core.canon.canon_value",
+   "module": "shasmi.core.canon",
+   "file": "src/shasmi/core/canon.py",
+   "signature": "(value: object) -> object",
+   "doc": "Turn a value into plain JSON types under the canonical rules.",
+   "exported": true
   },
   {
    "id": "py:shasmi.core.money.D",
@@ -342,19 +158,69 @@
    "qualname": "shasmi.core.money.D",
    "module": "shasmi.core.money",
    "file": "src/shasmi/core/money.py",
-   "line": 85,
    "signature": "(value: str | int | Decimal) -> Decimal",
    "doc": "Convert text, an int or a Decimal to a finite Decimal. Floats and bools are refused.",
-   "exported": true,
-   "calls": [
-    "py:shasmi.core.money.NumberError"
-   ],
-   "called_by": [
-    "py:shasmi.core.money.check",
-    "py:shasmi.core.money.quantize",
-    "py:shasmi.engine.formula.parser._Parser._operand"
-   ],
-   "ast_hash": "0f85be7745049192"
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.core.money.Kind",
+   "lang": "py",
+   "kind": "class",
+   "name": "Kind",
+   "qualname": "shasmi.core.money.Kind",
+   "module": "shasmi.core.money",
+   "file": "src/shasmi/core/money.py",
+   "signature": "(StrEnum)",
+   "doc": "Number kinds, each matching one database domain.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.core.money.Kind.spec",
+   "lang": "py",
+   "kind": "method",
+   "name": "spec",
+   "qualname": "shasmi.core.money.Kind.spec",
+   "module": "shasmi.core.money",
+   "file": "src/shasmi/core/money.py",
+   "signature": "(self) -> _Spec",
+   "doc": "Precision, scale and bounds of this kind.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.core.money.NumberError",
+   "lang": "py",
+   "kind": "class",
+   "name": "NumberError",
+   "qualname": "shasmi.core.money.NumberError",
+   "module": "shasmi.core.money",
+   "file": "src/shasmi/core/money.py",
+   "signature": "(ValueError)",
+   "doc": "A value is not a valid exact number for its kind.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.core.money.RoundingMode",
+   "lang": "py",
+   "kind": "class",
+   "name": "RoundingMode",
+   "qualname": "shasmi.core.money.RoundingMode",
+   "module": "shasmi.core.money",
+   "file": "src/shasmi/core/money.py",
+   "signature": "(StrEnum)",
+   "doc": "Rounding modes a project's rounding policy may name.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.core.money._Spec",
+   "lang": "py",
+   "kind": "class",
+   "name": "_Spec",
+   "qualname": "shasmi.core.money._Spec",
+   "module": "shasmi.core.money",
+   "file": "src/shasmi/core/money.py",
+   "signature": "",
+   "doc": "",
+   "exported": false
   },
   {
    "id": "py:shasmi.core.money.check",
@@ -364,18 +230,21 @@
    "qualname": "shasmi.core.money.check",
    "module": "shasmi.core.money",
    "file": "src/shasmi/core/money.py",
-   "line": 111,
    "signature": "(kind: Kind, value: str | int | Decimal) -> Decimal",
    "doc": "Return the value as a Decimal if it fits the kind's precision, scale and bounds.",
-   "exported": true,
-   "calls": [
-    "py:shasmi.core.money.D",
-    "py:shasmi.core.money.NumberError"
-   ],
-   "called_by": [
-    "py:shasmi.api.types._parse"
-   ],
-   "ast_hash": "da08b2faccf3e2bb"
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.core.money.engine_context",
+   "lang": "py",
+   "kind": "function",
+   "name": "engine_context",
+   "qualname": "shasmi.core.money.engine_context",
+   "module": "shasmi.core.money",
+   "file": "src/shasmi/core/money.py",
+   "signature": "() -> AbstractContextManager[decimal.Context]",
+   "doc": "Return a context manager that runs a block under ENGINE_CTX.",
+   "exported": true
   },
   {
    "id": "py:shasmi.core.money.quantize",
@@ -385,69 +254,9 @@
    "qualname": "shasmi.core.money.quantize",
    "module": "shasmi.core.money",
    "file": "src/shasmi/core/money.py",
-   "line": 133,
    "signature": "(value: Decimal, places: int, mode: RoundingMode=RoundingMode.HALF_UP) -> Decimal",
    "doc": "Round to a number of decimal places with an explicit mode, inside ENGINE_CTX.",
-   "exported": true,
-   "calls": [
-    "py:shasmi.core.money.D",
-    "py:shasmi.core.money.NumberError",
-    "py:shasmi.core.money.engine_context"
-   ],
-   "called_by": [
-    "py:shasmi.engine.rounding.RoundingPolicy.amount",
-    "py:shasmi.engine.rounding.RoundingPolicy.cache",
-    "py:shasmi.engine.rounding.RoundingPolicy.rate"
-   ],
-   "ast_hash": "bf0802e04530035f"
-  },
-  {
-   "id": "py:shasmi.core.problems.ProblemType",
-   "lang": "py",
-   "kind": "class",
-   "name": "ProblemType",
-   "qualname": "shasmi.core.problems.ProblemType",
-   "module": "shasmi.core.problems",
-   "file": "src/shasmi/core/problems.py",
-   "line": 17,
-   "signature": "(StrEnum)",
-   "doc": "Stable error types; the value is the path under PROBLEM_BASE.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.core.problems.ProblemType.uri",
-   "lang": "py",
-   "kind": "method",
-   "name": "uri",
-   "qualname": "shasmi.core.problems.ProblemType.uri",
-   "module": "shasmi.core.problems",
-   "file": "src/shasmi/core/problems.py",
-   "line": 34,
-   "signature": "(self) -> str",
-   "doc": "Absolute type URI.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.core.problems.ProblemType.status",
-   "lang": "py",
-   "kind": "method",
-   "name": "status",
-   "qualname": "shasmi.core.problems.ProblemType.status",
-   "module": "shasmi.core.problems",
-   "file": "src/shasmi/core/problems.py",
-   "line": 39,
-   "signature": "(self) -> int",
-   "doc": "HTTP status for this type.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
+   "exported": true
   },
   {
    "id": "py:shasmi.core.problems.Problem",
@@ -457,16 +266,9 @@
    "qualname": "shasmi.core.problems.Problem",
    "module": "shasmi.core.problems",
    "file": "src/shasmi/core/problems.py",
-   "line": 61,
    "signature": "",
    "doc": "One RFC 9457 problem document.",
-   "exported": true,
-   "calls": [],
-   "called_by": [
-    "py:shasmi.core.problems.ShasmiError.problem",
-    "py:shasmi.platform.errors.install_problem_handlers"
-   ],
-   "ast_hash": null
+   "exported": true
   },
   {
    "id": "py:shasmi.core.problems.Problem.to_json",
@@ -476,13 +278,45 @@
    "qualname": "shasmi.core.problems.Problem.to_json",
    "module": "shasmi.core.problems",
    "file": "src/shasmi/core/problems.py",
-   "line": 70,
    "signature": "(self) -> dict[str, object]",
    "doc": "Serialise for `application/problem+json`; internal details never appear here.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": "54c57318b2432614"
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.core.problems.ProblemType",
+   "lang": "py",
+   "kind": "class",
+   "name": "ProblemType",
+   "qualname": "shasmi.core.problems.ProblemType",
+   "module": "shasmi.core.problems",
+   "file": "src/shasmi/core/problems.py",
+   "signature": "(StrEnum)",
+   "doc": "Stable error types; the value is the path under PROBLEM_BASE.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.core.problems.ProblemType.status",
+   "lang": "py",
+   "kind": "method",
+   "name": "status",
+   "qualname": "shasmi.core.problems.ProblemType.status",
+   "module": "shasmi.core.problems",
+   "file": "src/shasmi/core/problems.py",
+   "signature": "(self) -> int",
+   "doc": "HTTP status for this type.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.core.problems.ProblemType.uri",
+   "lang": "py",
+   "kind": "method",
+   "name": "uri",
+   "qualname": "shasmi.core.problems.ProblemType.uri",
+   "module": "shasmi.core.problems",
+   "file": "src/shasmi/core/problems.py",
+   "signature": "(self) -> str",
+   "doc": "Absolute type URI.",
+   "exported": true
   },
   {
    "id": "py:shasmi.core.problems.ShasmiError",
@@ -492,21 +326,9 @@
    "qualname": "shasmi.core.problems.ShasmiError",
    "module": "shasmi.core.problems",
    "file": "src/shasmi/core/problems.py",
-   "line": 82,
    "signature": "(Exception)",
    "doc": "Raised by services; the API's one exception mapper turns it into a Problem.",
-   "exported": true,
-   "calls": [],
-   "called_by": [
-    "py:shasmi.platform.authz.admin.check_grantable",
-    "py:shasmi.platform.authz.admin.check_sod",
-    "py:shasmi.platform.authz.decide.require_decision",
-    "py:shasmi.ports.fakes.FakeIdentity.verify",
-    "py:shasmi.ports.fakes.FakeSecrets.get",
-    "py:shasmi.ports.fakes.FakeStorage._key",
-    "py:shasmi.ports.fakes.FakeStorage.get"
-   ],
-   "ast_hash": null
+   "exported": true
   },
   {
    "id": "py:shasmi.core.problems.ShasmiError.__init__",
@@ -516,13 +338,9 @@
    "qualname": "shasmi.core.problems.ShasmiError.__init__",
    "module": "shasmi.core.problems",
    "file": "src/shasmi/core/problems.py",
-   "line": 85,
    "signature": "(self, problem_type: ProblemType, title: str, detail: str | None=None) -> None",
    "doc": "",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": "31594080c27357c9"
+   "exported": true
   },
   {
    "id": "py:shasmi.core.problems.ShasmiError.problem",
@@ -532,15 +350,9 @@
    "qualname": "shasmi.core.problems.ShasmiError.problem",
    "module": "shasmi.core.problems",
    "file": "src/shasmi/core/problems.py",
-   "line": 91,
    "signature": "(self, instance: str | None=None) -> Problem",
    "doc": "Build the Problem for this error.",
-   "exported": true,
-   "calls": [
-    "py:shasmi.core.problems.Problem"
-   ],
-   "called_by": [],
-   "ast_hash": null
+   "exported": true
   },
   {
    "id": "py:shasmi.engine.errors.CalcCode",
@@ -550,13 +362,9 @@
    "qualname": "shasmi.engine.errors.CalcCode",
    "module": "shasmi.engine.errors",
    "file": "src/shasmi/engine/errors.py",
-   "line": 21,
    "signature": "(StrEnum)",
    "doc": "Why a calculation failed. Stable values; the API puts them in the problem's `errors`.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
+   "exported": true
   },
   {
    "id": "py:shasmi.engine.errors.CalcError",
@@ -566,24 +374,9 @@
    "qualname": "shasmi.engine.errors.CalcError",
    "module": "shasmi.engine.errors",
    "file": "src/shasmi/engine/errors.py",
-   "line": 37,
    "signature": "(ShasmiError)",
    "doc": "A calculation failed. `position` is the 0-based character offset in a formula, if any.",
-   "exported": true,
-   "calls": [],
-   "called_by": [
-    "py:shasmi.engine.errors.guarded",
-    "py:shasmi.engine.formula.evaluator._apply",
-    "py:shasmi.engine.formula.evaluator._call",
-    "py:shasmi.engine.formula.evaluator._load",
-    "py:shasmi.engine.formula.evaluator.evaluate",
-    "py:shasmi.engine.formula.evaluator.solve_variables",
-    "py:shasmi.engine.formula.parser._Parser._open",
-    "py:shasmi.engine.formula.parser._Parser._operand",
-    "py:shasmi.engine.formula.parser._syntax",
-    "py:shasmi.engine.formula.parser._tokenize"
-   ],
-   "ast_hash": null
+   "exported": true
   },
   {
    "id": "py:shasmi.engine.errors.CalcError.__init__",
@@ -593,13 +386,9 @@
    "qualname": "shasmi.engine.errors.CalcError.__init__",
    "module": "shasmi.engine.errors",
    "file": "src/shasmi/engine/errors.py",
-   "line": 40,
    "signature": "(self, code: CalcCode, detail: str, *, position: int | None=None, subject: str | None=None) -> None",
    "doc": "",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": "4a2b5192a19ae7cc"
+   "exported": true
   },
   {
    "id": "py:shasmi.engine.errors.guarded",
@@ -609,40 +398,9 @@
    "qualname": "shasmi.engine.errors.guarded",
    "module": "shasmi.engine.errors",
    "file": "src/shasmi/engine/errors.py",
-   "line": 50,
    "signature": "(subject: str | None=None) -> Iterator[None]",
    "doc": "Run a block under ENGINE_CTX and turn Decimal traps into CalcError.",
-   "exported": true,
-   "calls": [
-    "py:shasmi.core.money.engine_context",
-    "py:shasmi.engine.errors.CalcError"
-   ],
-   "called_by": [
-    "py:shasmi.engine.formula.evaluator.evaluate"
-   ],
-   "ast_hash": "c636c338cc78fc37"
-  },
-  {
-   "id": "py:shasmi.engine.formula.evaluator.evaluate",
-   "lang": "py",
-   "kind": "function",
-   "name": "evaluate",
-   "qualname": "shasmi.engine.formula.evaluator.evaluate",
-   "module": "shasmi.engine.formula.evaluator",
-   "file": "src/shasmi/engine/formula/evaluator.py",
-   "line": 20,
-   "signature": "(formula: Formula, env: Mapping[str, Decimal] | None=None) -> Decimal",
-   "doc": "Evaluate under ENGINE_CTX. Names are looked up in `env` (upper-case keys).",
-   "exported": true,
-   "calls": [
-    "py:shasmi.engine.errors.CalcError",
-    "py:shasmi.engine.errors.guarded",
-    "py:shasmi.engine.formula.evaluator._apply"
-   ],
-   "called_by": [
-    "py:shasmi.engine.formula.evaluator.solve_variables"
-   ],
-   "ast_hash": "a51b60af62339459"
+   "exported": true
   },
   {
    "id": "py:shasmi.engine.formula.evaluator._apply",
@@ -652,39 +410,9 @@
    "qualname": "shasmi.engine.formula.evaluator._apply",
    "module": "shasmi.engine.formula.evaluator",
    "file": "src/shasmi/engine/formula/evaluator.py",
-   "line": 51,
    "signature": "(step: Step, stack: list[Decimal], env: Mapping[str, Decimal]) -> Decimal",
    "doc": "",
-   "exported": false,
-   "calls": [
-    "py:shasmi.engine.errors.CalcError",
-    "py:shasmi.engine.formula.evaluator._call",
-    "py:shasmi.engine.formula.evaluator._load"
-   ],
-   "called_by": [
-    "py:shasmi.engine.formula.evaluator.evaluate"
-   ],
-   "ast_hash": "42477ee9ba6ed302"
-  },
-  {
-   "id": "py:shasmi.engine.formula.evaluator._load",
-   "lang": "py",
-   "kind": "function",
-   "name": "_load",
-   "qualname": "shasmi.engine.formula.evaluator._load",
-   "module": "shasmi.engine.formula.evaluator",
-   "file": "src/shasmi/engine/formula/evaluator.py",
-   "line": 80,
-   "signature": "(step: Step, env: Mapping[str, Decimal]) -> Decimal",
-   "doc": "",
-   "exported": false,
-   "calls": [
-    "py:shasmi.engine.errors.CalcError"
-   ],
-   "called_by": [
-    "py:shasmi.engine.formula.evaluator._apply"
-   ],
-   "ast_hash": "4db6adcca6f93cf7"
+   "exported": false
   },
   {
    "id": "py:shasmi.engine.formula.evaluator._call",
@@ -694,17 +422,33 @@
    "qualname": "shasmi.engine.formula.evaluator._call",
    "module": "shasmi.engine.formula.evaluator",
    "file": "src/shasmi/engine/formula/evaluator.py",
-   "line": 90,
    "signature": "(step: Step, args: list[Decimal]) -> Decimal",
    "doc": "",
-   "exported": false,
-   "calls": [
-    "py:shasmi.engine.errors.CalcError"
-   ],
-   "called_by": [
-    "py:shasmi.engine.formula.evaluator._apply"
-   ],
-   "ast_hash": "22ff6e6c5edce1d4"
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.engine.formula.evaluator._load",
+   "lang": "py",
+   "kind": "function",
+   "name": "_load",
+   "qualname": "shasmi.engine.formula.evaluator._load",
+   "module": "shasmi.engine.formula.evaluator",
+   "file": "src/shasmi/engine/formula/evaluator.py",
+   "signature": "(step: Step, env: Mapping[str, Decimal]) -> Decimal",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.engine.formula.evaluator.evaluate",
+   "lang": "py",
+   "kind": "function",
+   "name": "evaluate",
+   "qualname": "shasmi.engine.formula.evaluator.evaluate",
+   "module": "shasmi.engine.formula.evaluator",
+   "file": "src/shasmi/engine/formula/evaluator.py",
+   "signature": "(formula: Formula, env: Mapping[str, Decimal] | None=None) -> Decimal",
+   "doc": "Evaluate under ENGINE_CTX. Names are looked up in `env` (upper-case keys).",
+   "exported": true
   },
   {
    "id": "py:shasmi.engine.formula.evaluator.solve_variables",
@@ -714,71 +458,9 @@
    "qualname": "shasmi.engine.formula.evaluator.solve_variables",
    "module": "shasmi.engine.formula.evaluator",
    "file": "src/shasmi/engine/formula/evaluator.py",
-   "line": 111,
    "signature": "(definitions: Mapping[str, Formula], given: Mapping[str, Decimal] | None=None) -> dict[str, Decimal]",
    "doc": "Evaluate named formulas that may read each other (and `given` values).",
-   "exported": true,
-   "calls": [
-    "py:shasmi.engine.errors.CalcError",
-    "py:shasmi.engine.formula.evaluator.evaluate"
-   ],
-   "called_by": [],
-   "ast_hash": "17969a234e2d17e6"
-  },
-  {
-   "id": "py:shasmi.engine.formula.parser.Limits",
-   "lang": "py",
-   "kind": "class",
-   "name": "Limits",
-   "qualname": "shasmi.engine.formula.parser.Limits",
-   "module": "shasmi.engine.formula.parser",
-   "file": "src/shasmi/engine/formula/parser.py",
-   "line": 27,
-   "signature": "",
-   "doc": "Parser caps.",
-   "exported": false,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.engine.formula.parser.Op",
-   "lang": "py",
-   "kind": "class",
-   "name": "Op",
-   "qualname": "shasmi.engine.formula.parser.Op",
-   "module": "shasmi.engine.formula.parser",
-   "file": "src/shasmi/engine/formula/parser.py",
-   "line": 50,
-   "signature": "(Enum)",
-   "doc": "Reverse-Polish instruction kinds.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.engine.formula.parser.Step",
-   "lang": "py",
-   "kind": "class",
-   "name": "Step",
-   "qualname": "shasmi.engine.formula.parser.Step",
-   "module": "shasmi.engine.formula.parser",
-   "file": "src/shasmi/engine/formula/parser.py",
-   "line": 66,
-   "signature": "",
-   "doc": "One instruction: `value` is a Decimal for NUM, a name for VAR and CALL; `argc` for CALL.",
-   "exported": true,
-   "calls": [],
-   "called_by": [
-    "py:shasmi.engine.formula.parser._Parser._binary",
-    "py:shasmi.engine.formula.parser._Parser._close",
-    "py:shasmi.engine.formula.parser._Parser._operand",
-    "py:shasmi.engine.formula.parser._Parser._operator",
-    "py:shasmi.engine.formula.parser._Parser._pop_to_frame",
-    "py:shasmi.engine.formula.parser._Parser.run"
-   ],
-   "ast_hash": null
+   "exported": true
   },
   {
    "id": "py:shasmi.engine.formula.parser.Formula",
@@ -788,15 +470,9 @@
    "qualname": "shasmi.engine.formula.parser.Formula",
    "module": "shasmi.engine.formula.parser",
    "file": "src/shasmi/engine/formula/parser.py",
-   "line": 76,
    "signature": "",
    "doc": "A parsed formula: the source, its program and the names it reads.",
-   "exported": true,
-   "calls": [],
-   "called_by": [
-    "py:shasmi.engine.formula.parser._Parser.run"
-   ],
-   "ast_hash": null
+   "exported": true
   },
   {
    "id": "py:shasmi.engine.formula.parser.Formula.constant",
@@ -806,116 +482,45 @@
    "qualname": "shasmi.engine.formula.parser.Formula.constant",
    "module": "shasmi.engine.formula.parser",
    "file": "src/shasmi/engine/formula/parser.py",
-   "line": 84,
    "signature": "(self) -> Decimal | None",
    "doc": "The value if the formula is a plain number, else None.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": "58a75122a9f2a2c6"
+   "exported": true
   },
   {
-   "id": "py:shasmi.engine.formula.parser._Tok",
+   "id": "py:shasmi.engine.formula.parser.Limits",
    "lang": "py",
    "kind": "class",
-   "name": "_Tok",
-   "qualname": "shasmi.engine.formula.parser._Tok",
+   "name": "Limits",
+   "qualname": "shasmi.engine.formula.parser.Limits",
    "module": "shasmi.engine.formula.parser",
    "file": "src/shasmi/engine/formula/parser.py",
-   "line": 99,
    "signature": "",
-   "doc": "",
-   "exported": false,
-   "calls": [],
-   "called_by": [
-    "py:shasmi.engine.formula.parser._tokenize"
-   ],
-   "ast_hash": null
+   "doc": "Parser caps.",
+   "exported": false
   },
   {
-   "id": "py:shasmi.engine.formula.parser._syntax",
+   "id": "py:shasmi.engine.formula.parser.Op",
    "lang": "py",
-   "kind": "function",
-   "name": "_syntax",
-   "qualname": "shasmi.engine.formula.parser._syntax",
+   "kind": "class",
+   "name": "Op",
+   "qualname": "shasmi.engine.formula.parser.Op",
    "module": "shasmi.engine.formula.parser",
    "file": "src/shasmi/engine/formula/parser.py",
-   "line": 105,
-   "signature": "(msg: str, pos: int) -> CalcError",
-   "doc": "",
-   "exported": false,
-   "calls": [
-    "py:shasmi.engine.errors.CalcError"
-   ],
-   "called_by": [
-    "py:shasmi.engine.formula.parser._Parser._close",
-    "py:shasmi.engine.formula.parser._Parser._operand",
-    "py:shasmi.engine.formula.parser._Parser._operator",
-    "py:shasmi.engine.formula.parser._Parser._pop_to_frame",
-    "py:shasmi.engine.formula.parser._Parser.run",
-    "py:shasmi.engine.formula.parser._tokenize"
-   ],
-   "ast_hash": null
+   "signature": "(Enum)",
+   "doc": "Reverse-Polish instruction kinds.",
+   "exported": true
   },
   {
-   "id": "py:shasmi.engine.formula.parser._scan_number",
+   "id": "py:shasmi.engine.formula.parser.Step",
    "lang": "py",
-   "kind": "function",
-   "name": "_scan_number",
-   "qualname": "shasmi.engine.formula.parser._scan_number",
+   "kind": "class",
+   "name": "Step",
+   "qualname": "shasmi.engine.formula.parser.Step",
    "module": "shasmi.engine.formula.parser",
    "file": "src/shasmi/engine/formula/parser.py",
-   "line": 109,
-   "signature": "(source: str, i: int) -> int",
-   "doc": "",
-   "exported": false,
-   "calls": [],
-   "called_by": [
-    "py:shasmi.engine.formula.parser._tokenize"
-   ],
-   "ast_hash": "f1cf3bdf1de55f07"
-  },
-  {
-   "id": "py:shasmi.engine.formula.parser._scan_name",
-   "lang": "py",
-   "kind": "function",
-   "name": "_scan_name",
-   "qualname": "shasmi.engine.formula.parser._scan_name",
-   "module": "shasmi.engine.formula.parser",
-   "file": "src/shasmi/engine/formula/parser.py",
-   "line": 120,
-   "signature": "(source: str, i: int) -> int",
-   "doc": "",
-   "exported": false,
-   "calls": [],
-   "called_by": [
-    "py:shasmi.engine.formula.parser._tokenize"
-   ],
-   "ast_hash": "c309d49b90851a06"
-  },
-  {
-   "id": "py:shasmi.engine.formula.parser._tokenize",
-   "lang": "py",
-   "kind": "function",
-   "name": "_tokenize",
-   "qualname": "shasmi.engine.formula.parser._tokenize",
-   "module": "shasmi.engine.formula.parser",
-   "file": "src/shasmi/engine/formula/parser.py",
-   "line": 127,
-   "signature": "(source: str) -> list[_Tok]",
-   "doc": "",
-   "exported": false,
-   "calls": [
-    "py:shasmi.engine.errors.CalcError",
-    "py:shasmi.engine.formula.parser._Tok",
-    "py:shasmi.engine.formula.parser._scan_name",
-    "py:shasmi.engine.formula.parser._scan_number",
-    "py:shasmi.engine.formula.parser._syntax"
-   ],
-   "called_by": [
-    "py:shasmi.engine.formula.parser._Parser.__init__"
-   ],
-   "ast_hash": "abbad79dbcab497f"
+   "signature": "",
+   "doc": "One instruction: `value` is a Decimal for NUM, a name for VAR and CALL; `argc` for CALL.",
+   "exported": true
   },
   {
    "id": "py:shasmi.engine.formula.parser._Frame",
@@ -925,15 +530,9 @@
    "qualname": "shasmi.engine.formula.parser._Frame",
    "module": "shasmi.engine.formula.parser",
    "file": "src/shasmi/engine/formula/parser.py",
-   "line": 158,
    "signature": "",
    "doc": "An open parenthesis on the operator stack; `fn` is set for a call.",
-   "exported": false,
-   "calls": [],
-   "called_by": [
-    "py:shasmi.engine.formula.parser._Parser._open"
-   ],
-   "ast_hash": null
+   "exported": false
   },
   {
    "id": "py:shasmi.engine.formula.parser._Parser",
@@ -943,15 +542,9 @@
    "qualname": "shasmi.engine.formula.parser._Parser",
    "module": "shasmi.engine.formula.parser",
    "file": "src/shasmi/engine/formula/parser.py",
-   "line": 169,
    "signature": "",
    "doc": "Shunting-yard state machine; every loop is bounded by the token cap.",
-   "exported": false,
-   "calls": [],
-   "called_by": [
-    "py:shasmi.engine.formula.parser.compile_formula"
-   ],
-   "ast_hash": null
+   "exported": false
   },
   {
    "id": "py:shasmi.engine.formula.parser._Parser.__init__",
@@ -961,105 +554,9 @@
    "qualname": "shasmi.engine.formula.parser._Parser.__init__",
    "module": "shasmi.engine.formula.parser",
    "file": "src/shasmi/engine/formula/parser.py",
-   "line": 172,
    "signature": "(self, source: str) -> None",
    "doc": "",
-   "exported": false,
-   "calls": [
-    "py:shasmi.engine.formula.parser._tokenize"
-   ],
-   "called_by": [],
-   "ast_hash": "b759a371c0d72229"
-  },
-  {
-   "id": "py:shasmi.engine.formula.parser._Parser.run",
-   "lang": "py",
-   "kind": "method",
-   "name": "run",
-   "qualname": "shasmi.engine.formula.parser._Parser.run",
-   "module": "shasmi.engine.formula.parser",
-   "file": "src/shasmi/engine/formula/parser.py",
-   "line": 181,
-   "signature": "(self) -> Formula",
-   "doc": "",
-   "exported": false,
-   "calls": [
-    "py:shasmi.engine.formula.parser.Formula",
-    "py:shasmi.engine.formula.parser.Step",
-    "py:shasmi.engine.formula.parser._Parser._operand",
-    "py:shasmi.engine.formula.parser._Parser._operator",
-    "py:shasmi.engine.formula.parser._syntax"
-   ],
-   "called_by": [],
-   "ast_hash": "b68c31555f40e7fa"
-  },
-  {
-   "id": "py:shasmi.engine.formula.parser._Parser._open",
-   "lang": "py",
-   "kind": "method",
-   "name": "_open",
-   "qualname": "shasmi.engine.formula.parser._Parser._open",
-   "module": "shasmi.engine.formula.parser",
-   "file": "src/shasmi/engine/formula/parser.py",
-   "line": 199,
-   "signature": "(self, pos: int, fn: str | None) -> None",
-   "doc": "",
-   "exported": false,
-   "calls": [
-    "py:shasmi.engine.errors.CalcError",
-    "py:shasmi.engine.formula.parser._Frame"
-   ],
-   "called_by": [
-    "py:shasmi.engine.formula.parser._Parser._operand"
-   ],
-   "ast_hash": "5d9e6d4691f9a9c2"
-  },
-  {
-   "id": "py:shasmi.engine.formula.parser._Parser._operand",
-   "lang": "py",
-   "kind": "method",
-   "name": "_operand",
-   "qualname": "shasmi.engine.formula.parser._Parser._operand",
-   "module": "shasmi.engine.formula.parser",
-   "file": "src/shasmi/engine/formula/parser.py",
-   "line": 205,
-   "signature": "(self, tok: _Tok, following: _Tok | None) -> int",
-   "doc": "",
-   "exported": false,
-   "calls": [
-    "py:shasmi.core.money.D",
-    "py:shasmi.engine.errors.CalcError",
-    "py:shasmi.engine.formula.parser.Step",
-    "py:shasmi.engine.formula.parser._Parser._open",
-    "py:shasmi.engine.formula.parser._syntax"
-   ],
-   "called_by": [
-    "py:shasmi.engine.formula.parser._Parser.run"
-   ],
-   "ast_hash": "5c22ebcfe2174e0f"
-  },
-  {
-   "id": "py:shasmi.engine.formula.parser._Parser._operator",
-   "lang": "py",
-   "kind": "method",
-   "name": "_operator",
-   "qualname": "shasmi.engine.formula.parser._Parser._operator",
-   "module": "shasmi.engine.formula.parser",
-   "file": "src/shasmi/engine/formula/parser.py",
-   "line": 226,
-   "signature": "(self, tok: _Tok) -> int",
-   "doc": "",
-   "exported": false,
-   "calls": [
-    "py:shasmi.engine.formula.parser.Step",
-    "py:shasmi.engine.formula.parser._Parser._binary",
-    "py:shasmi.engine.formula.parser._Parser._close",
-    "py:shasmi.engine.formula.parser._syntax"
-   ],
-   "called_by": [
-    "py:shasmi.engine.formula.parser._Parser.run"
-   ],
-   "ast_hash": "4e11dfc19417808a"
+   "exported": false
   },
   {
    "id": "py:shasmi.engine.formula.parser._Parser._binary",
@@ -1069,17 +566,9 @@
    "qualname": "shasmi.engine.formula.parser._Parser._binary",
    "module": "shasmi.engine.formula.parser",
    "file": "src/shasmi/engine/formula/parser.py",
-   "line": 237,
    "signature": "(self, tok: _Tok) -> None",
    "doc": "",
-   "exported": false,
-   "calls": [
-    "py:shasmi.engine.formula.parser.Step"
-   ],
-   "called_by": [
-    "py:shasmi.engine.formula.parser._Parser._operator"
-   ],
-   "ast_hash": "224cce173ff2b760"
+   "exported": false
   },
   {
    "id": "py:shasmi.engine.formula.parser._Parser._close",
@@ -1089,19 +578,45 @@
    "qualname": "shasmi.engine.formula.parser._Parser._close",
    "module": "shasmi.engine.formula.parser",
    "file": "src/shasmi/engine/formula/parser.py",
-   "line": 249,
    "signature": "(self, tok: _Tok) -> None",
    "doc": "",
-   "exported": false,
-   "calls": [
-    "py:shasmi.engine.formula.parser.Step",
-    "py:shasmi.engine.formula.parser._Parser._pop_to_frame",
-    "py:shasmi.engine.formula.parser._syntax"
-   ],
-   "called_by": [
-    "py:shasmi.engine.formula.parser._Parser._operator"
-   ],
-   "ast_hash": "a586a98663e9977d"
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.engine.formula.parser._Parser._open",
+   "lang": "py",
+   "kind": "method",
+   "name": "_open",
+   "qualname": "shasmi.engine.formula.parser._Parser._open",
+   "module": "shasmi.engine.formula.parser",
+   "file": "src/shasmi/engine/formula/parser.py",
+   "signature": "(self, pos: int, fn: str | None) -> None",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.engine.formula.parser._Parser._operand",
+   "lang": "py",
+   "kind": "method",
+   "name": "_operand",
+   "qualname": "shasmi.engine.formula.parser._Parser._operand",
+   "module": "shasmi.engine.formula.parser",
+   "file": "src/shasmi/engine/formula/parser.py",
+   "signature": "(self, tok: _Tok, following: _Tok | None) -> int",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.engine.formula.parser._Parser._operator",
+   "lang": "py",
+   "kind": "method",
+   "name": "_operator",
+   "qualname": "shasmi.engine.formula.parser._Parser._operator",
+   "module": "shasmi.engine.formula.parser",
+   "file": "src/shasmi/engine/formula/parser.py",
+   "signature": "(self, tok: _Tok) -> int",
+   "doc": "",
+   "exported": false
   },
   {
    "id": "py:shasmi.engine.formula.parser._Parser._pop_to_frame",
@@ -1111,18 +626,81 @@
    "qualname": "shasmi.engine.formula.parser._Parser._pop_to_frame",
    "module": "shasmi.engine.formula.parser",
    "file": "src/shasmi/engine/formula/parser.py",
-   "line": 266,
    "signature": "(self, pos: int) -> _Frame",
    "doc": "",
-   "exported": false,
-   "calls": [
-    "py:shasmi.engine.formula.parser.Step",
-    "py:shasmi.engine.formula.parser._syntax"
-   ],
-   "called_by": [
-    "py:shasmi.engine.formula.parser._Parser._close"
-   ],
-   "ast_hash": "34d7a1b2eb07d4e8"
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.engine.formula.parser._Parser.run",
+   "lang": "py",
+   "kind": "method",
+   "name": "run",
+   "qualname": "shasmi.engine.formula.parser._Parser.run",
+   "module": "shasmi.engine.formula.parser",
+   "file": "src/shasmi/engine/formula/parser.py",
+   "signature": "(self) -> Formula",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.engine.formula.parser._Tok",
+   "lang": "py",
+   "kind": "class",
+   "name": "_Tok",
+   "qualname": "shasmi.engine.formula.parser._Tok",
+   "module": "shasmi.engine.formula.parser",
+   "file": "src/shasmi/engine/formula/parser.py",
+   "signature": "",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.engine.formula.parser._scan_name",
+   "lang": "py",
+   "kind": "function",
+   "name": "_scan_name",
+   "qualname": "shasmi.engine.formula.parser._scan_name",
+   "module": "shasmi.engine.formula.parser",
+   "file": "src/shasmi/engine/formula/parser.py",
+   "signature": "(source: str, i: int) -> int",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.engine.formula.parser._scan_number",
+   "lang": "py",
+   "kind": "function",
+   "name": "_scan_number",
+   "qualname": "shasmi.engine.formula.parser._scan_number",
+   "module": "shasmi.engine.formula.parser",
+   "file": "src/shasmi/engine/formula/parser.py",
+   "signature": "(source: str, i: int) -> int",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.engine.formula.parser._syntax",
+   "lang": "py",
+   "kind": "function",
+   "name": "_syntax",
+   "qualname": "shasmi.engine.formula.parser._syntax",
+   "module": "shasmi.engine.formula.parser",
+   "file": "src/shasmi/engine/formula/parser.py",
+   "signature": "(msg: str, pos: int) -> CalcError",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.engine.formula.parser._tokenize",
+   "lang": "py",
+   "kind": "function",
+   "name": "_tokenize",
+   "qualname": "shasmi.engine.formula.parser._tokenize",
+   "module": "shasmi.engine.formula.parser",
+   "file": "src/shasmi/engine/formula/parser.py",
+   "signature": "(source: str) -> list[_Tok]",
+   "doc": "",
+   "exported": false
   },
   {
    "id": "py:shasmi.engine.formula.parser.compile_formula",
@@ -1132,15 +710,9 @@
    "qualname": "shasmi.engine.formula.parser.compile_formula",
    "module": "shasmi.engine.formula.parser",
    "file": "src/shasmi/engine/formula/parser.py",
-   "line": 276,
    "signature": "(source: str) -> Formula",
    "doc": "Parse a formula (cached by its text). Raises CalcError with the offending position.",
-   "exported": true,
-   "calls": [
-    "py:shasmi.engine.formula.parser._Parser"
-   ],
-   "called_by": [],
-   "ast_hash": null
+   "exported": true
   },
   {
    "id": "py:shasmi.engine.rounding.RoundingPolicy",
@@ -1150,13 +722,9 @@
    "qualname": "shasmi.engine.rounding.RoundingPolicy",
    "module": "shasmi.engine.rounding",
    "file": "src/shasmi/engine/rounding.py",
-   "line": 22,
    "signature": "",
    "doc": "Decimal places and mode for rates and amounts (one policy per project).",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
+   "exported": true
   },
   {
    "id": "py:shasmi.engine.rounding.RoundingPolicy.__post_init__",
@@ -1166,35 +734,9 @@
    "qualname": "shasmi.engine.rounding.RoundingPolicy.__post_init__",
    "module": "shasmi.engine.rounding",
    "file": "src/shasmi/engine/rounding.py",
-   "line": 30,
    "signature": "(self) -> None",
    "doc": "Reject places outside 0..8 for rates and 0..4 for amounts (the database scales).",
-   "exported": true,
-   "calls": [
-    "py:shasmi.core.money.NumberError"
-   ],
-   "called_by": [],
-   "ast_hash": "4752f3feb2d46d9b"
-  },
-  {
-   "id": "py:shasmi.engine.rounding.RoundingPolicy.rate",
-   "lang": "py",
-   "kind": "method",
-   "name": "rate",
-   "qualname": "shasmi.engine.rounding.RoundingPolicy.rate",
-   "module": "shasmi.engine.rounding",
-   "file": "src/shasmi/engine/rounding.py",
-   "line": 37,
-   "signature": "(self, value: Decimal) -> Decimal",
-   "doc": "Round a unit rate to the policy's rate places.",
-   "exported": true,
-   "calls": [
-    "py:shasmi.core.money.quantize"
-   ],
-   "called_by": [
-    "py:shasmi.engine.rounding.RoundingPolicy.extend"
-   ],
-   "ast_hash": null
+   "exported": true
   },
   {
    "id": "py:shasmi.engine.rounding.RoundingPolicy.amount",
@@ -1204,36 +746,9 @@
    "qualname": "shasmi.engine.rounding.RoundingPolicy.amount",
    "module": "shasmi.engine.rounding",
    "file": "src/shasmi/engine/rounding.py",
-   "line": 41,
    "signature": "(self, value: Decimal) -> Decimal",
    "doc": "Round an amount to the policy's amount places.",
-   "exported": true,
-   "calls": [
-    "py:shasmi.core.money.quantize"
-   ],
-   "called_by": [
-    "py:shasmi.engine.rounding.RoundingPolicy.extend"
-   ],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.engine.rounding.RoundingPolicy.extend",
-   "lang": "py",
-   "kind": "method",
-   "name": "extend",
-   "qualname": "shasmi.engine.rounding.RoundingPolicy.extend",
-   "module": "shasmi.engine.rounding",
-   "file": "src/shasmi/engine/rounding.py",
-   "line": 45,
-   "signature": "(self, qty: Decimal, rate: Decimal) -> Decimal",
-   "doc": "Amount for qty x rate; the rate is rounded first when the policy says so.",
-   "exported": true,
-   "calls": [
-    "py:shasmi.engine.rounding.RoundingPolicy.amount",
-    "py:shasmi.engine.rounding.RoundingPolicy.rate"
-   ],
-   "called_by": [],
-   "ast_hash": "cac64e592b377ea4"
+   "exported": true
   },
   {
    "id": "py:shasmi.engine.rounding.RoundingPolicy.cache",
@@ -1243,15 +758,33 @@
    "qualname": "shasmi.engine.rounding.RoundingPolicy.cache",
    "module": "shasmi.engine.rounding",
    "file": "src/shasmi/engine/rounding.py",
-   "line": 50,
    "signature": "(self, kind: Kind, value: Decimal) -> Decimal",
    "doc": "Round an exact engine value to a database kind's scale for a cache column.",
-   "exported": true,
-   "calls": [
-    "py:shasmi.core.money.quantize"
-   ],
-   "called_by": [],
-   "ast_hash": null
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.engine.rounding.RoundingPolicy.extend",
+   "lang": "py",
+   "kind": "method",
+   "name": "extend",
+   "qualname": "shasmi.engine.rounding.RoundingPolicy.extend",
+   "module": "shasmi.engine.rounding",
+   "file": "src/shasmi/engine/rounding.py",
+   "signature": "(self, qty: Decimal, rate: Decimal) -> Decimal",
+   "doc": "Amount for qty x rate; the rate is rounded first when the policy says so.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.engine.rounding.RoundingPolicy.rate",
+   "lang": "py",
+   "kind": "method",
+   "name": "rate",
+   "qualname": "shasmi.engine.rounding.RoundingPolicy.rate",
+   "module": "shasmi.engine.rounding",
+   "file": "src/shasmi/engine/rounding.py",
+   "signature": "(self, value: Decimal) -> Decimal",
+   "doc": "Round a unit rate to the policy's rate places.",
+   "exported": true
   },
   {
    "id": "py:shasmi.platform.authz.public_route",
@@ -1261,36 +794,9 @@
    "qualname": "shasmi.platform.authz.public_route",
    "module": "shasmi.platform.authz",
    "file": "src/shasmi/platform/authz/__init__.py",
-   "line": 13,
    "signature": "(reason: str) -> Callable[[F], F]",
    "doc": "Mark a route as open to anyone, with the reason. Every other route must use require().",
-   "exported": true,
-   "calls": [],
-   "called_by": [
-    "py:shasmi.api.app.create_app"
-   ],
-   "ast_hash": "29ec5cc857ed9f8b"
-  },
-  {
-   "id": "py:shasmi.platform.authz.admin.scope_resource",
-   "lang": "py",
-   "kind": "function",
-   "name": "scope_resource",
-   "qualname": "shasmi.platform.authz.admin.scope_resource",
-   "module": "shasmi.platform.authz.admin",
-   "file": "src/shasmi/platform/authz/admin.py",
-   "line": 29,
-   "signature": "(g: Grant) -> Resource",
-   "doc": "The scope node of a grant, as a Resource.",
-   "exported": true,
-   "calls": [
-    "py:shasmi.platform.authz.grants.Resource"
-   ],
-   "called_by": [
-    "py:shasmi.platform.authz.admin._within",
-    "py:shasmi.platform.authz.admin.check_grantable"
-   ],
-   "ast_hash": "89e4b2983bf5d030"
+   "exported": true
   },
   {
    "id": "py:shasmi.platform.authz.admin._within",
@@ -1300,57 +806,9 @@
    "qualname": "shasmi.platform.authz.admin._within",
    "module": "shasmi.platform.authz.admin",
    "file": "src/shasmi/platform/authz/admin.py",
-   "line": 45,
    "signature": "(a: Grant, b: Grant) -> bool",
    "doc": "a's scope node is b's node or below it. Units need the project's unit path, so a UNIT grant is",
-   "exported": false,
-   "calls": [
-    "py:shasmi.platform.authz.admin.scope_resource",
-    "py:shasmi.platform.authz.grants.unit_contains"
-   ],
-   "called_by": [
-    "py:shasmi.platform.authz.admin.overlaps"
-   ],
-   "ast_hash": "4185db696b218ff6"
-  },
-  {
-   "id": "py:shasmi.platform.authz.admin.overlaps",
-   "lang": "py",
-   "kind": "function",
-   "name": "overlaps",
-   "qualname": "shasmi.platform.authz.admin.overlaps",
-   "module": "shasmi.platform.authz.admin",
-   "file": "src/shasmi/platform/authz/admin.py",
-   "line": 55,
-   "signature": "(a: Grant, b: Grant) -> bool",
-   "doc": "Two grants share at least one node of the scope tree.",
-   "exported": true,
-   "calls": [
-    "py:shasmi.platform.authz.admin._within"
-   ],
-   "called_by": [
-    "py:shasmi.platform.authz.admin.check_sod"
-   ],
-   "ast_hash": "c4fd977978f8b37c"
-  },
-  {
-   "id": "py:shasmi.platform.authz.admin.check_sod",
-   "lang": "py",
-   "kind": "function",
-   "name": "check_sod",
-   "qualname": "shasmi.platform.authz.admin.check_sod",
-   "module": "shasmi.platform.authz.admin",
-   "file": "src/shasmi/platform/authz/admin.py",
-   "line": 60,
-   "signature": "(existing: Iterable[Grant], new: Grant, pairs: frozenset[tuple[str, str]]=SOD_PAIRS) -> None",
-   "doc": "Refuse a grant that would let one person hold both keys of a pair on overlapping scopes.",
-   "exported": true,
-   "calls": [
-    "py:shasmi.core.problems.ShasmiError",
-    "py:shasmi.platform.authz.admin.overlaps"
-   ],
-   "called_by": [],
-   "ast_hash": "8755e343babf5db1"
+   "exported": false
   },
   {
    "id": "py:shasmi.platform.authz.admin.check_grantable",
@@ -1360,16 +818,45 @@
    "qualname": "shasmi.platform.authz.admin.check_grantable",
    "module": "shasmi.platform.authz.admin",
    "file": "src/shasmi/platform/authz/admin.py",
-   "line": 79,
    "signature": "(grantor: Iterable[Grant], new: Grant, *, manages_members: bool=False) -> None",
    "doc": "A grantor gives only keys they hold at that scope. A member manager (Owner/Admin) may give",
-   "exported": true,
-   "calls": [
-    "py:shasmi.core.problems.ShasmiError",
-    "py:shasmi.platform.authz.admin.scope_resource"
-   ],
-   "called_by": [],
-   "ast_hash": "be6a7766d6e1a83e"
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.platform.authz.admin.check_sod",
+   "lang": "py",
+   "kind": "function",
+   "name": "check_sod",
+   "qualname": "shasmi.platform.authz.admin.check_sod",
+   "module": "shasmi.platform.authz.admin",
+   "file": "src/shasmi/platform/authz/admin.py",
+   "signature": "(existing: Iterable[Grant], new: Grant, pairs: frozenset[tuple[str, str]]=SOD_PAIRS) -> None",
+   "doc": "Refuse a grant that would let one person hold both keys of a pair on overlapping scopes.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.platform.authz.admin.overlaps",
+   "lang": "py",
+   "kind": "function",
+   "name": "overlaps",
+   "qualname": "shasmi.platform.authz.admin.overlaps",
+   "module": "shasmi.platform.authz.admin",
+   "file": "src/shasmi/platform/authz/admin.py",
+   "signature": "(a: Grant, b: Grant) -> bool",
+   "doc": "Two grants share at least one node of the scope tree.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.platform.authz.admin.scope_resource",
+   "lang": "py",
+   "kind": "function",
+   "name": "scope_resource",
+   "qualname": "shasmi.platform.authz.admin.scope_resource",
+   "module": "shasmi.platform.authz.admin",
+   "file": "src/shasmi/platform/authz/admin.py",
+   "signature": "(g: Grant) -> Resource",
+   "doc": "The scope node of a grant, as a Resource.",
+   "exported": true
   },
   {
    "id": "py:shasmi.platform.authz.catalogue.Perm",
@@ -1379,66 +866,9 @@
    "qualname": "shasmi.platform.authz.catalogue.Perm",
    "module": "shasmi.platform.authz.catalogue",
    "file": "src/shasmi/platform/authz/catalogue.py",
-   "line": 16,
    "signature": "",
    "doc": "One permission key's metadata.",
-   "exported": true,
-   "calls": [],
-   "called_by": [
-    "py:shasmi.platform.authz.decide._allowed_keys"
-   ],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.platform.authz.decide.is_read_key",
-   "lang": "py",
-   "kind": "function",
-   "name": "is_read_key",
-   "qualname": "shasmi.platform.authz.decide.is_read_key",
-   "module": "shasmi.platform.authz.decide",
-   "file": "src/shasmi/platform/authz/decide.py",
-   "line": 24,
-   "signature": "(key: str) -> bool",
-   "doc": "Read keys end in `.read`; everything else changes something.",
-   "exported": true,
-   "calls": [],
-   "called_by": [
-    "py:shasmi.platform.authz.decide._allowed_keys",
-    "py:shasmi.platform.authz.decide._keys"
-   ],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.platform.authz.decide.Principal",
-   "lang": "py",
-   "kind": "class",
-   "name": "Principal",
-   "qualname": "shasmi.platform.authz.decide.Principal",
-   "module": "shasmi.platform.authz.decide",
-   "file": "src/shasmi/platform/authz/decide.py",
-   "line": 30,
-   "signature": "",
-   "doc": "Everything a decision needs about the caller, loaded per request (never from token claims).",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.platform.authz.decide.Principal.role_ids",
-   "lang": "py",
-   "kind": "method",
-   "name": "role_ids",
-   "qualname": "shasmi.platform.authz.decide.Principal.role_ids",
-   "module": "shasmi.platform.authz.decide",
-   "file": "src/shasmi/platform/authz/decide.py",
-   "line": 43,
-   "signature": "(self) -> frozenset[UUID]",
-   "doc": "Roles the caller holds anywhere in the org (policies target roles).",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": "1e755309bdee63a0"
+   "exported": true
   },
   {
    "id": "py:shasmi.platform.authz.decide.Decision",
@@ -1448,37 +878,33 @@
    "qualname": "shasmi.platform.authz.decide.Decision",
    "module": "shasmi.platform.authz.decide",
    "file": "src/shasmi/platform/authz/decide.py",
-   "line": 49,
    "signature": "",
    "doc": "Result of one check. `reason` is safe to show the user.",
-   "exported": true,
-   "calls": [],
-   "called_by": [
-    "py:shasmi.platform.authz.decide.decide"
-   ],
-   "ast_hash": null
+   "exported": true
   },
   {
-   "id": "py:shasmi.platform.authz.decide._keys",
+   "id": "py:shasmi.platform.authz.decide.Principal",
    "lang": "py",
-   "kind": "function",
-   "name": "_keys",
-   "qualname": "shasmi.platform.authz.decide._keys",
+   "kind": "class",
+   "name": "Principal",
+   "qualname": "shasmi.platform.authz.decide.Principal",
    "module": "shasmi.platform.authz.decide",
    "file": "src/shasmi/platform/authz/decide.py",
-   "line": 60,
-   "signature": "(p: Principal, resource: Resource) -> frozenset[str]",
-   "doc": "",
-   "exported": false,
-   "calls": [
-    "py:shasmi.platform.authz.decide.is_read_key",
-    "py:shasmi.platform.authz.grants.effective_keys"
-   ],
-   "called_by": [
-    "py:shasmi.platform.authz.decide._allowed_keys",
-    "py:shasmi.platform.authz.decide.decide"
-   ],
-   "ast_hash": "f45ccf8b2e7bab12"
+   "signature": "",
+   "doc": "Everything a decision needs about the caller, loaded per request (never from token claims).",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.platform.authz.decide.Principal.role_ids",
+   "lang": "py",
+   "kind": "method",
+   "name": "role_ids",
+   "qualname": "shasmi.platform.authz.decide.Principal.role_ids",
+   "module": "shasmi.platform.authz.decide",
+   "file": "src/shasmi/platform/authz/decide.py",
+   "signature": "(self) -> frozenset[UUID]",
+   "doc": "Roles the caller holds anywhere in the org (policies target roles).",
+   "exported": true
   },
   {
    "id": "py:shasmi.platform.authz.decide._allowed_keys",
@@ -1488,19 +914,21 @@
    "qualname": "shasmi.platform.authz.decide._allowed_keys",
    "module": "shasmi.platform.authz.decide",
    "file": "src/shasmi/platform/authz/decide.py",
-   "line": 72,
    "signature": "(p: Principal, resource: Resource, outcome: Outcome) -> frozenset[str]",
    "doc": "",
-   "exported": false,
-   "calls": [
-    "py:shasmi.platform.authz.catalogue.Perm",
-    "py:shasmi.platform.authz.decide._keys",
-    "py:shasmi.platform.authz.decide.is_read_key"
-   ],
-   "called_by": [
-    "py:shasmi.platform.authz.decide.decide"
-   ],
-   "ast_hash": "1b02b1f1dbfa117f"
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.platform.authz.decide._keys",
+   "lang": "py",
+   "kind": "function",
+   "name": "_keys",
+   "qualname": "shasmi.platform.authz.decide._keys",
+   "module": "shasmi.platform.authz.decide",
+   "file": "src/shasmi/platform/authz/decide.py",
+   "signature": "(p: Principal, resource: Resource) -> frozenset[str]",
+   "doc": "",
+   "exported": false
   },
   {
    "id": "py:shasmi.platform.authz.decide._shape_error",
@@ -1510,15 +938,9 @@
    "qualname": "shasmi.platform.authz.decide._shape_error",
    "module": "shasmi.platform.authz.decide",
    "file": "src/shasmi/platform/authz/decide.py",
-   "line": 85,
    "signature": "(p: Principal, perm: Perm | None, resource: Resource) -> str",
    "doc": "",
-   "exported": false,
-   "calls": [],
-   "called_by": [
-    "py:shasmi.platform.authz.decide.decide"
-   ],
-   "ast_hash": "4a2f23d97380310c"
+   "exported": false
   },
   {
    "id": "py:shasmi.platform.authz.decide.decide",
@@ -1528,21 +950,21 @@
    "qualname": "shasmi.platform.authz.decide.decide",
    "module": "shasmi.platform.authz.decide",
    "file": "src/shasmi/platform/authz/decide.py",
-   "line": 95,
    "signature": "(p: Principal, key: str, resource: Resource) -> Decision",
    "doc": "Decide one permission on one resource. Unknown keys are denied.",
-   "exported": true,
-   "calls": [
-    "py:shasmi.platform.authz.decide.Decision",
-    "py:shasmi.platform.authz.decide._allowed_keys",
-    "py:shasmi.platform.authz.decide._keys",
-    "py:shasmi.platform.authz.decide._shape_error",
-    "py:shasmi.platform.authz.policies.evaluate"
-   ],
-   "called_by": [
-    "py:shasmi.platform.authz.decide.require_decision"
-   ],
-   "ast_hash": "a82d830c77fc24e6"
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.platform.authz.decide.is_read_key",
+   "lang": "py",
+   "kind": "function",
+   "name": "is_read_key",
+   "qualname": "shasmi.platform.authz.decide.is_read_key",
+   "module": "shasmi.platform.authz.decide",
+   "file": "src/shasmi/platform/authz/decide.py",
+   "signature": "(key: str) -> bool",
+   "doc": "Read keys end in `.read`; everything else changes something.",
+   "exported": true
   },
   {
    "id": "py:shasmi.platform.authz.decide.require_decision",
@@ -1552,69 +974,9 @@
    "qualname": "shasmi.platform.authz.decide.require_decision",
    "module": "shasmi.platform.authz.decide",
    "file": "src/shasmi/platform/authz/decide.py",
-   "line": 117,
    "signature": "(p: Principal, key: str, resource: Resource) -> Decision",
    "doc": "decide() or raise the problem the API returns (403 authz/denied or authz/step-up).",
-   "exported": true,
-   "calls": [
-    "py:shasmi.core.problems.ShasmiError",
-    "py:shasmi.platform.authz.decide.decide"
-   ],
-   "called_by": [],
-   "ast_hash": "456337044a878eb3"
-  },
-  {
-   "id": "py:shasmi.platform.authz.grants.unit_contains",
-   "lang": "py",
-   "kind": "function",
-   "name": "unit_contains",
-   "qualname": "shasmi.platform.authz.grants.unit_contains",
-   "module": "shasmi.platform.authz.grants",
-   "file": "src/shasmi/platform/authz/grants.py",
-   "line": 20,
-   "signature": "(ancestor: str, path: str | None) -> bool",
-   "doc": "True when ltree `path` equals `ancestor` or lies under it ('uae' contains 'uae.dubai').",
-   "exported": true,
-   "calls": [],
-   "called_by": [
-    "py:shasmi.platform.authz.admin._within",
-    "py:shasmi.platform.authz.grants.Grant.covers"
-   ],
-   "ast_hash": "1d7b199fa9b76abe"
-  },
-  {
-   "id": "py:shasmi.platform.authz.grants.Resource",
-   "lang": "py",
-   "kind": "class",
-   "name": "Resource",
-   "qualname": "shasmi.platform.authz.grants.Resource",
-   "module": "shasmi.platform.authz.grants",
-   "file": "src/shasmi/platform/authz/grants.py",
-   "line": 26,
-   "signature": "",
-   "doc": "What a request acts on, resolved through its parent path (the API never trusts the client's ids).",
-   "exported": true,
-   "calls": [],
-   "called_by": [
-    "py:shasmi.platform.authz.admin.scope_resource"
-   ],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.platform.authz.grants.Resource.level",
-   "lang": "py",
-   "kind": "method",
-   "name": "level",
-   "qualname": "shasmi.platform.authz.grants.Resource.level",
-   "module": "shasmi.platform.authz.grants",
-   "file": "src/shasmi/platform/authz/grants.py",
-   "line": 40,
-   "signature": "(self) -> ScopeKind",
-   "doc": "The deepest scope level this resource names.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": "df88b16df39bd8ec"
+   "exported": true
   },
   {
    "id": "py:shasmi.platform.authz.grants.Grant",
@@ -1624,13 +986,9 @@
    "qualname": "shasmi.platform.authz.grants.Grant",
    "module": "shasmi.platform.authz.grants",
    "file": "src/shasmi/platform/authz/grants.py",
-   "line": 52,
    "signature": "",
    "doc": "One live role assignment (or delegation) with the role's permission keys.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
+   "exported": true
   },
   {
    "id": "py:shasmi.platform.authz.grants.Grant.covers",
@@ -1640,15 +998,33 @@
    "qualname": "shasmi.platform.authz.grants.Grant.covers",
    "module": "shasmi.platform.authz.grants",
    "file": "src/shasmi/platform/authz/grants.py",
-   "line": 67,
    "signature": "(self, r: Resource) -> bool",
    "doc": "Whether this grant's scope node is the resource's node or an ancestor of it.",
-   "exported": true,
-   "calls": [
-    "py:shasmi.platform.authz.grants.unit_contains"
-   ],
-   "called_by": [],
-   "ast_hash": "105eeec3a419e1aa"
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.platform.authz.grants.Resource",
+   "lang": "py",
+   "kind": "class",
+   "name": "Resource",
+   "qualname": "shasmi.platform.authz.grants.Resource",
+   "module": "shasmi.platform.authz.grants",
+   "file": "src/shasmi/platform/authz/grants.py",
+   "signature": "",
+   "doc": "What a request acts on, resolved through its parent path (the API never trusts the client's ids).",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.platform.authz.grants.Resource.level",
+   "lang": "py",
+   "kind": "method",
+   "name": "level",
+   "qualname": "shasmi.platform.authz.grants.Resource.level",
+   "module": "shasmi.platform.authz.grants",
+   "file": "src/shasmi/platform/authz/grants.py",
+   "signature": "(self) -> ScopeKind",
+   "doc": "The deepest scope level this resource names.",
+   "exported": true
   },
   {
    "id": "py:shasmi.platform.authz.grants.effective_keys",
@@ -1658,15 +1034,21 @@
    "qualname": "shasmi.platform.authz.grants.effective_keys",
    "module": "shasmi.platform.authz.grants",
    "file": "src/shasmi/platform/authz/grants.py",
-   "line": 77,
    "signature": "(grants: Iterable[Grant], resource: Resource) -> frozenset[str]",
    "doc": "Union of the permissions of every grant that covers the resource.",
-   "exported": true,
-   "calls": [],
-   "called_by": [
-    "py:shasmi.platform.authz.decide._keys"
-   ],
-   "ast_hash": "85420b56a068dac5"
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.platform.authz.grants.unit_contains",
+   "lang": "py",
+   "kind": "function",
+   "name": "unit_contains",
+   "qualname": "shasmi.platform.authz.grants.unit_contains",
+   "module": "shasmi.platform.authz.grants",
+   "file": "src/shasmi/platform/authz/grants.py",
+   "signature": "(ancestor: str, path: str | None) -> bool",
+   "doc": "True when ltree `path` equals `ancestor` or lies under it ('uae' contains 'uae.dubai').",
+   "exported": true
   },
   {
    "id": "py:shasmi.platform.authz.policies.AccessContext",
@@ -1676,81 +1058,9 @@
    "qualname": "shasmi.platform.authz.policies.AccessContext",
    "module": "shasmi.platform.authz.policies",
    "file": "src/shasmi/platform/authz/policies.py",
-   "line": 23,
    "signature": "",
    "doc": "Facts about this request that context rules look at.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.platform.authz.policies.Policy",
-   "lang": "py",
-   "kind": "class",
-   "name": "Policy",
-   "qualname": "shasmi.platform.authz.policies.Policy",
-   "module": "shasmi.platform.authz.policies",
-   "file": "src/shasmi/platform/authz/policies.py",
-   "line": 36,
-   "signature": "",
-   "doc": "One access_policies row.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.platform.authz.policies.Policy.applies",
-   "lang": "py",
-   "kind": "method",
-   "name": "applies",
-   "qualname": "shasmi.platform.authz.policies.Policy.applies",
-   "module": "shasmi.platform.authz.policies",
-   "file": "src/shasmi/platform/authz/policies.py",
-   "line": 53,
-   "signature": "(self, role_ids: frozenset[UUID], audience: str) -> bool",
-   "doc": "Whether the policy targets this actor.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": "faca2c0e39853148"
-  },
-  {
-   "id": "py:shasmi.platform.authz.policies.Policy.broken_by",
-   "lang": "py",
-   "kind": "method",
-   "name": "broken_by",
-   "qualname": "shasmi.platform.authz.policies.Policy.broken_by",
-   "module": "shasmi.platform.authz.policies",
-   "file": "src/shasmi/platform/authz/policies.py",
-   "line": 61,
-   "signature": "(self, ctx: AccessContext) -> str | None",
-   "doc": "The first condition this request fails, or None.",
-   "exported": true,
-   "calls": [
-    "py:shasmi.platform.authz.policies.Policy._in_hours"
-   ],
-   "called_by": [],
-   "ast_hash": "b54452caa8060b8e"
-  },
-  {
-   "id": "py:shasmi.platform.authz.policies.Policy._in_hours",
-   "lang": "py",
-   "kind": "method",
-   "name": "_in_hours",
-   "qualname": "shasmi.platform.authz.policies.Policy._in_hours",
-   "module": "shasmi.platform.authz.policies",
-   "file": "src/shasmi/platform/authz/policies.py",
-   "line": 80,
-   "signature": "(self, now: time) -> bool",
-   "doc": "",
-   "exported": false,
-   "calls": [],
-   "called_by": [
-    "py:shasmi.platform.authz.policies.Policy.broken_by"
-   ],
-   "ast_hash": "8ffae56f1cf407a5"
+   "exported": true
   },
   {
    "id": "py:shasmi.platform.authz.policies.Outcome",
@@ -1760,15 +1070,57 @@
    "qualname": "shasmi.platform.authz.policies.Outcome",
    "module": "shasmi.platform.authz.policies",
    "file": "src/shasmi/platform/authz/policies.py",
-   "line": 88,
    "signature": "",
    "doc": "The strongest effect among broken policies, with the rule that caused it.",
-   "exported": true,
-   "calls": [],
-   "called_by": [
-    "py:shasmi.platform.authz.policies.evaluate"
-   ],
-   "ast_hash": null
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.platform.authz.policies.Policy",
+   "lang": "py",
+   "kind": "class",
+   "name": "Policy",
+   "qualname": "shasmi.platform.authz.policies.Policy",
+   "module": "shasmi.platform.authz.policies",
+   "file": "src/shasmi/platform/authz/policies.py",
+   "signature": "",
+   "doc": "One access_policies row.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.platform.authz.policies.Policy._in_hours",
+   "lang": "py",
+   "kind": "method",
+   "name": "_in_hours",
+   "qualname": "shasmi.platform.authz.policies.Policy._in_hours",
+   "module": "shasmi.platform.authz.policies",
+   "file": "src/shasmi/platform/authz/policies.py",
+   "signature": "(self, now: time) -> bool",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.platform.authz.policies.Policy.applies",
+   "lang": "py",
+   "kind": "method",
+   "name": "applies",
+   "qualname": "shasmi.platform.authz.policies.Policy.applies",
+   "module": "shasmi.platform.authz.policies",
+   "file": "src/shasmi/platform/authz/policies.py",
+   "signature": "(self, role_ids: frozenset[UUID], audience: str) -> bool",
+   "doc": "Whether the policy targets this actor.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.platform.authz.policies.Policy.broken_by",
+   "lang": "py",
+   "kind": "method",
+   "name": "broken_by",
+   "qualname": "shasmi.platform.authz.policies.Policy.broken_by",
+   "module": "shasmi.platform.authz.policies",
+   "file": "src/shasmi/platform/authz/policies.py",
+   "signature": "(self, ctx: AccessContext) -> str | None",
+   "doc": "The first condition this request fails, or None.",
+   "exported": true
   },
   {
    "id": "py:shasmi.platform.authz.policies.evaluate",
@@ -1778,33 +1130,9 @@
    "qualname": "shasmi.platform.authz.policies.evaluate",
    "module": "shasmi.platform.authz.policies",
    "file": "src/shasmi/platform/authz/policies.py",
-   "line": 96,
    "signature": "(policies: Iterable[Policy], role_ids: frozenset[UUID], ctx: AccessContext) -> Outcome",
    "doc": "Apply every policy; the strongest broken one wins (DENY_SIGNIN > DENY_ACCESS > READ_ONLY > STEP_UP).",
-   "exported": true,
-   "calls": [
-    "py:shasmi.platform.authz.policies.Outcome"
-   ],
-   "called_by": [
-    "py:shasmi.platform.authz.decide.decide"
-   ],
-   "ast_hash": "65dbb4cd7402749d"
-  },
-  {
-   "id": "py:shasmi.platform.envelope.ActorKind",
-   "lang": "py",
-   "kind": "class",
-   "name": "ActorKind",
-   "qualname": "shasmi.platform.envelope.ActorKind",
-   "module": "shasmi.platform.envelope",
-   "file": "src/shasmi/platform/envelope.py",
-   "line": 21,
-   "signature": "(StrEnum)",
-   "doc": "Who acts; matches audit_events.actor_kind.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
+   "exported": true
   },
   {
    "id": "py:shasmi.platform.envelope.Actor",
@@ -1814,13 +1142,21 @@
    "qualname": "shasmi.platform.envelope.Actor",
    "module": "shasmi.platform.envelope",
    "file": "src/shasmi/platform/envelope.py",
-   "line": 31,
    "signature": "(StrictModel)",
    "doc": "The verified caller. Never built from client input; grants are loaded per request.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.platform.envelope.ActorKind",
+   "lang": "py",
+   "kind": "class",
+   "name": "ActorKind",
+   "qualname": "shasmi.platform.envelope.ActorKind",
+   "module": "shasmi.platform.envelope",
+   "file": "src/shasmi/platform/envelope.py",
+   "signature": "(StrEnum)",
+   "doc": "Who acts; matches audit_events.actor_kind.",
+   "exported": true
   },
   {
    "id": "py:shasmi.platform.envelope.Command",
@@ -1830,13 +1166,9 @@
    "qualname": "shasmi.platform.envelope.Command",
    "module": "shasmi.platform.envelope",
    "file": "src/shasmi/platform/envelope.py",
-   "line": 41,
    "signature": "(StrictModel)",
    "doc": "One write. `type` and `version` select the handler; old versions keep an upgrader.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
+   "exported": true
   },
   {
    "id": "py:shasmi.platform.envelope.Event",
@@ -1846,13 +1178,9 @@
    "qualname": "shasmi.platform.envelope.Event",
    "module": "shasmi.platform.envelope",
    "file": "src/shasmi/platform/envelope.py",
-   "line": 57,
    "signature": "(StrictModel)",
    "doc": "Something that happened, written to the outbox in the command's transaction.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
+   "exported": true
   },
   {
    "id": "py:shasmi.platform.errors._rid",
@@ -1862,15 +1190,9 @@
    "qualname": "shasmi.platform.errors._rid",
    "module": "shasmi.platform.errors",
    "file": "src/shasmi/platform/errors.py",
-   "line": 28,
    "signature": "(request: Request) -> str | None",
    "doc": "",
-   "exported": false,
-   "calls": [],
-   "called_by": [
-    "py:shasmi.platform.errors.install_problem_handlers"
-   ],
-   "ast_hash": null
+   "exported": false
   },
   {
    "id": "py:shasmi.platform.errors._send",
@@ -1880,15 +1202,9 @@
    "qualname": "shasmi.platform.errors._send",
    "module": "shasmi.platform.errors",
    "file": "src/shasmi/platform/errors.py",
-   "line": 32,
    "signature": "(problem: Problem, status: int | None=None) -> JSONResponse",
    "doc": "",
-   "exported": false,
-   "calls": [],
-   "called_by": [
-    "py:shasmi.platform.errors.install_problem_handlers"
-   ],
-   "ast_hash": "847752a1c12245f3"
+   "exported": false
   },
   {
    "id": "py:shasmi.platform.errors.install_problem_handlers",
@@ -1898,123 +1214,9 @@
    "qualname": "shasmi.platform.errors.install_problem_handlers",
    "module": "shasmi.platform.errors",
    "file": "src/shasmi/platform/errors.py",
-   "line": 40,
    "signature": "(app: FastAPI) -> None",
    "doc": "Register handlers for service errors, validation errors, HTTP errors and anything unexpected.",
-   "exported": true,
-   "calls": [
-    "py:shasmi.core.problems.Problem",
-    "py:shasmi.platform.errors._rid",
-    "py:shasmi.platform.errors._send"
-   ],
-   "called_by": [
-    "py:shasmi.api.app.create_app"
-   ],
-   "ast_hash": "f9ec107661a60801"
-  },
-  {
-   "id": "py:shasmi.ports.fakes.FakeIdentity",
-   "lang": "py",
-   "kind": "class",
-   "name": "FakeIdentity",
-   "qualname": "shasmi.ports.fakes.FakeIdentity",
-   "module": "shasmi.ports.fakes",
-   "file": "src/shasmi/ports/fakes.py",
-   "line": 38,
-   "signature": "",
-   "doc": "Accepts tokens registered with `issue`.",
-   "exported": true,
-   "calls": [],
-   "called_by": [
-    "py:shasmi.profiles.build"
-   ],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.fakes.FakeIdentity.__init__",
-   "lang": "py",
-   "kind": "method",
-   "name": "__init__",
-   "qualname": "shasmi.ports.fakes.FakeIdentity.__init__",
-   "module": "shasmi.ports.fakes",
-   "file": "src/shasmi/ports/fakes.py",
-   "line": 41,
-   "signature": "(self) -> None",
-   "doc": "",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.fakes.FakeIdentity.issue",
-   "lang": "py",
-   "kind": "method",
-   "name": "issue",
-   "qualname": "shasmi.ports.fakes.FakeIdentity.issue",
-   "module": "shasmi.ports.fakes",
-   "file": "src/shasmi/ports/fakes.py",
-   "line": 44,
-   "signature": "(self, token: str, identity: VerifiedIdentity) -> None",
-   "doc": "Register a token for tests.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.fakes.FakeIdentity.verify",
-   "lang": "py",
-   "kind": "method",
-   "name": "verify",
-   "qualname": "shasmi.ports.fakes.FakeIdentity.verify",
-   "module": "shasmi.ports.fakes",
-   "file": "src/shasmi/ports/fakes.py",
-   "line": 48,
-   "signature": "(self, token: str) -> VerifiedIdentity",
-   "doc": "Return the identity for a registered, unexpired token.",
-   "exported": true,
-   "calls": [
-    "py:shasmi.core.problems.ShasmiError"
-   ],
-   "called_by": [],
-   "ast_hash": "d695b00fd3f87edf"
-  },
-  {
-   "id": "py:shasmi.ports.fakes.FakeTenantRouter",
-   "lang": "py",
-   "kind": "class",
-   "name": "FakeTenantRouter",
-   "qualname": "shasmi.ports.fakes.FakeTenantRouter",
-   "module": "shasmi.ports.fakes",
-   "file": "src/shasmi/ports/fakes.py",
-   "line": 56,
-   "signature": "",
-   "doc": "Every org on the shared pool.",
-   "exported": true,
-   "calls": [],
-   "called_by": [
-    "py:shasmi.profiles.build"
-   ],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.fakes.FakeTenantRouter.route",
-   "lang": "py",
-   "kind": "method",
-   "name": "route",
-   "qualname": "shasmi.ports.fakes.FakeTenantRouter.route",
-   "module": "shasmi.ports.fakes",
-   "file": "src/shasmi/ports/fakes.py",
-   "line": 59,
-   "signature": "(self, org_id: UUID) -> TenantRoute",
-   "doc": "Return the pool route.",
-   "exported": true,
-   "calls": [
-    "py:shasmi.ports.protocols.TenantRoute"
-   ],
-   "called_by": [],
-   "ast_hash": null
+   "exported": true
   },
   {
    "id": "py:shasmi.ports.fakes.FakeBilling",
@@ -2024,15 +1226,9 @@
    "qualname": "shasmi.ports.fakes.FakeBilling",
    "module": "shasmi.ports.fakes",
    "file": "src/shasmi/ports/fakes.py",
-   "line": 64,
    "signature": "",
    "doc": "Unlimited seats.",
-   "exported": true,
-   "calls": [],
-   "called_by": [
-    "py:shasmi.profiles.build"
-   ],
-   "ast_hash": null
+   "exported": true
   },
   {
    "id": "py:shasmi.ports.fakes.FakeBilling.seats_available",
@@ -2042,226 +1238,9 @@
    "qualname": "shasmi.ports.fakes.FakeBilling.seats_available",
    "module": "shasmi.ports.fakes",
    "file": "src/shasmi/ports/fakes.py",
-   "line": 67,
    "signature": "(self, org_id: UUID) -> int",
    "doc": "Always plenty.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.fakes.FakeStorage",
-   "lang": "py",
-   "kind": "class",
-   "name": "FakeStorage",
-   "qualname": "shasmi.ports.fakes.FakeStorage",
-   "module": "shasmi.ports.fakes",
-   "file": "src/shasmi/ports/fakes.py",
-   "line": 72,
-   "signature": "",
-   "doc": "Bytes in a dict, keyed under org/{org_id}/.",
-   "exported": true,
-   "calls": [],
-   "called_by": [
-    "py:shasmi.profiles.build"
-   ],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.fakes.FakeStorage.__init__",
-   "lang": "py",
-   "kind": "method",
-   "name": "__init__",
-   "qualname": "shasmi.ports.fakes.FakeStorage.__init__",
-   "module": "shasmi.ports.fakes",
-   "file": "src/shasmi/ports/fakes.py",
-   "line": 75,
-   "signature": "(self) -> None",
-   "doc": "",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.fakes.FakeStorage._key",
-   "lang": "py",
-   "kind": "method",
-   "name": "_key",
-   "qualname": "shasmi.ports.fakes.FakeStorage._key",
-   "module": "shasmi.ports.fakes",
-   "file": "src/shasmi/ports/fakes.py",
-   "line": 78,
-   "signature": "(self, org_id: UUID, key: str) -> str",
-   "doc": "",
-   "exported": false,
-   "calls": [
-    "py:shasmi.core.problems.ShasmiError"
-   ],
-   "called_by": [
-    "py:shasmi.ports.fakes.FakeStorage.get",
-    "py:shasmi.ports.fakes.FakeStorage.put",
-    "py:shasmi.ports.fakes.FakeStorage.signed_url"
-   ],
-   "ast_hash": "7b20e62ddfb257dd"
-  },
-  {
-   "id": "py:shasmi.ports.fakes.FakeStorage.put",
-   "lang": "py",
-   "kind": "method",
-   "name": "put",
-   "qualname": "shasmi.ports.fakes.FakeStorage.put",
-   "module": "shasmi.ports.fakes",
-   "file": "src/shasmi/ports/fakes.py",
-   "line": 83,
-   "signature": "(self, org_id: UUID, key: str, data: bytes, content_type: str) -> str",
-   "doc": "Store bytes.",
-   "exported": true,
-   "calls": [
-    "py:shasmi.ports.fakes.FakeStorage._key"
-   ],
-   "called_by": [],
-   "ast_hash": "a21ef5bcbfd74f0e"
-  },
-  {
-   "id": "py:shasmi.ports.fakes.FakeStorage.get",
-   "lang": "py",
-   "kind": "method",
-   "name": "get",
-   "qualname": "shasmi.ports.fakes.FakeStorage.get",
-   "module": "shasmi.ports.fakes",
-   "file": "src/shasmi/ports/fakes.py",
-   "line": 89,
-   "signature": "(self, org_id: UUID, key: str) -> bytes",
-   "doc": "Read bytes.",
-   "exported": true,
-   "calls": [
-    "py:shasmi.core.problems.ShasmiError",
-    "py:shasmi.ports.fakes.FakeStorage._key"
-   ],
-   "called_by": [],
-   "ast_hash": "03d56d92b4e11cbb"
-  },
-  {
-   "id": "py:shasmi.ports.fakes.FakeStorage.signed_url",
-   "lang": "py",
-   "kind": "method",
-   "name": "signed_url",
-   "qualname": "shasmi.ports.fakes.FakeStorage.signed_url",
-   "module": "shasmi.ports.fakes",
-   "file": "src/shasmi/ports/fakes.py",
-   "line": 96,
-   "signature": "(self, org_id: UUID, key: str, seconds: int) -> str",
-   "doc": "A fake link that names the expiry.",
-   "exported": true,
-   "calls": [
-    "py:shasmi.ports.fakes.FakeStorage._key"
-   ],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.fakes.FakeJobQueue",
-   "lang": "py",
-   "kind": "class",
-   "name": "FakeJobQueue",
-   "qualname": "shasmi.ports.fakes.FakeJobQueue",
-   "module": "shasmi.ports.fakes",
-   "file": "src/shasmi/ports/fakes.py",
-   "line": 101,
-   "signature": "",
-   "doc": "Records jobs in order.",
-   "exported": true,
-   "calls": [],
-   "called_by": [
-    "py:shasmi.profiles.build"
-   ],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.fakes.FakeJobQueue.__init__",
-   "lang": "py",
-   "kind": "method",
-   "name": "__init__",
-   "qualname": "shasmi.ports.fakes.FakeJobQueue.__init__",
-   "module": "shasmi.ports.fakes",
-   "file": "src/shasmi/ports/fakes.py",
-   "line": 104,
-   "signature": "(self) -> None",
-   "doc": "",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": "2a60c4d60d139f96"
-  },
-  {
-   "id": "py:shasmi.ports.fakes.FakeJobQueue.enqueue",
-   "lang": "py",
-   "kind": "method",
-   "name": "enqueue",
-   "qualname": "shasmi.ports.fakes.FakeJobQueue.enqueue",
-   "module": "shasmi.ports.fakes",
-   "file": "src/shasmi/ports/fakes.py",
-   "line": 107,
-   "signature": "(self, org_id: UUID, kind: str, payload: Mapping[str, object], requested_by: UUID) -> UUID",
-   "doc": "Queue a job.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": "f603164b243baeeb"
-  },
-  {
-   "id": "py:shasmi.ports.fakes.FakeSecrets",
-   "lang": "py",
-   "kind": "class",
-   "name": "FakeSecrets",
-   "qualname": "shasmi.ports.fakes.FakeSecrets",
-   "module": "shasmi.ports.fakes",
-   "file": "src/shasmi/ports/fakes.py",
-   "line": 114,
-   "signature": "",
-   "doc": "Secrets from a dict.",
-   "exported": true,
-   "calls": [],
-   "called_by": [
-    "py:shasmi.profiles.build"
-   ],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.fakes.FakeSecrets.__init__",
-   "lang": "py",
-   "kind": "method",
-   "name": "__init__",
-   "qualname": "shasmi.ports.fakes.FakeSecrets.__init__",
-   "module": "shasmi.ports.fakes",
-   "file": "src/shasmi/ports/fakes.py",
-   "line": 117,
-   "signature": "(self, values: Mapping[str, str] | None=None) -> None",
-   "doc": "",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.fakes.FakeSecrets.get",
-   "lang": "py",
-   "kind": "method",
-   "name": "get",
-   "qualname": "shasmi.ports.fakes.FakeSecrets.get",
-   "module": "shasmi.ports.fakes",
-   "file": "src/shasmi/ports/fakes.py",
-   "line": 120,
-   "signature": "(self, name: str) -> str",
-   "doc": "Return a secret.",
-   "exported": true,
-   "calls": [
-    "py:shasmi.core.problems.ShasmiError"
-   ],
-   "called_by": [],
-   "ast_hash": "c09498a3d65039f3"
+   "exported": true
   },
   {
    "id": "py:shasmi.ports.fakes.FakeClock",
@@ -2271,15 +1250,9 @@
    "qualname": "shasmi.ports.fakes.FakeClock",
    "module": "shasmi.ports.fakes",
    "file": "src/shasmi/ports/fakes.py",
-   "line": 128,
    "signature": "",
    "doc": "A clock tests can move.",
-   "exported": true,
-   "calls": [],
-   "called_by": [
-    "py:shasmi.profiles.build"
-   ],
-   "ast_hash": null
+   "exported": true
   },
   {
    "id": "py:shasmi.ports.fakes.FakeClock.__init__",
@@ -2289,13 +1262,9 @@
    "qualname": "shasmi.ports.fakes.FakeClock.__init__",
    "module": "shasmi.ports.fakes",
    "file": "src/shasmi/ports/fakes.py",
-   "line": 131,
    "signature": "(self, at: datetime | None=None) -> None",
    "doc": "",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": "78e1bf8e4bb83fab"
+   "exported": true
   },
   {
    "id": "py:shasmi.ports.fakes.FakeClock.advance",
@@ -2305,29 +1274,9 @@
    "qualname": "shasmi.ports.fakes.FakeClock.advance",
    "module": "shasmi.ports.fakes",
    "file": "src/shasmi/ports/fakes.py",
-   "line": 134,
    "signature": "(self, delta: timedelta) -> None",
    "doc": "Move time forward.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.fakes.FakeClock.now",
-   "lang": "py",
-   "kind": "method",
-   "name": "now",
-   "qualname": "shasmi.ports.fakes.FakeClock.now",
-   "module": "shasmi.ports.fakes",
-   "file": "src/shasmi/ports/fakes.py",
-   "line": 138,
-   "signature": "(self) -> datetime",
-   "doc": "Current fake time.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
+   "exported": true
   },
   {
    "id": "py:shasmi.ports.fakes.FakeClock.business_today",
@@ -2337,113 +1286,21 @@
    "qualname": "shasmi.ports.fakes.FakeClock.business_today",
    "module": "shasmi.ports.fakes",
    "file": "src/shasmi/ports/fakes.py",
-   "line": 142,
    "signature": "(self, time_zone: str) -> date",
    "doc": "Date in a time zone.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
+   "exported": true
   },
   {
-   "id": "py:shasmi.ports.fakes.FakeTelemetry",
-   "lang": "py",
-   "kind": "class",
-   "name": "FakeTelemetry",
-   "qualname": "shasmi.ports.fakes.FakeTelemetry",
-   "module": "shasmi.ports.fakes",
-   "file": "src/shasmi/ports/fakes.py",
-   "line": 147,
-   "signature": "",
-   "doc": "Keeps events in a list.",
-   "exported": true,
-   "calls": [],
-   "called_by": [
-    "py:shasmi.profiles.build"
-   ],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.fakes.FakeTelemetry.__init__",
+   "id": "py:shasmi.ports.fakes.FakeClock.now",
    "lang": "py",
    "kind": "method",
-   "name": "__init__",
-   "qualname": "shasmi.ports.fakes.FakeTelemetry.__init__",
+   "name": "now",
+   "qualname": "shasmi.ports.fakes.FakeClock.now",
    "module": "shasmi.ports.fakes",
    "file": "src/shasmi/ports/fakes.py",
-   "line": 150,
-   "signature": "(self) -> None",
-   "doc": "",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": "2380d58ae0d4ab3b"
-  },
-  {
-   "id": "py:shasmi.ports.fakes.FakeTelemetry.event",
-   "lang": "py",
-   "kind": "method",
-   "name": "event",
-   "qualname": "shasmi.ports.fakes.FakeTelemetry.event",
-   "module": "shasmi.ports.fakes",
-   "file": "src/shasmi/ports/fakes.py",
-   "line": 153,
-   "signature": "(self, name: str, attributes: Mapping[str, str | int | bool]) -> None",
-   "doc": "Record an event.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.fakes.FakeLLM",
-   "lang": "py",
-   "kind": "class",
-   "name": "FakeLLM",
-   "qualname": "shasmi.ports.fakes.FakeLLM",
-   "module": "shasmi.ports.fakes",
-   "file": "src/shasmi/ports/fakes.py",
-   "line": 158,
-   "signature": "",
-   "doc": "Returns a canned answer.",
-   "exported": true,
-   "calls": [],
-   "called_by": [
-    "py:shasmi.profiles.build"
-   ],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.fakes.FakeLLM.__init__",
-   "lang": "py",
-   "kind": "method",
-   "name": "__init__",
-   "qualname": "shasmi.ports.fakes.FakeLLM.__init__",
-   "module": "shasmi.ports.fakes",
-   "file": "src/shasmi/ports/fakes.py",
-   "line": 161,
-   "signature": "(self, answer: Mapping[str, object] | None=None) -> None",
-   "doc": "",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.fakes.FakeLLM.extract",
-   "lang": "py",
-   "kind": "method",
-   "name": "extract",
-   "qualname": "shasmi.ports.fakes.FakeLLM.extract",
-   "module": "shasmi.ports.fakes",
-   "file": "src/shasmi/ports/fakes.py",
-   "line": 164,
-   "signature": "(self, text: str, json_schema: Mapping[str, object]) -> Mapping[str, object]",
-   "doc": "Return the canned answer.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
+   "signature": "(self) -> datetime",
+   "doc": "Current fake time.",
+   "exported": true
   },
   {
    "id": "py:shasmi.ports.fakes.FakeEmbedding",
@@ -2453,15 +1310,9 @@
    "qualname": "shasmi.ports.fakes.FakeEmbedding",
    "module": "shasmi.ports.fakes",
    "file": "src/shasmi/ports/fakes.py",
-   "line": 169,
    "signature": "",
    "doc": "Deterministic toy vectors.",
-   "exported": true,
-   "calls": [],
-   "called_by": [
-    "py:shasmi.profiles.build"
-   ],
-   "ast_hash": null
+   "exported": true
   },
   {
    "id": "py:shasmi.ports.fakes.FakeEmbedding.embed",
@@ -2471,249 +1322,9 @@
    "qualname": "shasmi.ports.fakes.FakeEmbedding.embed",
    "module": "shasmi.ports.fakes",
    "file": "src/shasmi/ports/fakes.py",
-   "line": 172,
    "signature": "(self, texts: Sequence[str]) -> list[list[float]]",
    "doc": "Vector of (length, vowels) per text.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": "5454a72c7aa19d3e"
-  },
-  {
-   "id": "py:shasmi.ports.fakes.FakeRerank",
-   "lang": "py",
-   "kind": "class",
-   "name": "FakeRerank",
-   "qualname": "shasmi.ports.fakes.FakeRerank",
-   "module": "shasmi.ports.fakes",
-   "file": "src/shasmi/ports/fakes.py",
-   "line": 177,
-   "signature": "",
-   "doc": "Keeps input order.",
-   "exported": true,
-   "calls": [],
-   "called_by": [
-    "py:shasmi.profiles.build"
-   ],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.fakes.FakeRerank.rerank",
-   "lang": "py",
-   "kind": "method",
-   "name": "rerank",
-   "qualname": "shasmi.ports.fakes.FakeRerank.rerank",
-   "module": "shasmi.ports.fakes",
-   "file": "src/shasmi/ports/fakes.py",
-   "line": 180,
-   "signature": "(self, query: str, candidates: Sequence[str]) -> list[int]",
-   "doc": "Identity order.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.fakes.FakeRender",
-   "lang": "py",
-   "kind": "class",
-   "name": "FakeRender",
-   "qualname": "shasmi.ports.fakes.FakeRender",
-   "module": "shasmi.ports.fakes",
-   "file": "src/shasmi/ports/fakes.py",
-   "line": 185,
-   "signature": "",
-   "doc": "Returns a tiny marker instead of a PDF.",
-   "exported": true,
-   "calls": [],
-   "called_by": [
-    "py:shasmi.profiles.build"
-   ],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.fakes.FakeRender.render_pdf",
-   "lang": "py",
-   "kind": "method",
-   "name": "render_pdf",
-   "qualname": "shasmi.ports.fakes.FakeRender.render_pdf",
-   "module": "shasmi.ports.fakes",
-   "file": "src/shasmi/ports/fakes.py",
-   "line": 188,
-   "signature": "(self, template: str, context: Mapping[str, object]) -> bytes",
-   "doc": "Fake PDF bytes.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.fakes.FakeImportParser",
-   "lang": "py",
-   "kind": "class",
-   "name": "FakeImportParser",
-   "qualname": "shasmi.ports.fakes.FakeImportParser",
-   "module": "shasmi.ports.fakes",
-   "file": "src/shasmi/ports/fakes.py",
-   "line": 193,
-   "signature": "",
-   "doc": "Parses CSV text.",
-   "exported": true,
-   "calls": [],
-   "called_by": [
-    "py:shasmi.profiles.build"
-   ],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.fakes.FakeImportParser.rows",
-   "lang": "py",
-   "kind": "method",
-   "name": "rows",
-   "qualname": "shasmi.ports.fakes.FakeImportParser.rows",
-   "module": "shasmi.ports.fakes",
-   "file": "src/shasmi/ports/fakes.py",
-   "line": 196,
-   "signature": "(self, data: bytes, sheet: str | None) -> Iterator[list[str]]",
-   "doc": "Rows of cells as text.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.fakes.FakeNotify",
-   "lang": "py",
-   "kind": "class",
-   "name": "FakeNotify",
-   "qualname": "shasmi.ports.fakes.FakeNotify",
-   "module": "shasmi.ports.fakes",
-   "file": "src/shasmi/ports/fakes.py",
-   "line": 201,
-   "signature": "",
-   "doc": "Keeps sent notices.",
-   "exported": true,
-   "calls": [],
-   "called_by": [
-    "py:shasmi.profiles.build"
-   ],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.fakes.FakeNotify.__init__",
-   "lang": "py",
-   "kind": "method",
-   "name": "__init__",
-   "qualname": "shasmi.ports.fakes.FakeNotify.__init__",
-   "module": "shasmi.ports.fakes",
-   "file": "src/shasmi/ports/fakes.py",
-   "line": 204,
-   "signature": "(self) -> None",
-   "doc": "",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": "e3c6c16c898c47ea"
-  },
-  {
-   "id": "py:shasmi.ports.fakes.FakeNotify.send",
-   "lang": "py",
-   "kind": "method",
-   "name": "send",
-   "qualname": "shasmi.ports.fakes.FakeNotify.send",
-   "module": "shasmi.ports.fakes",
-   "file": "src/shasmi/ports/fakes.py",
-   "line": 207,
-   "signature": "(self, org_id: UUID, to_user: UUID, template: str, data: Mapping[str, str]) -> None",
-   "doc": "Record a notice.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": "a3966d1816adc37b"
-  },
-  {
-   "id": "py:shasmi.ports.fakes.FakeSync",
-   "lang": "py",
-   "kind": "class",
-   "name": "FakeSync",
-   "qualname": "shasmi.ports.fakes.FakeSync",
-   "module": "shasmi.ports.fakes",
-   "file": "src/shasmi/ports/fakes.py",
-   "line": 212,
-   "signature": "",
-   "doc": "Accepts uploads and returns no receipts.",
-   "exported": true,
-   "calls": [],
-   "called_by": [
-    "py:shasmi.profiles.build"
-   ],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.fakes.FakeSync.upload",
-   "lang": "py",
-   "kind": "method",
-   "name": "upload",
-   "qualname": "shasmi.ports.fakes.FakeSync.upload",
-   "module": "shasmi.ports.fakes",
-   "file": "src/shasmi/ports/fakes.py",
-   "line": 215,
-   "signature": "(self, package: bytes) -> Mapping[str, object]",
-   "doc": "Empty receipts.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.fakes.FakeFlags",
-   "lang": "py",
-   "kind": "class",
-   "name": "FakeFlags",
-   "qualname": "shasmi.ports.fakes.FakeFlags",
-   "module": "shasmi.ports.fakes",
-   "file": "src/shasmi/ports/fakes.py",
-   "line": 220,
-   "signature": "",
-   "doc": "Flags from a set of (key, org) pairs.",
-   "exported": true,
-   "calls": [],
-   "called_by": [
-    "py:shasmi.profiles.build"
-   ],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.fakes.FakeFlags.__init__",
-   "lang": "py",
-   "kind": "method",
-   "name": "__init__",
-   "qualname": "shasmi.ports.fakes.FakeFlags.__init__",
-   "module": "shasmi.ports.fakes",
-   "file": "src/shasmi/ports/fakes.py",
-   "line": 223,
-   "signature": "(self, on: set[tuple[str, UUID]] | None=None) -> None",
-   "doc": "",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.fakes.FakeFlags.enabled",
-   "lang": "py",
-   "kind": "method",
-   "name": "enabled",
-   "qualname": "shasmi.ports.fakes.FakeFlags.enabled",
-   "module": "shasmi.ports.fakes",
-   "file": "src/shasmi/ports/fakes.py",
-   "line": 226,
-   "signature": "(self, key: str, org_id: UUID) -> bool",
-   "doc": "Whether a flag is on.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
+   "exported": true
   },
   {
    "id": "py:shasmi.ports.fakes.FakeExport",
@@ -2723,15 +1334,9 @@
    "qualname": "shasmi.ports.fakes.FakeExport",
    "module": "shasmi.ports.fakes",
    "file": "src/shasmi/ports/fakes.py",
-   "line": 231,
    "signature": "",
    "doc": "CSV writer that applies safe_cell to every cell.",
-   "exported": true,
-   "calls": [],
-   "called_by": [
-    "py:shasmi.profiles.build"
-   ],
-   "ast_hash": null
+   "exported": true
   },
   {
    "id": "py:shasmi.ports.fakes.FakeExport.write_rows",
@@ -2741,113 +1346,465 @@
    "qualname": "shasmi.ports.fakes.FakeExport.write_rows",
    "module": "shasmi.ports.fakes",
    "file": "src/shasmi/ports/fakes.py",
-   "line": 234,
    "signature": "(self, header: Sequence[str], rows: Sequence[Sequence[str]]) -> bytes",
    "doc": "CSV bytes.",
-   "exported": true,
-   "calls": [
-    "py:shasmi.ports.safe_cell.safe_cell"
-   ],
-   "called_by": [],
-   "ast_hash": "7e310a303dc18960"
+   "exported": true
   },
   {
-   "id": "py:shasmi.ports.protocols.VerifiedIdentity",
+   "id": "py:shasmi.ports.fakes.FakeFlags",
    "lang": "py",
    "kind": "class",
-   "name": "VerifiedIdentity",
-   "qualname": "shasmi.ports.protocols.VerifiedIdentity",
-   "module": "shasmi.ports.protocols",
-   "file": "src/shasmi/ports/protocols.py",
-   "line": 39,
+   "name": "FakeFlags",
+   "qualname": "shasmi.ports.fakes.FakeFlags",
+   "module": "shasmi.ports.fakes",
+   "file": "src/shasmi/ports/fakes.py",
    "signature": "",
-   "doc": "What a verified sign-in token proves. Roles never come from the token.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
+   "doc": "Flags from a set of (key, org) pairs.",
+   "exported": true
   },
   {
-   "id": "py:shasmi.ports.protocols.TenantRoute",
+   "id": "py:shasmi.ports.fakes.FakeFlags.__init__",
+   "lang": "py",
+   "kind": "method",
+   "name": "__init__",
+   "qualname": "shasmi.ports.fakes.FakeFlags.__init__",
+   "module": "shasmi.ports.fakes",
+   "file": "src/shasmi/ports/fakes.py",
+   "signature": "(self, on: set[tuple[str, UUID]] | None=None) -> None",
+   "doc": "",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.fakes.FakeFlags.enabled",
+   "lang": "py",
+   "kind": "method",
+   "name": "enabled",
+   "qualname": "shasmi.ports.fakes.FakeFlags.enabled",
+   "module": "shasmi.ports.fakes",
+   "file": "src/shasmi/ports/fakes.py",
+   "signature": "(self, key: str, org_id: UUID) -> bool",
+   "doc": "Whether a flag is on.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.fakes.FakeIdentity",
    "lang": "py",
    "kind": "class",
-   "name": "TenantRoute",
-   "qualname": "shasmi.ports.protocols.TenantRoute",
-   "module": "shasmi.ports.protocols",
-   "file": "src/shasmi/ports/protocols.py",
-   "line": 50,
+   "name": "FakeIdentity",
+   "qualname": "shasmi.ports.fakes.FakeIdentity",
+   "module": "shasmi.ports.fakes",
+   "file": "src/shasmi/ports/fakes.py",
    "signature": "",
-   "doc": "Where an org's data lives.",
-   "exported": true,
-   "calls": [],
-   "called_by": [
-    "py:shasmi.ports.fakes.FakeTenantRouter.route"
-   ],
-   "ast_hash": null
+   "doc": "Accepts tokens registered with `issue`.",
+   "exported": true
   },
   {
-   "id": "py:shasmi.ports.protocols.IdentityPort",
+   "id": "py:shasmi.ports.fakes.FakeIdentity.__init__",
    "lang": "py",
-   "kind": "class",
-   "name": "IdentityPort",
-   "qualname": "shasmi.ports.protocols.IdentityPort",
-   "module": "shasmi.ports.protocols",
-   "file": "src/shasmi/ports/protocols.py",
-   "line": 59,
-   "signature": "(Protocol)",
-   "doc": "Verifies sign-in tokens (Supabase JWT via cached JWKS; pinned iss, aud, algorithms).",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
+   "kind": "method",
+   "name": "__init__",
+   "qualname": "shasmi.ports.fakes.FakeIdentity.__init__",
+   "module": "shasmi.ports.fakes",
+   "file": "src/shasmi/ports/fakes.py",
+   "signature": "(self) -> None",
+   "doc": "",
+   "exported": true
   },
   {
-   "id": "py:shasmi.ports.protocols.IdentityPort.verify",
+   "id": "py:shasmi.ports.fakes.FakeIdentity.issue",
+   "lang": "py",
+   "kind": "method",
+   "name": "issue",
+   "qualname": "shasmi.ports.fakes.FakeIdentity.issue",
+   "module": "shasmi.ports.fakes",
+   "file": "src/shasmi/ports/fakes.py",
+   "signature": "(self, token: str, identity: VerifiedIdentity) -> None",
+   "doc": "Register a token for tests.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.fakes.FakeIdentity.verify",
    "lang": "py",
    "kind": "method",
    "name": "verify",
-   "qualname": "shasmi.ports.protocols.IdentityPort.verify",
-   "module": "shasmi.ports.protocols",
-   "file": "src/shasmi/ports/protocols.py",
-   "line": 62,
+   "qualname": "shasmi.ports.fakes.FakeIdentity.verify",
+   "module": "shasmi.ports.fakes",
+   "file": "src/shasmi/ports/fakes.py",
    "signature": "(self, token: str) -> VerifiedIdentity",
-   "doc": "Return the identity or raise ShasmiError(AUTHN_REQUIRED).",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
+   "doc": "Return the identity for a registered, unexpired token.",
+   "exported": true
   },
   {
-   "id": "py:shasmi.ports.protocols.TenantRouterPort",
+   "id": "py:shasmi.ports.fakes.FakeImportParser",
    "lang": "py",
    "kind": "class",
-   "name": "TenantRouterPort",
-   "qualname": "shasmi.ports.protocols.TenantRouterPort",
-   "module": "shasmi.ports.protocols",
-   "file": "src/shasmi/ports/protocols.py",
-   "line": 68,
-   "signature": "(Protocol)",
-   "doc": "Maps an org to its database.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
+   "name": "FakeImportParser",
+   "qualname": "shasmi.ports.fakes.FakeImportParser",
+   "module": "shasmi.ports.fakes",
+   "file": "src/shasmi/ports/fakes.py",
+   "signature": "",
+   "doc": "Parses CSV text.",
+   "exported": true
   },
   {
-   "id": "py:shasmi.ports.protocols.TenantRouterPort.route",
+   "id": "py:shasmi.ports.fakes.FakeImportParser.rows",
+   "lang": "py",
+   "kind": "method",
+   "name": "rows",
+   "qualname": "shasmi.ports.fakes.FakeImportParser.rows",
+   "module": "shasmi.ports.fakes",
+   "file": "src/shasmi/ports/fakes.py",
+   "signature": "(self, data: bytes, sheet: str | None) -> Iterator[list[str]]",
+   "doc": "Rows of cells as text.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.fakes.FakeJobQueue",
+   "lang": "py",
+   "kind": "class",
+   "name": "FakeJobQueue",
+   "qualname": "shasmi.ports.fakes.FakeJobQueue",
+   "module": "shasmi.ports.fakes",
+   "file": "src/shasmi/ports/fakes.py",
+   "signature": "",
+   "doc": "Records jobs in order.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.fakes.FakeJobQueue.__init__",
+   "lang": "py",
+   "kind": "method",
+   "name": "__init__",
+   "qualname": "shasmi.ports.fakes.FakeJobQueue.__init__",
+   "module": "shasmi.ports.fakes",
+   "file": "src/shasmi/ports/fakes.py",
+   "signature": "(self) -> None",
+   "doc": "",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.fakes.FakeJobQueue.enqueue",
+   "lang": "py",
+   "kind": "method",
+   "name": "enqueue",
+   "qualname": "shasmi.ports.fakes.FakeJobQueue.enqueue",
+   "module": "shasmi.ports.fakes",
+   "file": "src/shasmi/ports/fakes.py",
+   "signature": "(self, org_id: UUID, kind: str, payload: Mapping[str, object], requested_by: UUID) -> UUID",
+   "doc": "Queue a job.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.fakes.FakeLLM",
+   "lang": "py",
+   "kind": "class",
+   "name": "FakeLLM",
+   "qualname": "shasmi.ports.fakes.FakeLLM",
+   "module": "shasmi.ports.fakes",
+   "file": "src/shasmi/ports/fakes.py",
+   "signature": "",
+   "doc": "Returns a canned answer.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.fakes.FakeLLM.__init__",
+   "lang": "py",
+   "kind": "method",
+   "name": "__init__",
+   "qualname": "shasmi.ports.fakes.FakeLLM.__init__",
+   "module": "shasmi.ports.fakes",
+   "file": "src/shasmi/ports/fakes.py",
+   "signature": "(self, answer: Mapping[str, object] | None=None) -> None",
+   "doc": "",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.fakes.FakeLLM.extract",
+   "lang": "py",
+   "kind": "method",
+   "name": "extract",
+   "qualname": "shasmi.ports.fakes.FakeLLM.extract",
+   "module": "shasmi.ports.fakes",
+   "file": "src/shasmi/ports/fakes.py",
+   "signature": "(self, text: str, json_schema: Mapping[str, object]) -> Mapping[str, object]",
+   "doc": "Return the canned answer.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.fakes.FakeNotify",
+   "lang": "py",
+   "kind": "class",
+   "name": "FakeNotify",
+   "qualname": "shasmi.ports.fakes.FakeNotify",
+   "module": "shasmi.ports.fakes",
+   "file": "src/shasmi/ports/fakes.py",
+   "signature": "",
+   "doc": "Keeps sent notices.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.fakes.FakeNotify.__init__",
+   "lang": "py",
+   "kind": "method",
+   "name": "__init__",
+   "qualname": "shasmi.ports.fakes.FakeNotify.__init__",
+   "module": "shasmi.ports.fakes",
+   "file": "src/shasmi/ports/fakes.py",
+   "signature": "(self) -> None",
+   "doc": "",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.fakes.FakeNotify.send",
+   "lang": "py",
+   "kind": "method",
+   "name": "send",
+   "qualname": "shasmi.ports.fakes.FakeNotify.send",
+   "module": "shasmi.ports.fakes",
+   "file": "src/shasmi/ports/fakes.py",
+   "signature": "(self, org_id: UUID, to_user: UUID, template: str, data: Mapping[str, str]) -> None",
+   "doc": "Record a notice.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.fakes.FakeRender",
+   "lang": "py",
+   "kind": "class",
+   "name": "FakeRender",
+   "qualname": "shasmi.ports.fakes.FakeRender",
+   "module": "shasmi.ports.fakes",
+   "file": "src/shasmi/ports/fakes.py",
+   "signature": "",
+   "doc": "Returns a tiny marker instead of a PDF.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.fakes.FakeRender.render_pdf",
+   "lang": "py",
+   "kind": "method",
+   "name": "render_pdf",
+   "qualname": "shasmi.ports.fakes.FakeRender.render_pdf",
+   "module": "shasmi.ports.fakes",
+   "file": "src/shasmi/ports/fakes.py",
+   "signature": "(self, template: str, context: Mapping[str, object]) -> bytes",
+   "doc": "Fake PDF bytes.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.fakes.FakeRerank",
+   "lang": "py",
+   "kind": "class",
+   "name": "FakeRerank",
+   "qualname": "shasmi.ports.fakes.FakeRerank",
+   "module": "shasmi.ports.fakes",
+   "file": "src/shasmi/ports/fakes.py",
+   "signature": "",
+   "doc": "Keeps input order.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.fakes.FakeRerank.rerank",
+   "lang": "py",
+   "kind": "method",
+   "name": "rerank",
+   "qualname": "shasmi.ports.fakes.FakeRerank.rerank",
+   "module": "shasmi.ports.fakes",
+   "file": "src/shasmi/ports/fakes.py",
+   "signature": "(self, query: str, candidates: Sequence[str]) -> list[int]",
+   "doc": "Identity order.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.fakes.FakeSecrets",
+   "lang": "py",
+   "kind": "class",
+   "name": "FakeSecrets",
+   "qualname": "shasmi.ports.fakes.FakeSecrets",
+   "module": "shasmi.ports.fakes",
+   "file": "src/shasmi/ports/fakes.py",
+   "signature": "",
+   "doc": "Secrets from a dict.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.fakes.FakeSecrets.__init__",
+   "lang": "py",
+   "kind": "method",
+   "name": "__init__",
+   "qualname": "shasmi.ports.fakes.FakeSecrets.__init__",
+   "module": "shasmi.ports.fakes",
+   "file": "src/shasmi/ports/fakes.py",
+   "signature": "(self, values: Mapping[str, str] | None=None) -> None",
+   "doc": "",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.fakes.FakeSecrets.get",
+   "lang": "py",
+   "kind": "method",
+   "name": "get",
+   "qualname": "shasmi.ports.fakes.FakeSecrets.get",
+   "module": "shasmi.ports.fakes",
+   "file": "src/shasmi/ports/fakes.py",
+   "signature": "(self, name: str) -> str",
+   "doc": "Return a secret.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.fakes.FakeStorage",
+   "lang": "py",
+   "kind": "class",
+   "name": "FakeStorage",
+   "qualname": "shasmi.ports.fakes.FakeStorage",
+   "module": "shasmi.ports.fakes",
+   "file": "src/shasmi/ports/fakes.py",
+   "signature": "",
+   "doc": "Bytes in a dict, keyed under org/{org_id}/.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.fakes.FakeStorage.__init__",
+   "lang": "py",
+   "kind": "method",
+   "name": "__init__",
+   "qualname": "shasmi.ports.fakes.FakeStorage.__init__",
+   "module": "shasmi.ports.fakes",
+   "file": "src/shasmi/ports/fakes.py",
+   "signature": "(self) -> None",
+   "doc": "",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.fakes.FakeStorage._key",
+   "lang": "py",
+   "kind": "method",
+   "name": "_key",
+   "qualname": "shasmi.ports.fakes.FakeStorage._key",
+   "module": "shasmi.ports.fakes",
+   "file": "src/shasmi/ports/fakes.py",
+   "signature": "(self, org_id: UUID, key: str) -> str",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.ports.fakes.FakeStorage.get",
+   "lang": "py",
+   "kind": "method",
+   "name": "get",
+   "qualname": "shasmi.ports.fakes.FakeStorage.get",
+   "module": "shasmi.ports.fakes",
+   "file": "src/shasmi/ports/fakes.py",
+   "signature": "(self, org_id: UUID, key: str) -> bytes",
+   "doc": "Read bytes.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.fakes.FakeStorage.put",
+   "lang": "py",
+   "kind": "method",
+   "name": "put",
+   "qualname": "shasmi.ports.fakes.FakeStorage.put",
+   "module": "shasmi.ports.fakes",
+   "file": "src/shasmi/ports/fakes.py",
+   "signature": "(self, org_id: UUID, key: str, data: bytes, content_type: str) -> str",
+   "doc": "Store bytes.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.fakes.FakeStorage.signed_url",
+   "lang": "py",
+   "kind": "method",
+   "name": "signed_url",
+   "qualname": "shasmi.ports.fakes.FakeStorage.signed_url",
+   "module": "shasmi.ports.fakes",
+   "file": "src/shasmi/ports/fakes.py",
+   "signature": "(self, org_id: UUID, key: str, seconds: int) -> str",
+   "doc": "A fake link that names the expiry.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.fakes.FakeSync",
+   "lang": "py",
+   "kind": "class",
+   "name": "FakeSync",
+   "qualname": "shasmi.ports.fakes.FakeSync",
+   "module": "shasmi.ports.fakes",
+   "file": "src/shasmi/ports/fakes.py",
+   "signature": "",
+   "doc": "Accepts uploads and returns no receipts.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.fakes.FakeSync.upload",
+   "lang": "py",
+   "kind": "method",
+   "name": "upload",
+   "qualname": "shasmi.ports.fakes.FakeSync.upload",
+   "module": "shasmi.ports.fakes",
+   "file": "src/shasmi/ports/fakes.py",
+   "signature": "(self, package: bytes) -> Mapping[str, object]",
+   "doc": "Empty receipts.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.fakes.FakeTelemetry",
+   "lang": "py",
+   "kind": "class",
+   "name": "FakeTelemetry",
+   "qualname": "shasmi.ports.fakes.FakeTelemetry",
+   "module": "shasmi.ports.fakes",
+   "file": "src/shasmi/ports/fakes.py",
+   "signature": "",
+   "doc": "Keeps events in a list.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.fakes.FakeTelemetry.__init__",
+   "lang": "py",
+   "kind": "method",
+   "name": "__init__",
+   "qualname": "shasmi.ports.fakes.FakeTelemetry.__init__",
+   "module": "shasmi.ports.fakes",
+   "file": "src/shasmi/ports/fakes.py",
+   "signature": "(self) -> None",
+   "doc": "",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.fakes.FakeTelemetry.event",
+   "lang": "py",
+   "kind": "method",
+   "name": "event",
+   "qualname": "shasmi.ports.fakes.FakeTelemetry.event",
+   "module": "shasmi.ports.fakes",
+   "file": "src/shasmi/ports/fakes.py",
+   "signature": "(self, name: str, attributes: Mapping[str, str | int | bool]) -> None",
+   "doc": "Record an event.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.fakes.FakeTenantRouter",
+   "lang": "py",
+   "kind": "class",
+   "name": "FakeTenantRouter",
+   "qualname": "shasmi.ports.fakes.FakeTenantRouter",
+   "module": "shasmi.ports.fakes",
+   "file": "src/shasmi/ports/fakes.py",
+   "signature": "",
+   "doc": "Every org on the shared pool.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.fakes.FakeTenantRouter.route",
    "lang": "py",
    "kind": "method",
    "name": "route",
-   "qualname": "shasmi.ports.protocols.TenantRouterPort.route",
-   "module": "shasmi.ports.protocols",
-   "file": "src/shasmi/ports/protocols.py",
-   "line": 71,
+   "qualname": "shasmi.ports.fakes.FakeTenantRouter.route",
+   "module": "shasmi.ports.fakes",
+   "file": "src/shasmi/ports/fakes.py",
    "signature": "(self, org_id: UUID) -> TenantRoute",
-   "doc": "Return the route for an org.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
+   "doc": "Return the pool route.",
+   "exported": true
   },
   {
    "id": "py:shasmi.ports.protocols.BillingPort",
@@ -2857,13 +1814,9 @@
    "qualname": "shasmi.ports.protocols.BillingPort",
    "module": "shasmi.ports.protocols",
    "file": "src/shasmi/ports/protocols.py",
-   "line": 77,
    "signature": "(Protocol)",
    "doc": "Plan and seat checks; a no-op in desktop-lite.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
+   "exported": true
   },
   {
    "id": "py:shasmi.ports.protocols.BillingPort.seats_available",
@@ -2873,141 +1826,9 @@
    "qualname": "shasmi.ports.protocols.BillingPort.seats_available",
    "module": "shasmi.ports.protocols",
    "file": "src/shasmi/ports/protocols.py",
-   "line": 80,
    "signature": "(self, org_id: UUID) -> int",
    "doc": "Seats left on the org's plan.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.protocols.StoragePort",
-   "lang": "py",
-   "kind": "class",
-   "name": "StoragePort",
-   "qualname": "shasmi.ports.protocols.StoragePort",
-   "module": "shasmi.ports.protocols",
-   "file": "src/shasmi/ports/protocols.py",
-   "line": 86,
-   "signature": "(Protocol)",
-   "doc": "Object storage, always under org/{org_id}/.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.protocols.StoragePort.put",
-   "lang": "py",
-   "kind": "method",
-   "name": "put",
-   "qualname": "shasmi.ports.protocols.StoragePort.put",
-   "module": "shasmi.ports.protocols",
-   "file": "src/shasmi/ports/protocols.py",
-   "line": 89,
-   "signature": "(self, org_id: UUID, key: str, data: bytes, content_type: str) -> str",
-   "doc": "Store bytes and return the full storage key.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.protocols.StoragePort.get",
-   "lang": "py",
-   "kind": "method",
-   "name": "get",
-   "qualname": "shasmi.ports.protocols.StoragePort.get",
-   "module": "shasmi.ports.protocols",
-   "file": "src/shasmi/ports/protocols.py",
-   "line": 93,
-   "signature": "(self, org_id: UUID, key: str) -> bytes",
-   "doc": "Read bytes stored under the org.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.protocols.StoragePort.signed_url",
-   "lang": "py",
-   "kind": "method",
-   "name": "signed_url",
-   "qualname": "shasmi.ports.protocols.StoragePort.signed_url",
-   "module": "shasmi.ports.protocols",
-   "file": "src/shasmi/ports/protocols.py",
-   "line": 97,
-   "signature": "(self, org_id: UUID, key: str, seconds: int) -> str",
-   "doc": "Short-lived download link.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.protocols.JobQueuePort",
-   "lang": "py",
-   "kind": "class",
-   "name": "JobQueuePort",
-   "qualname": "shasmi.ports.protocols.JobQueuePort",
-   "module": "shasmi.ports.protocols",
-   "file": "src/shasmi/ports/protocols.py",
-   "line": 103,
-   "signature": "(Protocol)",
-   "doc": "Background jobs (recalcs, imports, prints).",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.protocols.JobQueuePort.enqueue",
-   "lang": "py",
-   "kind": "method",
-   "name": "enqueue",
-   "qualname": "shasmi.ports.protocols.JobQueuePort.enqueue",
-   "module": "shasmi.ports.protocols",
-   "file": "src/shasmi/ports/protocols.py",
-   "line": 106,
-   "signature": "(self, org_id: UUID, kind: str, payload: Mapping[str, object], requested_by: UUID) -> UUID",
-   "doc": "Queue a job and return its id.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.protocols.SecretsPort",
-   "lang": "py",
-   "kind": "class",
-   "name": "SecretsPort",
-   "qualname": "shasmi.ports.protocols.SecretsPort",
-   "module": "shasmi.ports.protocols",
-   "file": "src/shasmi/ports/protocols.py",
-   "line": 112,
-   "signature": "(Protocol)",
-   "doc": "Secrets manager or OS keychain.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.protocols.SecretsPort.get",
-   "lang": "py",
-   "kind": "method",
-   "name": "get",
-   "qualname": "shasmi.ports.protocols.SecretsPort.get",
-   "module": "shasmi.ports.protocols",
-   "file": "src/shasmi/ports/protocols.py",
-   "line": 115,
-   "signature": "(self, name: str) -> str",
-   "doc": "Return a secret value by name.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
+   "exported": true
   },
   {
    "id": "py:shasmi.ports.protocols.ClockPort",
@@ -3017,29 +1838,9 @@
    "qualname": "shasmi.ports.protocols.ClockPort",
    "module": "shasmi.ports.protocols",
    "file": "src/shasmi/ports/protocols.py",
-   "line": 121,
    "signature": "(Protocol)",
    "doc": "Time. Business dates are DATE in the project's time zone.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.protocols.ClockPort.now",
-   "lang": "py",
-   "kind": "method",
-   "name": "now",
-   "qualname": "shasmi.ports.protocols.ClockPort.now",
-   "module": "shasmi.ports.protocols",
-   "file": "src/shasmi/ports/protocols.py",
-   "line": 124,
-   "signature": "(self) -> datetime",
-   "doc": "Current time, timezone-aware.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
+   "exported": true
   },
   {
    "id": "py:shasmi.ports.protocols.ClockPort.business_today",
@@ -3049,77 +1850,21 @@
    "qualname": "shasmi.ports.protocols.ClockPort.business_today",
    "module": "shasmi.ports.protocols",
    "file": "src/shasmi/ports/protocols.py",
-   "line": 128,
    "signature": "(self, time_zone: str) -> date",
    "doc": "Today's date in the given IANA time zone.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
+   "exported": true
   },
   {
-   "id": "py:shasmi.ports.protocols.TelemetryPort",
-   "lang": "py",
-   "kind": "class",
-   "name": "TelemetryPort",
-   "qualname": "shasmi.ports.protocols.TelemetryPort",
-   "module": "shasmi.ports.protocols",
-   "file": "src/shasmi/ports/protocols.py",
-   "line": 134,
-   "signature": "(Protocol)",
-   "doc": "Structured events; never rates or personal data.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.protocols.TelemetryPort.event",
+   "id": "py:shasmi.ports.protocols.ClockPort.now",
    "lang": "py",
    "kind": "method",
-   "name": "event",
-   "qualname": "shasmi.ports.protocols.TelemetryPort.event",
+   "name": "now",
+   "qualname": "shasmi.ports.protocols.ClockPort.now",
    "module": "shasmi.ports.protocols",
    "file": "src/shasmi/ports/protocols.py",
-   "line": 137,
-   "signature": "(self, name: str, attributes: Mapping[str, str | int | bool]) -> None",
-   "doc": "Record one event.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.protocols.LLMPort",
-   "lang": "py",
-   "kind": "class",
-   "name": "LLMPort",
-   "qualname": "shasmi.ports.protocols.LLMPort",
-   "module": "shasmi.ports.protocols",
-   "file": "src/shasmi/ports/protocols.py",
-   "line": 143,
-   "signature": "(Protocol)",
-   "doc": "Language model for parsing and explaining only. It never computes rates or totals.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.protocols.LLMPort.extract",
-   "lang": "py",
-   "kind": "method",
-   "name": "extract",
-   "qualname": "shasmi.ports.protocols.LLMPort.extract",
-   "module": "shasmi.ports.protocols",
-   "file": "src/shasmi/ports/protocols.py",
-   "line": 146,
-   "signature": "(self, text: str, json_schema: Mapping[str, object]) -> Mapping[str, object]",
-   "doc": "Return JSON matching the schema.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
+   "signature": "(self) -> datetime",
+   "doc": "Current time, timezone-aware.",
+   "exported": true
   },
   {
    "id": "py:shasmi.ports.protocols.EmbeddingPort",
@@ -3129,13 +1874,9 @@
    "qualname": "shasmi.ports.protocols.EmbeddingPort",
    "module": "shasmi.ports.protocols",
    "file": "src/shasmi/ports/protocols.py",
-   "line": 152,
    "signature": "(Protocol)",
    "doc": "Text embeddings for matching past rate analyses.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
+   "exported": true
   },
   {
    "id": "py:shasmi.ports.protocols.EmbeddingPort.embed",
@@ -3145,205 +1886,9 @@
    "qualname": "shasmi.ports.protocols.EmbeddingPort.embed",
    "module": "shasmi.ports.protocols",
    "file": "src/shasmi/ports/protocols.py",
-   "line": 155,
    "signature": "(self, texts: Sequence[str]) -> list[list[float]]",
    "doc": "One vector per text (vectors are not money; floats are fine here).",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.protocols.RerankPort",
-   "lang": "py",
-   "kind": "class",
-   "name": "RerankPort",
-   "qualname": "shasmi.ports.protocols.RerankPort",
-   "module": "shasmi.ports.protocols",
-   "file": "src/shasmi/ports/protocols.py",
-   "line": 161,
-   "signature": "(Protocol)",
-   "doc": "Reranks retrieval candidates.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.protocols.RerankPort.rerank",
-   "lang": "py",
-   "kind": "method",
-   "name": "rerank",
-   "qualname": "shasmi.ports.protocols.RerankPort.rerank",
-   "module": "shasmi.ports.protocols",
-   "file": "src/shasmi/ports/protocols.py",
-   "line": 164,
-   "signature": "(self, query: str, candidates: Sequence[str]) -> list[int]",
-   "doc": "Candidate indexes, best first.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.protocols.RenderPort",
-   "lang": "py",
-   "kind": "class",
-   "name": "RenderPort",
-   "qualname": "shasmi.ports.protocols.RenderPort",
-   "module": "shasmi.ports.protocols",
-   "file": "src/shasmi/ports/protocols.py",
-   "line": 170,
-   "signature": "(Protocol)",
-   "doc": "Prints and PDFs.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.protocols.RenderPort.render_pdf",
-   "lang": "py",
-   "kind": "method",
-   "name": "render_pdf",
-   "qualname": "shasmi.ports.protocols.RenderPort.render_pdf",
-   "module": "shasmi.ports.protocols",
-   "file": "src/shasmi/ports/protocols.py",
-   "line": 173,
-   "signature": "(self, template: str, context: Mapping[str, object]) -> bytes",
-   "doc": "Render a template to PDF bytes.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.protocols.ImportParserPort",
-   "lang": "py",
-   "kind": "class",
-   "name": "ImportParserPort",
-   "qualname": "shasmi.ports.protocols.ImportParserPort",
-   "module": "shasmi.ports.protocols",
-   "file": "src/shasmi/ports/protocols.py",
-   "line": 179,
-   "signature": "(Protocol)",
-   "doc": "Parses uploaded spreadsheets server-side (never in the browser).",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.protocols.ImportParserPort.rows",
-   "lang": "py",
-   "kind": "method",
-   "name": "rows",
-   "qualname": "shasmi.ports.protocols.ImportParserPort.rows",
-   "module": "shasmi.ports.protocols",
-   "file": "src/shasmi/ports/protocols.py",
-   "line": 182,
-   "signature": "(self, data: bytes, sheet: str | None) -> Iterator[list[str]]",
-   "doc": "Cells as text; numbers are parsed later through the bounded types.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.protocols.NotifyPort",
-   "lang": "py",
-   "kind": "class",
-   "name": "NotifyPort",
-   "qualname": "shasmi.ports.protocols.NotifyPort",
-   "module": "shasmi.ports.protocols",
-   "file": "src/shasmi/ports/protocols.py",
-   "line": 188,
-   "signature": "(Protocol)",
-   "doc": "Email and in-app notices.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.protocols.NotifyPort.send",
-   "lang": "py",
-   "kind": "method",
-   "name": "send",
-   "qualname": "shasmi.ports.protocols.NotifyPort.send",
-   "module": "shasmi.ports.protocols",
-   "file": "src/shasmi/ports/protocols.py",
-   "line": 191,
-   "signature": "(self, org_id: UUID, to_user: UUID, template: str, data: Mapping[str, str]) -> None",
-   "doc": "Send one notice.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.protocols.SyncPort",
-   "lang": "py",
-   "kind": "class",
-   "name": "SyncPort",
-   "qualname": "shasmi.ports.protocols.SyncPort",
-   "module": "shasmi.ports.protocols",
-   "file": "src/shasmi/ports/protocols.py",
-   "line": 197,
-   "signature": "(Protocol)",
-   "doc": "Desktop-to-cloud transport of command logs (ADR 0004).",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.protocols.SyncPort.upload",
-   "lang": "py",
-   "kind": "method",
-   "name": "upload",
-   "qualname": "shasmi.ports.protocols.SyncPort.upload",
-   "module": "shasmi.ports.protocols",
-   "file": "src/shasmi/ports/protocols.py",
-   "line": 200,
-   "signature": "(self, package: bytes) -> Mapping[str, object]",
-   "doc": "Upload a signed .shasmi package and return the receipts.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.protocols.FlagsPort",
-   "lang": "py",
-   "kind": "class",
-   "name": "FlagsPort",
-   "qualname": "shasmi.ports.protocols.FlagsPort",
-   "module": "shasmi.ports.protocols",
-   "file": "src/shasmi/ports/protocols.py",
-   "line": 206,
-   "signature": "(Protocol)",
-   "doc": "Feature flags per org, to keep half-built modules off.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
-  },
-  {
-   "id": "py:shasmi.ports.protocols.FlagsPort.enabled",
-   "lang": "py",
-   "kind": "method",
-   "name": "enabled",
-   "qualname": "shasmi.ports.protocols.FlagsPort.enabled",
-   "module": "shasmi.ports.protocols",
-   "file": "src/shasmi/ports/protocols.py",
-   "line": 209,
-   "signature": "(self, key: str, org_id: UUID) -> bool",
-   "doc": "Whether a flag is on for an org.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
+   "exported": true
   },
   {
    "id": "py:shasmi.ports.protocols.ExportPort",
@@ -3353,13 +1898,9 @@
    "qualname": "shasmi.ports.protocols.ExportPort",
    "module": "shasmi.ports.protocols",
    "file": "src/shasmi/ports/protocols.py",
-   "line": 215,
    "signature": "(Protocol)",
    "doc": "Spreadsheet and CSV writers. Every cell goes through safe_cell.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
+   "exported": true
   },
   {
    "id": "py:shasmi.ports.protocols.ExportPort.write_rows",
@@ -3369,13 +1910,369 @@
    "qualname": "shasmi.ports.protocols.ExportPort.write_rows",
    "module": "shasmi.ports.protocols",
    "file": "src/shasmi/ports/protocols.py",
-   "line": 218,
    "signature": "(self, header: Sequence[str], rows: Sequence[Sequence[str]]) -> bytes",
    "doc": "Write rows and return the file bytes.",
-   "exported": true,
-   "calls": [],
-   "called_by": [],
-   "ast_hash": null
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.protocols.FlagsPort",
+   "lang": "py",
+   "kind": "class",
+   "name": "FlagsPort",
+   "qualname": "shasmi.ports.protocols.FlagsPort",
+   "module": "shasmi.ports.protocols",
+   "file": "src/shasmi/ports/protocols.py",
+   "signature": "(Protocol)",
+   "doc": "Feature flags per org, to keep half-built modules off.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.protocols.FlagsPort.enabled",
+   "lang": "py",
+   "kind": "method",
+   "name": "enabled",
+   "qualname": "shasmi.ports.protocols.FlagsPort.enabled",
+   "module": "shasmi.ports.protocols",
+   "file": "src/shasmi/ports/protocols.py",
+   "signature": "(self, key: str, org_id: UUID) -> bool",
+   "doc": "Whether a flag is on for an org.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.protocols.IdentityPort",
+   "lang": "py",
+   "kind": "class",
+   "name": "IdentityPort",
+   "qualname": "shasmi.ports.protocols.IdentityPort",
+   "module": "shasmi.ports.protocols",
+   "file": "src/shasmi/ports/protocols.py",
+   "signature": "(Protocol)",
+   "doc": "Verifies sign-in tokens (Supabase JWT via cached JWKS; pinned iss, aud, algorithms).",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.protocols.IdentityPort.verify",
+   "lang": "py",
+   "kind": "method",
+   "name": "verify",
+   "qualname": "shasmi.ports.protocols.IdentityPort.verify",
+   "module": "shasmi.ports.protocols",
+   "file": "src/shasmi/ports/protocols.py",
+   "signature": "(self, token: str) -> VerifiedIdentity",
+   "doc": "Return the identity or raise ShasmiError(AUTHN_REQUIRED).",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.protocols.ImportParserPort",
+   "lang": "py",
+   "kind": "class",
+   "name": "ImportParserPort",
+   "qualname": "shasmi.ports.protocols.ImportParserPort",
+   "module": "shasmi.ports.protocols",
+   "file": "src/shasmi/ports/protocols.py",
+   "signature": "(Protocol)",
+   "doc": "Parses uploaded spreadsheets server-side (never in the browser).",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.protocols.ImportParserPort.rows",
+   "lang": "py",
+   "kind": "method",
+   "name": "rows",
+   "qualname": "shasmi.ports.protocols.ImportParserPort.rows",
+   "module": "shasmi.ports.protocols",
+   "file": "src/shasmi/ports/protocols.py",
+   "signature": "(self, data: bytes, sheet: str | None) -> Iterator[list[str]]",
+   "doc": "Cells as text; numbers are parsed later through the bounded types.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.protocols.JobQueuePort",
+   "lang": "py",
+   "kind": "class",
+   "name": "JobQueuePort",
+   "qualname": "shasmi.ports.protocols.JobQueuePort",
+   "module": "shasmi.ports.protocols",
+   "file": "src/shasmi/ports/protocols.py",
+   "signature": "(Protocol)",
+   "doc": "Background jobs (recalcs, imports, prints).",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.protocols.JobQueuePort.enqueue",
+   "lang": "py",
+   "kind": "method",
+   "name": "enqueue",
+   "qualname": "shasmi.ports.protocols.JobQueuePort.enqueue",
+   "module": "shasmi.ports.protocols",
+   "file": "src/shasmi/ports/protocols.py",
+   "signature": "(self, org_id: UUID, kind: str, payload: Mapping[str, object], requested_by: UUID) -> UUID",
+   "doc": "Queue a job and return its id.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.protocols.LLMPort",
+   "lang": "py",
+   "kind": "class",
+   "name": "LLMPort",
+   "qualname": "shasmi.ports.protocols.LLMPort",
+   "module": "shasmi.ports.protocols",
+   "file": "src/shasmi/ports/protocols.py",
+   "signature": "(Protocol)",
+   "doc": "Language model for parsing and explaining only. It never computes rates or totals.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.protocols.LLMPort.extract",
+   "lang": "py",
+   "kind": "method",
+   "name": "extract",
+   "qualname": "shasmi.ports.protocols.LLMPort.extract",
+   "module": "shasmi.ports.protocols",
+   "file": "src/shasmi/ports/protocols.py",
+   "signature": "(self, text: str, json_schema: Mapping[str, object]) -> Mapping[str, object]",
+   "doc": "Return JSON matching the schema.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.protocols.NotifyPort",
+   "lang": "py",
+   "kind": "class",
+   "name": "NotifyPort",
+   "qualname": "shasmi.ports.protocols.NotifyPort",
+   "module": "shasmi.ports.protocols",
+   "file": "src/shasmi/ports/protocols.py",
+   "signature": "(Protocol)",
+   "doc": "Email and in-app notices.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.protocols.NotifyPort.send",
+   "lang": "py",
+   "kind": "method",
+   "name": "send",
+   "qualname": "shasmi.ports.protocols.NotifyPort.send",
+   "module": "shasmi.ports.protocols",
+   "file": "src/shasmi/ports/protocols.py",
+   "signature": "(self, org_id: UUID, to_user: UUID, template: str, data: Mapping[str, str]) -> None",
+   "doc": "Send one notice.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.protocols.RenderPort",
+   "lang": "py",
+   "kind": "class",
+   "name": "RenderPort",
+   "qualname": "shasmi.ports.protocols.RenderPort",
+   "module": "shasmi.ports.protocols",
+   "file": "src/shasmi/ports/protocols.py",
+   "signature": "(Protocol)",
+   "doc": "Prints and PDFs.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.protocols.RenderPort.render_pdf",
+   "lang": "py",
+   "kind": "method",
+   "name": "render_pdf",
+   "qualname": "shasmi.ports.protocols.RenderPort.render_pdf",
+   "module": "shasmi.ports.protocols",
+   "file": "src/shasmi/ports/protocols.py",
+   "signature": "(self, template: str, context: Mapping[str, object]) -> bytes",
+   "doc": "Render a template to PDF bytes.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.protocols.RerankPort",
+   "lang": "py",
+   "kind": "class",
+   "name": "RerankPort",
+   "qualname": "shasmi.ports.protocols.RerankPort",
+   "module": "shasmi.ports.protocols",
+   "file": "src/shasmi/ports/protocols.py",
+   "signature": "(Protocol)",
+   "doc": "Reranks retrieval candidates.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.protocols.RerankPort.rerank",
+   "lang": "py",
+   "kind": "method",
+   "name": "rerank",
+   "qualname": "shasmi.ports.protocols.RerankPort.rerank",
+   "module": "shasmi.ports.protocols",
+   "file": "src/shasmi/ports/protocols.py",
+   "signature": "(self, query: str, candidates: Sequence[str]) -> list[int]",
+   "doc": "Candidate indexes, best first.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.protocols.SecretsPort",
+   "lang": "py",
+   "kind": "class",
+   "name": "SecretsPort",
+   "qualname": "shasmi.ports.protocols.SecretsPort",
+   "module": "shasmi.ports.protocols",
+   "file": "src/shasmi/ports/protocols.py",
+   "signature": "(Protocol)",
+   "doc": "Secrets manager or OS keychain.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.protocols.SecretsPort.get",
+   "lang": "py",
+   "kind": "method",
+   "name": "get",
+   "qualname": "shasmi.ports.protocols.SecretsPort.get",
+   "module": "shasmi.ports.protocols",
+   "file": "src/shasmi/ports/protocols.py",
+   "signature": "(self, name: str) -> str",
+   "doc": "Return a secret value by name.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.protocols.StoragePort",
+   "lang": "py",
+   "kind": "class",
+   "name": "StoragePort",
+   "qualname": "shasmi.ports.protocols.StoragePort",
+   "module": "shasmi.ports.protocols",
+   "file": "src/shasmi/ports/protocols.py",
+   "signature": "(Protocol)",
+   "doc": "Object storage, always under org/{org_id}/.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.protocols.StoragePort.get",
+   "lang": "py",
+   "kind": "method",
+   "name": "get",
+   "qualname": "shasmi.ports.protocols.StoragePort.get",
+   "module": "shasmi.ports.protocols",
+   "file": "src/shasmi/ports/protocols.py",
+   "signature": "(self, org_id: UUID, key: str) -> bytes",
+   "doc": "Read bytes stored under the org.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.protocols.StoragePort.put",
+   "lang": "py",
+   "kind": "method",
+   "name": "put",
+   "qualname": "shasmi.ports.protocols.StoragePort.put",
+   "module": "shasmi.ports.protocols",
+   "file": "src/shasmi/ports/protocols.py",
+   "signature": "(self, org_id: UUID, key: str, data: bytes, content_type: str) -> str",
+   "doc": "Store bytes and return the full storage key.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.protocols.StoragePort.signed_url",
+   "lang": "py",
+   "kind": "method",
+   "name": "signed_url",
+   "qualname": "shasmi.ports.protocols.StoragePort.signed_url",
+   "module": "shasmi.ports.protocols",
+   "file": "src/shasmi/ports/protocols.py",
+   "signature": "(self, org_id: UUID, key: str, seconds: int) -> str",
+   "doc": "Short-lived download link.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.protocols.SyncPort",
+   "lang": "py",
+   "kind": "class",
+   "name": "SyncPort",
+   "qualname": "shasmi.ports.protocols.SyncPort",
+   "module": "shasmi.ports.protocols",
+   "file": "src/shasmi/ports/protocols.py",
+   "signature": "(Protocol)",
+   "doc": "Desktop-to-cloud transport of command logs (ADR 0004).",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.protocols.SyncPort.upload",
+   "lang": "py",
+   "kind": "method",
+   "name": "upload",
+   "qualname": "shasmi.ports.protocols.SyncPort.upload",
+   "module": "shasmi.ports.protocols",
+   "file": "src/shasmi/ports/protocols.py",
+   "signature": "(self, package: bytes) -> Mapping[str, object]",
+   "doc": "Upload a signed .shasmi package and return the receipts.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.protocols.TelemetryPort",
+   "lang": "py",
+   "kind": "class",
+   "name": "TelemetryPort",
+   "qualname": "shasmi.ports.protocols.TelemetryPort",
+   "module": "shasmi.ports.protocols",
+   "file": "src/shasmi/ports/protocols.py",
+   "signature": "(Protocol)",
+   "doc": "Structured events; never rates or personal data.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.protocols.TelemetryPort.event",
+   "lang": "py",
+   "kind": "method",
+   "name": "event",
+   "qualname": "shasmi.ports.protocols.TelemetryPort.event",
+   "module": "shasmi.ports.protocols",
+   "file": "src/shasmi/ports/protocols.py",
+   "signature": "(self, name: str, attributes: Mapping[str, str | int | bool]) -> None",
+   "doc": "Record one event.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.protocols.TenantRoute",
+   "lang": "py",
+   "kind": "class",
+   "name": "TenantRoute",
+   "qualname": "shasmi.ports.protocols.TenantRoute",
+   "module": "shasmi.ports.protocols",
+   "file": "src/shasmi/ports/protocols.py",
+   "signature": "",
+   "doc": "Where an org's data lives.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.protocols.TenantRouterPort",
+   "lang": "py",
+   "kind": "class",
+   "name": "TenantRouterPort",
+   "qualname": "shasmi.ports.protocols.TenantRouterPort",
+   "module": "shasmi.ports.protocols",
+   "file": "src/shasmi/ports/protocols.py",
+   "signature": "(Protocol)",
+   "doc": "Maps an org to its database.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.protocols.TenantRouterPort.route",
+   "lang": "py",
+   "kind": "method",
+   "name": "route",
+   "qualname": "shasmi.ports.protocols.TenantRouterPort.route",
+   "module": "shasmi.ports.protocols",
+   "file": "src/shasmi/ports/protocols.py",
+   "signature": "(self, org_id: UUID) -> TenantRoute",
+   "doc": "Return the route for an org.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ports.protocols.VerifiedIdentity",
+   "lang": "py",
+   "kind": "class",
+   "name": "VerifiedIdentity",
+   "qualname": "shasmi.ports.protocols.VerifiedIdentity",
+   "module": "shasmi.ports.protocols",
+   "file": "src/shasmi/ports/protocols.py",
+   "signature": "",
+   "doc": "What a verified sign-in token proves. Roles never come from the token.",
+   "exported": true
   },
   {
    "id": "py:shasmi.ports.safe_cell.safe_cell",
@@ -3385,33 +2282,9 @@
    "qualname": "shasmi.ports.safe_cell.safe_cell",
    "module": "shasmi.ports.safe_cell",
    "file": "src/shasmi/ports/safe_cell.py",
-   "line": 17,
    "signature": "(text: str) -> str",
    "doc": "Return text that a spreadsheet will show as text, never evaluate.",
-   "exported": true,
-   "calls": [],
-   "called_by": [
-    "py:shasmi.ports.fakes.FakeExport.write_rows"
-   ],
-   "ast_hash": "ceaa06398746d4e1"
-  },
-  {
-   "id": "py:shasmi.profiles.Profile",
-   "lang": "py",
-   "kind": "class",
-   "name": "Profile",
-   "qualname": "shasmi.profiles.Profile",
-   "module": "shasmi.profiles",
-   "file": "src/shasmi/profiles/__init__.py",
-   "line": 13,
-   "signature": "(StrEnum)",
-   "doc": "CLOUD runs in AWS/Supabase; DESKTOP_LITE runs as the Electron sidecar; TEST uses fakes.",
-   "exported": true,
-   "calls": [],
-   "called_by": [
-    "py:shasmi.cli.main"
-   ],
-   "ast_hash": null
+   "exported": true
   },
   {
    "id": "py:shasmi.profiles.Adapters",
@@ -3421,15 +2294,21 @@
    "qualname": "shasmi.profiles.Adapters",
    "module": "shasmi.profiles",
    "file": "src/shasmi/profiles/__init__.py",
-   "line": 22,
    "signature": "",
    "doc": "One adapter per port.",
-   "exported": true,
-   "calls": [],
-   "called_by": [
-    "py:shasmi.profiles.build"
-   ],
-   "ast_hash": null
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.profiles.Profile",
+   "lang": "py",
+   "kind": "class",
+   "name": "Profile",
+   "qualname": "shasmi.profiles.Profile",
+   "module": "shasmi.profiles",
+   "file": "src/shasmi/profiles/__init__.py",
+   "signature": "(StrEnum)",
+   "doc": "CLOUD runs in AWS/Supabase; DESKTOP_LITE runs as the Electron sidecar; TEST uses fakes.",
+   "exported": true
   },
   {
    "id": "py:shasmi.profiles.build",
@@ -3439,34 +2318,9 @@
    "qualname": "shasmi.profiles.build",
    "module": "shasmi.profiles",
    "file": "src/shasmi/profiles/__init__.py",
-   "line": 44,
    "signature": "(profile: Profile) -> Adapters",
    "doc": "Wire adapters for a profile. Real adapters replace fakes track by track (T2, T5).",
-   "exported": true,
-   "calls": [
-    "py:shasmi.ports.fakes.FakeBilling",
-    "py:shasmi.ports.fakes.FakeClock",
-    "py:shasmi.ports.fakes.FakeEmbedding",
-    "py:shasmi.ports.fakes.FakeExport",
-    "py:shasmi.ports.fakes.FakeFlags",
-    "py:shasmi.ports.fakes.FakeIdentity",
-    "py:shasmi.ports.fakes.FakeImportParser",
-    "py:shasmi.ports.fakes.FakeJobQueue",
-    "py:shasmi.ports.fakes.FakeLLM",
-    "py:shasmi.ports.fakes.FakeNotify",
-    "py:shasmi.ports.fakes.FakeRender",
-    "py:shasmi.ports.fakes.FakeRerank",
-    "py:shasmi.ports.fakes.FakeSecrets",
-    "py:shasmi.ports.fakes.FakeStorage",
-    "py:shasmi.ports.fakes.FakeSync",
-    "py:shasmi.ports.fakes.FakeTelemetry",
-    "py:shasmi.ports.fakes.FakeTenantRouter",
-    "py:shasmi.profiles.Adapters"
-   ],
-   "called_by": [
-    "py:shasmi.api.app.create_app"
-   ],
-   "ast_hash": "e456bc39676b0885"
+   "exported": true
   }
  ]
 }

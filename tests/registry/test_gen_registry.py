@@ -228,12 +228,30 @@ def test_find_and_who_calls(repo: Path, capsys: pytest.CaptureFixture[str]) -> N
     assert capsys.readouterr().out.splitlines()[0].split()[1] == "src/app/money.py:4"
     assert reg.main([*root, "who-calls", "D"]) == 0
     out = capsys.readouterr().out
-    assert "app.money.D (src/app/money.py:4): 2 caller(s)" in out and "py:app.money.Ledger.add" in out
+    assert "app.money.D (src/app/money.py:4): 2 caller(s)" in out
+    assert "src/app/money.py:14  app.money.Ledger.add" in out
     assert reg.main([*root, "who-calls", "nope"]) == 1
 
 
 def test_markdown_lists_routes_and_escapes_pipes(repo: Path) -> None:
     md = reg.render_md(reg.build(repo))
-    assert "| GET | `/v1/things` | things | src/app/api.py:" in md
+    assert "| GET | `/v1/things` | app.api.make.things | src/app/api.py |" in md
     write(repo, "src/app/u.py", '"""U."""\ndef u(x: int | None) -> None:\n    """Doc."""\n')
     assert r"`(x: int \| None) -> None`" in reg.render_md(reg.build(repo))
+
+
+def test_committed_files_ignore_line_moves_and_body_edits(repo: Path) -> None:
+    """Only adding, removing, renaming, re-signing or re-documenting a symbol changes the files."""
+    before = reg.outputs(reg.build(repo), repo / "out")
+    money = repo / "src/app/money.py"
+    text = money.read_text(encoding="utf-8")
+    edited = text.replace('"""Money."""\n', '"""Money."""\n\n\nX = 1\n').replace(
+        "return int(value)", "n = int(value)\n    return n + 0"
+    )
+    money.write_text(edited, encoding="utf-8")
+    assert reg.outputs(reg.build(repo), repo / "out") == before
+    money.write_text(
+        edited.replace("def D(value: str)", "def D(value: str, base: int = 10)"), encoding="utf-8"
+    )
+    assert reg.outputs(reg.build(repo), repo / "out") != before
+    assert "line" not in json.loads(reg.render_json(reg.build(repo)))["symbols"][0]
