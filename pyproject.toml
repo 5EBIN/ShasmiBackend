@@ -17,26 +17,26 @@ dependencies = [
 dev = ["pytest>=8", "hypothesis>=6", "ruff>=0.8", "mypy>=1.13", "pip-audit>=2.7", "httpx>=0.28"]
 
 [tool.pytest.ini_options]
-pythonpath = ["backend/src"]
-testpaths = ["backend/tests"]
+pythonpath = ["src"]
+testpaths = ["tests"]
 addopts = "-q"
 filterwarnings = ["error", "ignore:Using `httpx` with `starlette.testclient` is deprecated"]
 
 [tool.ruff]
 line-length = 110
 target-version = "py313"
-src = ["backend/src", "backend/tests"]
+src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "S", "PL", "RUF", "DTZ"]
 ignore = ["PLR2004", "S101"]
 
 [tool.ruff.lint.per-file-ignores]
-"backend/tests/**" = ["S", "PLR"]
+"tests/**" = ["S", "PLR"]
 
 [tool.mypy]
 python_version = "3.13"
 strict = true
-mypy_path = "backend/src"
+mypy_path = "src"
 packages = ["shasmi"]
 plugins = ["pydantic.mypy"]

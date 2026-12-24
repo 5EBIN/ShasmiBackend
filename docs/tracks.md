@@ -1,21 +1,24 @@
 # Sprint 1 tracks: who writes where
 
-One main, many worktrees. Each track works in `.claude/worktrees/<track>` on `track/<id>-<topic>`, writes
-only its own folders, and pushes to main when `make check` passes (rebase on `origin/main` first,
-fast-forward only). A branch that can't pass yet merges within 3 commits or 1 day.
+Two repos side by side in one parent folder (the parent is not a git repo):
+`ShasmiBackend/` (this repo: Python engine, API, migrations) and `shasmi/` (frontend: web and Electron).
+The backend owns the API contract: `openapi.json` is committed here with the API version, and the
+frontend's generated client records the backend commit it was built from, so the two can't drift.
 
-| Track | Owns | Needs first |
+Each track works in `.claude/worktrees/<track>` on `track/<id>-<topic>`, writes only its own folders,
+and pushes to main when `make check` passes (rebase on `origin/main` first, fast-forward only). A
+branch that can't pass yet merges within 3 commits or 1 day.
+
+| Track | Owns (this repo) | Needs first |
 |---|---|---|
-| T0 Contracts | `pyproject.toml`, `backend/src/shasmi/{core,ports,api/types.py,api/app.py,platform/envelope.py,platform/errors.py,profiles}`, `backend/migrations/` | nothing |
-| T1 Engine | `backend/src/shasmi/engine/`, `backend/tests/**/engine*` | T0 |
-| T2 Platform | `backend/src/shasmi/platform/` (not envelope, errors), `backend/src/shasmi/adapters/{identity,tenancy,db}` | T0 |
+| T0 Contracts | `pyproject.toml`, `src/shasmi/{core,ports,profiles}`, `src/shasmi/api/{types,app}.py`, `src/shasmi/platform/{envelope,errors}.py`, `migrations/` | nothing |
+| T1 Engine | `src/shasmi/engine/` and its tests | T0 |
+| T2 Platform | `src/shasmi/platform/` (not envelope, errors), `src/shasmi/adapters/{identity,tenancy,db}` | T0 |
 | T3 Tooling | `tools/registry/`, `docs/registry/` | T0 |
-| T4 Modules | `backend/src/shasmi/modules/`, `backend/src/shasmi/api/routes/` | T2 interfaces |
-| T5 Sync + ML seams | `backend/src/shasmi/{sync,ml}/`, `backend/src/shasmi/adapters/{sync,ml}` | T2 interfaces |
-| T6 Web | `web/` | T4 OpenAPI spec |
-| T7 Desktop | `desktop/` | T2 interfaces |
+| T4 Modules | `src/shasmi/modules/`, `src/shasmi/api/routes/`, `openapi.json` | T2 interfaces |
+| T5 Sync + ML seams | `src/shasmi/{sync,ml}/`, `src/shasmi/adapters/{sync,ml}` | T2 interfaces |
 | T8 CI and ops | `ops/`, deploy docs (gates and workflows go on review branches) | T0 |
 
-Shared contracts (number kinds, problem types, ports, envelopes, migrations) change only through T0. A
-commit touching two tracks' folders is split. Protected files never go straight to main: `tools/gates/`,
-`.github/`, `tools/gate-allow.txt`, Makefile check targets, git hooks, `AGENTS.md`, `CLAUDE.md`.
+T6 Web and T7 Desktop live in the `shasmi` repo. Shared contracts (number kinds, problem types,
+ports, envelopes, migrations) change only through T0. Protected files never go straight to main:
+`tools/gates/`, `.github/`, `tools/gate-allow.txt`, Makefile check targets, git hooks, `AGENTS.md`, `CLAUDE.md`.
