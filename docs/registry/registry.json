@@ -3403,6 +3403,18 @@
    "exported": true
   },
   {
+   "id": "py:shasmi.platform.bus.CommandBus.dispatch_with",
+   "lang": "py",
+   "kind": "method",
+   "name": "dispatch_with",
+   "qualname": "shasmi.platform.bus.CommandBus.dispatch_with",
+   "module": "shasmi.platform.bus",
+   "file": "src/shasmi/platform/bus.py",
+   "signature": "(self, rt: Runtime, caller: Caller, cmd: Command, opts: DispatchOptions) -> Outcome",
+   "doc": "dispatch() with options (idempotency key, after-apply hook in the same transaction).",
+   "exported": true
+  },
+  {
    "id": "py:shasmi.platform.bus.CommandBus.register",
    "lang": "py",
    "kind": "method",
@@ -3436,6 +3448,18 @@
    "file": "src/shasmi/platform/bus.py",
    "signature": "",
    "doc": "What a handler returns: the response body (changed rows only) and what the audit event names.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.platform.bus.DispatchOptions",
+   "lang": "py",
+   "kind": "class",
+   "name": "DispatchOptions",
+   "qualname": "shasmi.platform.bus.DispatchOptions",
+   "module": "shasmi.platform.bus",
+   "file": "src/shasmi/platform/bus.py",
+   "signature": "",
+   "doc": "Per-call extras for dispatch_with().",
    "exported": true
   },
   {

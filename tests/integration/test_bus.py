@@ -15,7 +15,14 @@ from shasmi.core.problems import ProblemType, ShasmiError
 from shasmi.platform import audit, jobs
 from shasmi.platform.audit import CLOUD_CHAIN, ChainBreak
 from shasmi.platform.authz.decide import Decision
-from shasmi.platform.bus import CommandBus, CommandResult, IdempotentRequest, expect_version
+from shasmi.platform.bus import (
+    CommandBus,
+    CommandResult,
+    DispatchOptions,
+    IdempotentRequest,
+    Outcome,
+    expect_version,
+)
 from shasmi.platform.db.engine import make_sessions
 from shasmi.platform.envelope import Command, Event
 from shasmi.platform.idempotency import request_hash
@@ -292,3 +299,37 @@ def test_worker_pass_finds_jobs_across_orgs_and_skips_departed_members(
     assert done.count(("recalc", "DONE")) == 2 and done.count(("mystery", "FAILED")) == 2
     assert done.count(("recalc", "QUEUED")) == 2  # departed members' jobs wait for an admin
     assert second.get("SKIPPED", 0) == 2
+
+
+def test_after_hook_commits_with_the_command_or_not_at_all(
+    setup: tuple[World, uuid.UUID], rt: Runtime
+) -> None:
+    """The crash window T5 worried about: a receipt written after commit could be lost, letting a
+    retry without expected_version apply twice. The hook runs inside the command's transaction, so
+    the receipt and the command commit together, or neither does."""
+    world, p = setup
+    seen: list[int] = []
+
+    def receipt(uow: UnitOfWork, out: Outcome) -> None:
+        seen.append(out.status_code)
+        uow.audit(audit.AuditEntry("sync.receipt", caller(world, "qs").kind, world.users["qs"]))
+
+    def crash(uow: UnitOfWork, out: Outcome) -> None:
+        raise RuntimeError("process died before the receipt")
+
+    c1 = cmd(world, p, 1)
+    with pytest.raises(RuntimeError):
+        BUS.dispatch_with(rt, caller(world, "qs"), c1, DispatchOptions(IdempotentRequest("r-1", b"h"), crash))
+    assert count(world.admin, "audit_events", world.org) == 0  # nothing applied, nothing to replay
+    with world.admin.connect() as c:
+        assert c.execute(text("SELECT version FROM shasmi.projects WHERE id = :p"), {"p": p}).scalar() == 1
+
+    out = BUS.dispatch_with(
+        rt, caller(world, "qs"), c1, DispatchOptions(IdempotentRequest("r-1", b"h"), receipt)
+    )
+    assert out.status_code == 200 and seen == [200]
+    assert count(world.admin, "audit_events", world.org) == 2  # command + receipt, one transaction
+    again = BUS.dispatch_with(
+        rt, caller(world, "qs"), c1, DispatchOptions(IdempotentRequest("r-1", b"h"), receipt)
+    )
+    assert again.replayed and seen == [200]  # replay applies nothing and writes no second receipt

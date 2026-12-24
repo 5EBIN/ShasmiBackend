@@ -21,7 +21,16 @@ from shasmi.platform.authz.grants import Resource
 from shasmi.platform.envelope import Command
 from shasmi.platform.uow import Caller, Runtime, UnitOfWork, transaction
 
-__all__ = ["CommandBus", "CommandResult", "Handler", "IdempotentRequest", "Outcome", "expect_version"]
+__all__ = [
+    "AfterApply",
+    "CommandBus",
+    "CommandResult",
+    "DispatchOptions",
+    "Handler",
+    "IdempotentRequest",
+    "Outcome",
+    "expect_version",
+]
 
 
 @dataclass(frozen=True, slots=True)
@@ -53,6 +62,23 @@ class IdempotentRequest:
 
 
 Handler = Callable[[UnitOfWork, Command, Decision], CommandResult]
+AfterApply = Callable[[UnitOfWork, "Outcome"], None]
+
+
+@dataclass(frozen=True, slots=True)
+class DispatchOptions:
+    """Per-call extras for dispatch_with().
+
+    `after` runs in the command's own transaction, after the handler, the audit event and the stored
+    idempotency response, and before the commit: whatever it writes (a sync receipt, a link row)
+    commits or rolls back with the command, so there is no window between the two. It is not called
+    when an Idempotency-Key replays a stored response, because nothing is applied then.
+    """
+
+    idem: IdempotentRequest | None = None
+    after: AfterApply | None = None
+
+
 ResourceOf = Callable[[UnitOfWork, Command], Resource]
 
 
@@ -107,6 +133,11 @@ class CommandBus:
         self, rt: Runtime, caller: Caller, cmd: Command, idem: IdempotentRequest | None = None
     ) -> Outcome:
         """Run one command in one transaction and commit before returning."""
+        return self.dispatch_with(rt, caller, cmd, DispatchOptions(idem=idem))
+
+    def dispatch_with(self, rt: Runtime, caller: Caller, cmd: Command, opts: DispatchOptions) -> Outcome:
+        """dispatch() with options (idempotency key, after-apply hook in the same transaction)."""
+        idem = opts.idem
         reg = self._regs.get((cmd.type, cmd.version))
         if reg is None:
             raise ShasmiError(ProblemType.VALIDATION, "Unknown command", f"{cmd.type} v{cmd.version}")
@@ -139,6 +170,9 @@ class CommandBus:
             body: Any = result.body
             if idem is not None:
                 body = idempotency.finish(uow, idem.key, result.status_code, result.body)
-            return Outcome(result.status_code, body)
+            outcome = Outcome(result.status_code, body)
+            if opts.after is not None:
+                opts.after(uow, outcome)
+            return outcome
 
         return transaction(rt, caller, run, commit=True)  # commits before the response is built
