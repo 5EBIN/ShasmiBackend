@@ -11,7 +11,7 @@ branch that can't pass yet merges within 3 commits or 1 day.
 
 | Track | Owns (this repo) | Needs first |
 |---|---|---|
-| T0 Contracts | `pyproject.toml`, `src/shasmi/{core,ports,profiles}`, `src/shasmi/api/{types,app}.py`, `src/shasmi/platform/{envelope,errors}.py`, `migrations/` | nothing |
+| T0 Contracts | `pyproject.toml`, `src/shasmi/{core,ports,profiles}`, `src/shasmi/api/{types,app}.py`, `src/shasmi/platform/{envelope,errors}.py`, `src/shasmi/platform/authz/{__init__,catalogue}.py`, `migrations/` | nothing |
 | T1 Engine | `src/shasmi/engine/` and its tests | T0 |
 | T2 Platform | `src/shasmi/platform/` (not envelope, errors), `src/shasmi/adapters/{identity,tenancy,db}` | T0 |
 | T3 Tooling | `tools/registry/`, `docs/registry/` | T0 |

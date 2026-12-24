@@ -9,6 +9,7 @@ from fastapi import FastAPI, Request, Response
 from fastapi.routing import APIRoute
 
 from shasmi import __version__
+from shasmi.platform.authz import public_route
 from shasmi.platform.errors import PROBLEM_JSON, install_problem_handlers
 from shasmi.profiles import Profile, build
 
@@ -58,7 +59,8 @@ def create_app(profile: Profile = Profile.TEST) -> FastAPI:
         response.headers["X-Request-Id"] = request.state.request_id
         return response
 
-    @app.get("/health", tags=["ops"])  # unversioned liveness; Electron polls it at start-up
+    @app.get("/health", tags=["ops"])
+    @public_route("unversioned liveness probe; Electron polls it at start-up")
     def health() -> dict[str, str]:
         return {"status": "ok", "version": __version__, "profile": profile.value, "adapters": "fakes"}
 
