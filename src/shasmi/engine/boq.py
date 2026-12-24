@@ -39,7 +39,6 @@ __all__ = [
     "NodeType",
     "OverrideBasis",
     "PricingMode",
-    "RateOverride",
     "SumKind",
     "price_net",
 ]
@@ -108,14 +107,6 @@ class Node:
 
 
 @dataclass(frozen=True, slots=True)
-class RateOverride:
-    """A typed rate that replaces the computed one without deleting the build-up."""
-
-    rate: Decimal
-    basis: OverrideBasis
-
-
-@dataclass(frozen=True, slots=True)
 class Item:
     """One BOQ item with everything the engine needs to price it."""
 
@@ -129,7 +120,8 @@ class Item:
     split_plug: Mapping[Category, Decimal] = field(default_factory=dict)
     lines: tuple[WorksheetLine, ...] = ()
     divisor: Decimal = _ONE
-    override: RateOverride | None = None
+    rate_override: Decimal | None = None  # typed rate; keeps the build-up
+    rate_override_basis: OverrideBasis | None = None  # both or neither (migration 0003)
     sum_kind: SumKind | None = None
     sum_amount: Decimal | None = None
     addition_pct: Decimal = _ZERO
@@ -182,16 +174,18 @@ def _price(item: Item, rates: Mapping[str, ResourceRate]) -> NetPrice:
     if item.mode is PricingMode.RATE_ONLY:
         flags.add(Flag.RATE_ONLY)
     gross_override = None
-    if item.override is not None:
+    if (item.rate_override is None) != (item.rate_override_basis is None):
+        raise CalcError(CalcCode.BAD_INPUT, "a typed rate needs its basis, and a basis needs a rate")
+    if item.rate_override is not None:
         flags.add(Flag.OVERRIDE)
         flags.discard(Flag.UNPRICED)
-        if item.override.rate < 0:
+        if item.rate_override < 0:
             raise CalcError(CalcCode.BAD_INPUT, "a typed rate must not be negative")
-        if item.override.basis is OverrideBasis.NET:
-            split = _rescale(split, rate, item.override.rate, item.plug_category)
-            rate = item.override.rate
+        if item.rate_override_basis is OverrideBasis.NET:
+            split = _rescale(split, rate, item.rate_override, item.plug_category)
+            rate = item.rate_override
         else:
-            gross_override = item.override.rate
+            gross_override = item.rate_override
     return NetPrice(item.item_id, rate, split, frozenset(flags), buildup, gross_override=gross_override)
 
 

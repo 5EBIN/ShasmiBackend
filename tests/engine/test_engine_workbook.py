@@ -18,7 +18,6 @@ from shasmi.engine import (
     NodeType,
     OverrideBasis,
     PricingMode,
-    RateOverride,
     SumKind,
     Workbook,
     WorksheetLine,
@@ -126,19 +125,26 @@ def test_modes() -> None:
 
 def test_typed_rate_keeps_the_build_up() -> None:
     base = worksheet_item("i1", "B1-1", "10", ("L1", "1"), ("M1", "1"))  # 112
-    net = Item(**{**_fields(base), "override": RateOverride(D(140), OverrideBasis.NET)})
+    net = Item(**{**_fields(base), "rate_override": D(140), "rate_override_basis": OverrideBasis.NET})
     sched = MarkupSchedule(MarkupBasis.FLAT, (pct("p", "Profit", "10"),))
     r = book([net], sched).items["i1"]
     assert r.net_rate == 140 and r.gross_rate == D(154) and r.buildup_rate == 112
     assert len(r.lines) == 2  # the worksheet is still there
     assert r.split == {L: D(140) * 12 / 112, M: D(140) * 100 / 112}
-    gross = Item(**{**_fields(base), "override": RateOverride(D("150.00"), OverrideBasis.GROSS)})
+    gross = Item(
+        **{**_fields(base), "rate_override": D("150.00"), "rate_override_basis": OverrideBasis.GROSS}
+    )
     r2 = book([gross], sched).items["i1"]
     assert r2.net_rate == 112 and r2.gross_rate == 150 and r2.gross_amount == 1500
 
 
 def _fields(item: Item) -> dict[str, object]:
     return {f: getattr(item, f) for f in item.__dataclass_fields__}
+
+
+def test_typed_rate_needs_both_fields() -> None:
+    with pytest.raises(CalcError):
+        book([Item("i1", "B1-1", D(1), PricingMode.PLUG, plug_rate=D(1), rate_override=D(2))])
 
 
 def test_provisional_and_prime_cost_sums() -> None:

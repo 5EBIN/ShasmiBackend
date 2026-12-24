@@ -17,7 +17,6 @@ from shasmi.engine import (
     NodeTotal,
     OverrideBasis,
     PricingMode,
-    RateOverride,
     Resource,
     Workbook,
     WorksheetLine,
@@ -65,9 +64,9 @@ def item(draw: st.DrawFn, item_id: str) -> Item:
             )
             for i, c in enumerate(codes)
         )
-    override = None
+    override, basis = None, None
     if draw(st.integers(0, 5)) == 0:
-        override = RateOverride(draw(money), draw(st.sampled_from(list(OverrideBasis))))
+        override, basis = draw(money), draw(st.sampled_from(list(OverrideBasis)))
     lump = draw(money) if mode is PricingMode.PLUG and q and draw(st.booleans()) else None
     return Item(
         item_id,
@@ -81,7 +80,8 @@ def item(draw: st.DrawFn, item_id: str) -> Item:
             c: draw(money) for c in draw(st.lists(st.sampled_from(CATS), min_size=1, max_size=3, unique=True))
         },
         lines=lines,
-        override=override,
+        rate_override=override,
+        rate_override_basis=basis,
         omitted=draw(st.integers(0, 9)) == 0,
     )
 

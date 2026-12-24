@@ -991,18 +991,6 @@
    "exported": true
   },
   {
-   "id": "py:shasmi.engine.boq.RateOverride",
-   "lang": "py",
-   "kind": "class",
-   "name": "RateOverride",
-   "qualname": "shasmi.engine.boq.RateOverride",
-   "module": "shasmi.engine.boq",
-   "file": "src/shasmi/engine/boq.py",
-   "signature": "",
-   "doc": "A typed rate that replaces the computed one without deleting the build-up.",
-   "exported": true
-  },
-  {
    "id": "py:shasmi.engine.boq.SumKind",
    "lang": "py",
    "kind": "class",

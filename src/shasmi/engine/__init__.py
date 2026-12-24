@@ -12,7 +12,6 @@ from shasmi.engine.boq import (
     NodeType,
     OverrideBasis,
     PricingMode,
-    RateOverride,
     SumKind,
     price_net,
 )
@@ -49,7 +48,6 @@ __all__ = [
     "NodeType",
     "OverrideBasis",
     "PricingMode",
-    "RateOverride",
     "Resource",
     "ResourceRate",
     "RoundingPolicy",
