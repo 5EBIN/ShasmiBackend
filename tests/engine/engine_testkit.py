@@ -9,7 +9,6 @@ from shasmi.engine import (
     FxTable,
     Item,
     LineType,
-    MarkupBasis,
     MarkupSchedule,
     Node,
     NodeType,
@@ -66,5 +65,5 @@ def estimate(
         {i.item_id: i for i in items},
         {r.code: r for r in resources},
         fx or FxTable("AED", {"USD": D("3.6725")}),
-        markups or MarkupSchedule(MarkupBasis.FLAT),
+        markups or MarkupSchedule(),
     )

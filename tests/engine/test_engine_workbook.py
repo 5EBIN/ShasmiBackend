@@ -10,7 +10,6 @@ from shasmi.engine import (
     Flag,
     Item,
     LineType,
-    MarkupBasis,
     MarkupKind,
     MarkupRule,
     MarkupSchedule,
@@ -40,8 +39,9 @@ def pct(
     scope: str | None = None,
     cat: Category | None = None,
     order: int = 0,
-):
-    return MarkupRule(rule_id, label, MarkupKind.PERCENT, D(value), scope, cat, order)
+    compound: bool = False,
+) -> MarkupRule:
+    return MarkupRule(rule_id, label, MarkupKind.PERCENT, D(value), scope, cat, order, compound)
 
 
 def book(items: list[Item], markups: MarkupSchedule | None = None) -> Workbook:
@@ -126,7 +126,7 @@ def test_modes() -> None:
 def test_typed_rate_keeps_the_build_up() -> None:
     base = worksheet_item("i1", "B1-1", "10", ("L1", "1"), ("M1", "1"))  # 112
     net = Item(**{**_fields(base), "rate_override": D(140), "rate_override_basis": OverrideBasis.NET})
-    sched = MarkupSchedule(MarkupBasis.FLAT, (pct("p", "Profit", "10"),))
+    sched = MarkupSchedule((pct("p", "Profit", "10"),))
     r = book([net], sched).items["i1"]
     assert r.net_rate == 140 and r.gross_rate == D(154) and r.buildup_rate == 112
     assert len(r.lines) == 2  # the worksheet is still there
@@ -148,7 +148,7 @@ def test_typed_rate_needs_both_fields() -> None:
 
 
 def test_provisional_and_prime_cost_sums() -> None:
-    sched = MarkupSchedule(MarkupBasis.FLAT, (pct("p", "Profit", "10"),))
+    sched = MarkupSchedule((pct("p", "Profit", "10"),))
     items = [
         Item("ps", "B2", None, PricingMode.PROVISIONAL, sum_kind=SumKind.PS, sum_amount=D(50000)),
         Item(
@@ -197,10 +197,22 @@ def test_markup_flat_compound_and_overrides() -> None:
     item = Item("i1", "B1-1", D(1), PricingMode.SPLIT_PLUG, split_plug={M: D(100), L: D(100)})
     other = Item("i2", "B1-2", D(1), PricingMode.PLUG, plug_rate=D(100))
     rules = (pct("oh", "Overheads", "6", order=1), pct("pr", "Profit", "5", order=2))
-    flat = book([item], MarkupSchedule(MarkupBasis.FLAT, rules)).items["i1"]
+    flat = book([item], MarkupSchedule(rules)).items["i1"]
     assert flat.gross_rate == D("222.00")
-    comp = book([item], MarkupSchedule(MarkupBasis.COMPOUND, rules)).items["i1"]
+    comp_rules = (pct("oh", "Overheads", "6", order=1), pct("pr", "Profit", "5", order=2, compound=True))
+    comp = book([item], MarkupSchedule(comp_rules)).items["i1"]
     assert comp.gross_rate == D("222.60")
+    # a compound rule takes only the markups above it: risk on cost, then profit on cost + OH + risk
+    three = (
+        pct("oh", "Overheads", "6", order=1),
+        pct("rk", "Risk", "2", order=2),
+        pct("pr", "Profit", "5", order=3, compound=True),
+    )
+    assert book([item], MarkupSchedule(three)).items["i1"].gross_rate == D(200) * (1 + D("0.08") * 1) * D(
+        "1.05"
+    )
+    first = (pct("pr", "Profit", "5", order=1, compound=True), pct("oh", "Overheads", "6", order=2))
+    assert book([item], MarkupSchedule(first)).items["i1"].gross_rate == D("222.00")
     # bill overrides project profit; level overrides bill; category rule beats "all" at the same scope
     more = (
         *rules,
@@ -209,7 +221,7 @@ def test_markup_flat_compound_and_overrides() -> None:
         pct("pm", "Profit", "0", scope="B1-1", cat=M),
         pct("risk", "Risk", "3", scope="i1"),
     )
-    wb = book([item, other], MarkupSchedule(MarkupBasis.FLAT, more))
+    wb = book([item, other], MarkupSchedule(more))
     assert wb.items["i1"].gross_rate == D(100) * D("1.09") + D(100) * D("1.11")
     assert wb.items["i2"].gross_rate == D(114)
 
@@ -221,13 +233,13 @@ def test_lump_sum_markup_lands_in_the_bills() -> None:
         Item("c", "B2", D(1), PricingMode.PLUG, plug_rate=D(100)),
     ]
     lump = MarkupRule("risk", "Risk", MarkupKind.LUMP_SUM, D(1000), scope="B1")
-    wb = book(items, MarkupSchedule(MarkupBasis.FLAT, (lump,)))
+    wb = book(items, MarkupSchedule((lump,)))
     assert wb.items["a"].gross_amount == D(300) + D(300)
     assert wb.items["b"].gross_amount == D(700) + D(700)
     assert wb.items["c"].gross_amount == 100
     assert wb.tender.gross == wb.totals["B1"].gross + wb.totals["B2"].gross == 2100
     nothing = MarkupRule("x", "Risk", MarkupKind.LUMP_SUM, D(50), scope="B1", category=P)
-    assert book(items, MarkupSchedule(MarkupBasis.FLAT, (nothing,))).lump_unallocated() == {"x": D(50)}
+    assert book(items, MarkupSchedule((nothing,))).lump_unallocated() == {"x": D(50)}
 
 
 def test_tender_sum_is_the_sum_of_priced_bills() -> None:
@@ -237,7 +249,7 @@ def test_tender_sum_is_the_sum_of_priced_bills() -> None:
         Item("c", "B2", D("1"), PricingMode.PLUG, plug_rate=D("0.005")),
     ]
     sched = MarkupSchedule(
-        MarkupBasis.COMPOUND, (pct("oh", "OH", "7.5"), pct("pr", "Profit", "5", scope="b"))
+        (pct("oh", "OH", "7.5"), pct("pr", "Profit", "5", scope="b", order=1, compound=True))
     )
     wb = book(items, sched)
     bills = wb.totals["B1"].gross + wb.totals["B2"].gross

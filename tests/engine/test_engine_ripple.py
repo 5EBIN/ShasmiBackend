@@ -10,7 +10,6 @@ from shasmi.engine import (
     Category,
     Item,
     LineType,
-    MarkupBasis,
     MarkupKind,
     MarkupRule,
     MarkupSchedule,
@@ -105,9 +104,10 @@ def schedule(draw: st.DrawFn) -> MarkupSchedule:
                 draw(st.sampled_from([None, *PARENTS, "i0", "i1"])),
                 draw(st.sampled_from([None, *CATS])),
                 draw(st.integers(0, 3)),
+                draw(st.booleans()),
             )
         )
-    return MarkupSchedule(draw(st.sampled_from(list(MarkupBasis))), tuple(rules))
+    return MarkupSchedule(tuple(rules))
 
 
 @st.composite

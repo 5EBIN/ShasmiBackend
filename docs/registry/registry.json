@@ -1459,18 +1459,6 @@
    "exported": true
   },
   {
-   "id": "py:shasmi.engine.markup.MarkupBasis",
-   "lang": "py",
-   "kind": "class",
-   "name": "MarkupBasis",
-   "qualname": "shasmi.engine.markup.MarkupBasis",
-   "module": "shasmi.engine.markup",
-   "file": "src/shasmi/engine/markup.py",
-   "signature": "(StrEnum)",
-   "doc": "How percentage markups combine.",
-   "exported": true
-  },
-  {
    "id": "py:shasmi.engine.markup.MarkupKind",
    "lang": "py",
    "kind": "class",
@@ -1503,7 +1491,7 @@
    "module": "shasmi.engine.markup",
    "file": "src/shasmi/engine/markup.py",
    "signature": "",
-   "doc": "All markup rules of a project and the basis they combine on.",
+   "doc": "All markup rules of a project.",
    "exported": true
   },
   {

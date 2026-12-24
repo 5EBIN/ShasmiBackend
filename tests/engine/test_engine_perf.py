@@ -20,7 +20,6 @@ from shasmi.engine import (
     Category,
     Item,
     LineType,
-    MarkupBasis,
     MarkupKind,
     MarkupRule,
     MarkupSchedule,
@@ -59,10 +58,9 @@ def _big(items_n: int = 40_000, lines_per: int = 10) -> tuple[Workbook, float]:
             Item(f"i{n}", f"B{n % 10}-{(n // 10) % 10}", D(n % 900 + 1), PricingMode.WORKSHEET, lines=lines)
         )
     sched = MarkupSchedule(
-        MarkupBasis.COMPOUND,
         (
             MarkupRule("oh", "OH", MarkupKind.PERCENT, D("7.5")),
-            MarkupRule("pr", "Profit", MarkupKind.PERCENT, D("5")),
+            MarkupRule("pr", "Profit", MarkupKind.PERCENT, D("5"), compound=True),
             MarkupRule("rk", "Risk", MarkupKind.PERCENT, D("2"), scope="B3", category=Category.S),
         ),
     )

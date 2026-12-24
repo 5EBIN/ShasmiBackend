@@ -17,7 +17,7 @@ from shasmi.engine.boq import (
 )
 from shasmi.engine.errors import CalcCode, CalcError, guarded
 from shasmi.engine.formula import compile_formula, evaluate, solve_variables
-from shasmi.engine.markup import MarkupBasis, MarkupKind, MarkupRule, MarkupSchedule
+from shasmi.engine.markup import MarkupKind, MarkupRule, MarkupSchedule
 from shasmi.engine.rates import Category, ComponentLine, FxTable, Resource, ResourceRate, resolve_rates
 from shasmi.engine.rounding import DEFAULT_POLICY, RoundingPolicy
 from shasmi.engine.workbook import Changes, Estimate, ItemResult, NodeTotal, Workbook
@@ -38,7 +38,6 @@ __all__ = [
     "ItemResult",
     "LineResult",
     "LineType",
-    "MarkupBasis",
     "MarkupKind",
     "MarkupRule",
     "MarkupSchedule",

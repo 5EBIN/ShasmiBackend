@@ -7,9 +7,10 @@ item), an optional cost category (M, L, P, S, O) and a kind:
   scope (item, then its parents, then the project), then an exact category over "all".
   That is how a bill or item overrides the project markup (RIB Candy: markup by item, trade,
   page range or resource type). Different labels all apply, in `sort_order`.
-  The basis is an explicit project choice: FLAT adds the percentages on net cost
-  (1 + a + b); COMPOUND applies each on the running total ((1 + a)(1 + b)), as a close-out
-  waterfall does. Nothing defaults silently.
+  Each rule has its own `compound` switch (Sebin, 25 Dec 2026, following Procore's
+  "Compounds All Above" and Sage's "include previous markups"): off, the percentage is taken on
+  net cost; on, it is taken on net cost plus every applied markup above it in `sort_order`.
+  6% overheads then 5% profit on 100: 111.00 with profit flat, 111.30 with profit compound.
 * LUMP_SUM: a fixed amount for its scope (and category, if set), spread over the items in scope
   pro rata to their net cost in that category, so it lands in the item rates and the bills.
   Lump sums are added after percentages and are not compounded.
@@ -29,7 +30,7 @@ from enum import StrEnum
 from shasmi.engine.errors import CalcCode, CalcError
 from shasmi.engine.rates import Category
 
-__all__ = ["MarkupBasis", "MarkupKind", "MarkupRule", "MarkupSchedule"]
+__all__ = ["MarkupKind", "MarkupRule", "MarkupSchedule"]
 
 _ONE = Decimal(1)
 _HUNDRED = Decimal(100)
@@ -40,13 +41,6 @@ class MarkupKind(StrEnum):
 
     PERCENT = "PERCENT"
     LUMP_SUM = "LUMP_SUM"
-
-
-class MarkupBasis(StrEnum):
-    """How percentage markups combine."""
-
-    FLAT = "FLAT"
-    COMPOUND = "COMPOUND"
 
 
 @dataclass(frozen=True, slots=True)
@@ -60,13 +54,13 @@ class MarkupRule:
     scope: str | None = None
     category: Category | None = None
     sort_order: int = 0
+    compound: bool = False  # take the % on net cost plus the markups above it
 
 
 @dataclass(frozen=True, slots=True)
 class MarkupSchedule:
-    """All markup rules of a project and the basis they combine on."""
+    """All markup rules of a project."""
 
-    basis: MarkupBasis
     rules: tuple[MarkupRule, ...] = ()
 
     def __post_init__(self) -> None:
@@ -111,9 +105,7 @@ class MarkupSchedule:
             if best is None or rank < best[0]:
                 chosen[rule.label] = (rank, rule)
         applied = sorted((rule for _, rule in chosen.values()), key=lambda r: (r.sort_order, r.label))
-        if self.basis is MarkupBasis.FLAT:
-            return _ONE + sum((r.value for r in applied), Decimal(0)) / _HUNDRED
-        out = _ONE
+        out = _ONE  # net cost plus the markups applied so far, per unit of net cost
         for rule in applied:
-            out *= _ONE + rule.value / _HUNDRED
+            out += (out if rule.compound else _ONE) * rule.value / _HUNDRED
         return out
