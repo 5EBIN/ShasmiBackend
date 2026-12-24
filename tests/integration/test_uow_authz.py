@@ -187,11 +187,6 @@ def test_unit_grant_holder_can_delegate_a_project_under_the_unit(world: World, r
             uow.require("ipc.prepare", uow.project(p_out))
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="needs the giver_holds() UNIT-over-project fix in the next migration "
-    "(SQL in project files shasmi/t2/giver_holds_unit_fix.sql); remove this mark when it lands",
-)
 def test_unit_grant_delegation_makes_the_project_visible_in_the_database(world: World, rt: Runtime) -> None:
     """Database side of the same rule: shasmi.giver_holds() must see the UNIT grant over the project."""
     world.user("head")
