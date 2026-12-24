@@ -1,43 +1,69 @@
-# Code registry generator (scripts/registry)
+# Code registry (track T3)
 
-Goal: one always-current map of every exported function, command, route, permission,
-table and module, so humans and agents search before writing new code.
+Goal: one always-current map of every function, class, method and route, so people and agents
+search before writing new code, and a check that fails when the map is stale or logic is copied.
 
-## Inputs
-- TypeScript: ts-morph (TS compiler API) over packages/* and apps/* using tsconfig paths.
-- Python (apps/ml): stdlib `ast` via `python -I scripts/registry_py.py`.
-- Why ts-morph and not tree-sitter + NetworkX for TS: tree-sitter is syntax-only, so a call
-  to `round()` can't be told apart from another `round()`; ts-morph resolves each call to its
-  declaration through the type checker. The graph is plain JSON; no NetworkX needed.
-- Drizzle schema objects (tables, columns, FKs).
-- Command registry (packages/contracts/commands/index.ts) and permission map.
-- dependency-cruiser JSON for module-level imports.
+## Use it
+- Regenerate: `python3 -I tools/registry/gen_registry.py` (writes the files below; commit them).
+- Search before you write: `python3 -I tools/registry/gen_registry.py find "round rate"`
+  (ranked `file:line qualname(signature) doc`, with callers).
+- Callers: `python3 -I tools/registry/gen_registry.py who-calls quantize` (name or qualname).
+- Check (CI): `python3 -I tools/registry/gen_registry.py --check --base origin/main`.
+- Rebase conflict in `docs/registry/*`: take either side, rerun the generator, commit.
 
-## Outputs (committed, regenerated in CI; CI fails if they differ)
-- docs/registry/registry.json — one record per symbol:
-  { id, kind: function|class|command|route|table|job|component, name, file, line,
-    signature, doc, exported, package, calls[], calledBy[], astHash, tokens }
-- docs/registry/CODE_REGISTRY.md — per package, one row per symbol:
-  | symbol | path:line | signature | 1-line responsibility | callers | callees |
-- docs/registry/graph.json — call graph + import graph (nodes, edges) for tools.
-- docs/registry/MODULES.md — Mermaid diagram of packages and allowed dependency direction.
-- docs/registry/TABLES.md, COMMANDS.md, PERMISSIONS.md, ROUTES.md.
+Stdlib only (`ast`, `json`, `hashlib`), run with `python -I` like the gates, so it needs no venv.
 
-## Instruction-bearing errors
-Every failure prints: the offending file:line, the existing symbol to reuse (with its path:line),
-and the exact command to re-run, e.g.
-  DUPLICATE packages/io/src/round.ts:12 roundRate() matches packages/engine/src/rounding.ts:40 roundTo().
-  Reuse roundTo() or add `// registry-allow-duplicate: <reason>`. Re-run: pnpm registry --check
+## Outputs (generated, committed; never edit by hand)
+- `docs/registry/registry.json`: one record per symbol, format in `registry.schema.json`:
+  `{id, lang, kind, name, qualname, module, file, line, signature, doc, exported, calls[],
+  called_by[], ast_hash, route?, allow_duplicate?}`. Call edges are in the records, so there is
+  no separate graph.json.
+- `docs/registry/CODE_REGISTRY.md`: routes table, then per module one row per symbol:
+  `| symbol | path:line | signature | 1-line doc | callers | calls |`.
+- Deterministic: sorted by file, line, qualname; no timestamps. `--check` compares bytes.
 
-## Duplicate detection (pnpm registry --check)
-1. Structural: normalise each function body's AST (rename identifiers to positional
-   placeholders, abstract literals, drop comments/types), hash it. Same hash in two places = error.
-2. Token clones: jscpd over the diff with a 40-token minimum = warning, 80+ = error.
-3. Near-duplicates by intent: trigram + token-set similarity on name + doc + parameter
-   types against the registry; score > 0.8 = warning in the PR with the candidate's file:line.
-4. Allow-list: `// registry-allow-duplicate: <reason>` on the second copy.
+## What is extracted (Python, `src/`)
+- Module-level functions and classes, methods of those classes, and route handlers anywhere
+  (decorators `@x.get/post/put/patch/delete/head/options/api_route/websocket("/path")`).
+- `exported`: no leading underscore and in `__all__` when the module defines one; methods follow
+  their class. The docstring's first line becomes `doc`.
+- Calls: each call in a body is resolved through the module's imports (aliases, relative imports,
+  package re-exports, `self.`/`cls.` methods) to a registry id. Unresolved calls (stdlib, third
+  party, dynamic) are dropped. A nested route's calls belong to the route, not its factory.
 
-## CLI
-- `pnpm registry` — regenerate everything. `pnpm registry --check` — fail if stale or duplicated.
-- `pnpm registry:find "round rate"` — ranked matches with file:line and callers.
-- `pnpm registry:who-calls <symbol>` / `registry:impact <symbol>` — callers and downstream from graph.json.
+## Checks
+1. STALE (error): `registry.json` or `CODE_REGISTRY.md` differs from a fresh run. The message names
+   symbols added/removed and the command to rerun.
+2. DUPLICATE (error): two function bodies with the same structural hash. The hash normalises the
+   args and body: identifiers become positional placeholders, literals become their type,
+   docstrings and annotations are dropped; attribute names and operators are kept, so
+   `x.rate` vs `x.cost` or `+` vs `-` differ. Stubs and bodies under 20 AST nodes are skipped.
+3. NEAR (warning, does not fail): a function new since `--base` (or since the file being
+   overwritten) scores > 0.8 against an existing one on 0.5 name trigrams + 0.3 doc words +
+   0.2 parameter names. Same-name methods on different classes are skipped (interface + fake).
+4. Allow-list: `# registry-allow-duplicate: <reason>` on the def line or the line above it (or
+   above its decorators) silences 2 and 3 for that symbol. The reason is recorded in the registry.
+
+Every message gives the offending `file:line`, the existing symbol to reuse with its `file:line`,
+and the command to rerun, e.g.
+
+    DUPLICATE src/shasmi/io/round.py:12 shasmi.io.round.round_rate() has the same body as
+      src/shasmi/engine/rounding.py:40 shasmi.engine.rounding.round_to().
+      Reuse round_to() or put `# registry-allow-duplicate: <reason>` above round_rate.
+
+Method follows standard clone detection: structural (type-2) clones found by hashing the AST with
+identifiers and literals abstracted (Baxter et al., "Clone Detection Using Abstract Syntax Trees",
+ICSM 1998), with a minimum size so trivial getters are not flagged, as jscpd and PMD CPD do with
+their minimum token counts.
+
+## Frontend (shasmi repo, later)
+The TypeScript extractor uses ts-morph (the TS compiler API resolves each call to its declaration;
+tree-sitter is syntax-only). It emits records in the same schema with `lang: "ts"` and kinds such
+as `component`, and runs the same checks. The shared contract is `registry.schema.json`: keep both
+repos on `format: 1` and bump it in both when a field changes.
+
+## Not yet
+- Token clones over a diff (jscpd-style, 40-token warning, 80 error).
+- Tables, commands and permissions sections (from migrations and the authz catalogue).
+- `make registry`, `make registry-find`, and `--check` inside `make check`: protected Makefile
+  change, sent on a review branch.
