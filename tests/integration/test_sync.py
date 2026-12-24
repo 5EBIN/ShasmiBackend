@@ -184,3 +184,30 @@ def test_revoked_device_cannot_upload(rt: Runtime, env: tuple[World, uuid.UUID, 
     with pytest.raises(ShasmiError) as e:
         upload(rt, d.caller(w), BUS, package(w, p, d, lease.id, commands(w, p, d, ["X"])))
     assert e.value.problem_type is ProblemType.AUTHN_REQUIRED
+
+
+def test_receipt_commits_with_the_command(
+    rt: Runtime, env: tuple[World, uuid.UUID, Dev], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Crash window: if writing the receipt fails, the command rolls back too; the retry applies it once."""
+    w, p, d = env
+    lease = take(rt, w, p, d)
+    data = package(w, p, d, lease.id, commands(w, p, d, ["A"]))
+
+    def crash(*_: object) -> None:
+        raise RuntimeError("worker died between handler and receipt")
+
+    with monkeypatch.context() as m:
+        m.setattr(repo, "device_ack", crash)
+        with pytest.raises(RuntimeError):
+            upload(rt, d.caller(w), BUS, data)
+    assert project(w, p) == ("S1", 1)  # nothing applied without its receipt
+    with w.admin.connect() as c:
+        n = c.execute(
+            text("SELECT count(*) FROM shasmi.sync_receipts WHERE device_id = :d"), {"d": d.id}
+        ).scalar()
+    assert n == 0
+    res = upload(rt, d.caller(w), BUS, data)
+    assert [r.outcome for r in res.receipts] == ["APPLIED"]
+    assert project(w, p) == ("A", 2)
+    assert upload(rt, d.caller(w), BUS, data).receipts == res.receipts

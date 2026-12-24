@@ -5827,6 +5827,18 @@
    "exported": false
   },
   {
+   "id": "py:shasmi.sync.replay._applied",
+   "lang": "py",
+   "kind": "function",
+   "name": "_applied",
+   "qualname": "shasmi.sync.replay._applied",
+   "module": "shasmi.sync.replay",
+   "file": "src/shasmi/sync/replay.py",
+   "signature": "(out: BusOutcome) -> dict[str, Any]",
+   "doc": "",
+   "exported": false
+  },
+  {
    "id": "py:shasmi.sync.replay._problem",
    "lang": "py",
    "kind": "function",
@@ -5847,7 +5859,7 @@
    "module": "shasmi.sync.replay",
    "file": "src/shasmi/sync/replay.py",
    "signature": "(up: _Upload, cmd: Command, outcome: Outcome, result: Mapping[str, Any]) -> Receipt",
-   "doc": "Write the receipt (and quarantine entry when not applied); return what is stored.",
+   "doc": "Write a receipt in its own transaction and return what is stored.",
    "exported": false
   },
   {
@@ -5872,6 +5884,18 @@
    "file": "src/shasmi/sync/replay.py",
    "signature": "(uow: UnitOfWork, data: bytes) -> tuple[Package, bool]",
    "doc": "Read the package with the device's key; returns it and whether its lease is live.",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.sync.replay._write",
+   "lang": "py",
+   "kind": "function",
+   "name": "_write",
+   "qualname": "shasmi.sync.replay._write",
+   "module": "shasmi.sync.replay",
+   "file": "src/shasmi/sync/replay.py",
+   "signature": "(uow: UnitOfWork, device: UUID, cmd: Command, outcome: Outcome, result: Mapping[str, Any]) -> None",
+   "doc": "Receipt (and quarantine entry when not applied) plus the device ack, in the given transaction.",
    "exported": false
   },
   {

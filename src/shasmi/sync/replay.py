@@ -8,10 +8,10 @@ checkout lease held by this device. Then each command, in local_seq order:
     sync_quarantine for the user, and every later command in the package is held back with them,
     because later commands may build on the one that failed. Nothing merges silently.
 
-Atomicity: each dispatch carries the Idempotency-Key `sync:<device>:<client_command_id>`, so a crash
-between the command's commit and its receipt replays the stored response (within the key's 24 h) instead
-of applying twice. The receipt is written in the next transaction. Writing it inside the command's own
-transaction needs a hook on CommandBus.dispatch (requested from T2); then the 24 h window goes away.
+Atomicity: an APPLIED receipt is written by the bus's after-apply hook, inside the command's own
+transaction, so the command and its receipt commit or roll back together. Refusals roll the command back,
+so their receipt and quarantine entry go in a transaction of their own. The Idempotency-Key
+`sync:<device>:<client_command_id>` still stops two concurrent uploads from running the same command.
 """
 
 from __future__ import annotations
@@ -24,7 +24,8 @@ from uuid import UUID
 from shasmi.adapters.sync import repo
 from shasmi.core.canon import canon_value
 from shasmi.core.problems import ProblemType, ShasmiError
-from shasmi.platform.bus import CommandBus, IdempotentRequest
+from shasmi.platform.bus import CommandBus, DispatchOptions, IdempotentRequest
+from shasmi.platform.bus import Outcome as BusOutcome
 from shasmi.platform.envelope import Command
 from shasmi.platform.idempotency import request_hash
 from shasmi.platform.ids import new_id
@@ -98,28 +99,37 @@ class _Upload:
     device: UUID
 
 
-def _record(up: _Upload, cmd: Command, outcome: Outcome, result: Mapping[str, Any]) -> Receipt:
-    """Write the receipt (and quarantine entry when not applied); return what is stored."""
+def _write(uow: UnitOfWork, device: UUID, cmd: Command, outcome: Outcome, result: Mapping[str, Any]) -> None:
+    """Receipt (and quarantine entry when not applied) plus the device ack, in the given transaction."""
+    org, now, seq = uow.caller.org_id, uow.now(), int(cmd.local_seq or 0)
+    row = {"org": org, "device": device, "ccid": cmd.client_command_id, "seq": seq,
+           "outcome": outcome, "rev": None, "result": dict(result), "at": now}  # fmt: skip
+    if repo.receipt_put(uow.session, row):
+        if outcome != "APPLIED":
+            repo.quarantine_put(
+                uow.session,
+                {"id": new_id(), "org": org, "device": device, "ccid": cmd.client_command_id,
+                 "command": cmd.model_dump(), "reason": str(result.get("reason", outcome)), "at": now},
+            )  # fmt: skip
+        repo.device_ack(uow.session, org, device, seq)
 
-    device = up.device
+
+def _record(up: _Upload, cmd: Command, outcome: Outcome, result: Mapping[str, Any]) -> Receipt:
+    """Write a receipt in its own transaction and return what is stored."""
 
     def run(uow: UnitOfWork) -> Receipt:
-        org, now, seq = uow.caller.org_id, uow.now(), int(cmd.local_seq or 0)
-        row = {"org": org, "device": device, "ccid": cmd.client_command_id, "seq": seq,
-               "outcome": outcome, "rev": None, "result": dict(result), "at": now}  # fmt: skip
-        if repo.receipt_put(uow.session, row):
-            if outcome != "APPLIED":
-                repo.quarantine_put(
-                    uow.session,
-                    {"id": new_id(), "org": org, "device": device, "ccid": cmd.client_command_id,
-                     "command": cmd.model_dump(), "reason": str(result.get("reason", outcome)), "at": now},
-                )  # fmt: skip
-            repo.device_ack(uow.session, org, device, seq)
-        stored = _stored(uow, device, cmd)
+        _write(uow, up.device, cmd, outcome, result)
+        stored = _stored(uow, up.device, cmd)
         assert stored is not None  # written above or by a concurrent upload
         return stored
 
     return transaction(up.rt, up.caller, run, commit=True)
+
+
+def _applied(out: BusOutcome) -> dict[str, Any]:
+    body = canon_value({"status": out.status_code, "body": out.body})
+    assert isinstance(body, dict)
+    return body
 
 
 def _problem(e: ShasmiError) -> dict[str, Any]:
@@ -146,8 +156,13 @@ def upload(rt: Runtime, caller: Caller, bus: CommandBus, data: bytes) -> UploadR
             continue
         key = f"sync:{device}:{cmd.client_command_id}"
         idem = IdempotentRequest(key, request_hash("POST", "/v1/sync/replay", cmd.model_dump()))
+
+        def after(uow: UnitOfWork, out: BusOutcome, c: Command = cmd) -> None:
+            _write(uow, device, c, "APPLIED", _applied(out))
+
+        opts = DispatchOptions(idem=idem, after=after)
         try:
-            out = bus.dispatch(rt, replay_caller, cmd, idem)
+            out = bus.dispatch_with(rt, replay_caller, cmd, opts)
         except ShasmiError as e:
             if e.problem_type is ProblemType.IDEMPOTENCY_IN_PROGRESS:
                 raise  # another upload of this device is replaying the same command right now
@@ -155,6 +170,8 @@ def upload(rt: Runtime, caller: Caller, bus: CommandBus, data: bytes) -> UploadR
             receipts.append(_record(up, cmd, outcome, _problem(e)))
             held = "after_conflict"
             continue
-        body = canon_value({"status": out.status_code, "body": out.body})
-        receipts.append(_record(up, cmd, "APPLIED", body))  # type: ignore[arg-type]
+        if out.replayed:  # applied by an earlier upload whose receipt was never written
+            receipts.append(_record(up, cmd, "APPLIED", _applied(out)))
+        else:  # `after` wrote this receipt in the command's own transaction
+            receipts.append(Receipt(cmd.client_command_id, int(cmd.local_seq or 0), "APPLIED", _applied(out)))
     return UploadResult(pkg.sha256, tuple(receipts))
