@@ -1,0 +1,36 @@
+{
+ "app_version": "1.0.0",
+ "attachments": [
+  {
+   "id": "00000000-0000-0000-0000-000000000010",
+   "sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+   "size": 1024
+  }
+ ],
+ "base_rev": 10,
+ "checkout_id": "00000000-0000-0000-0000-00000000000f",
+ "command_schema_version": 1,
+ "created_at_device": "2026-12-24T12:00:00.000000Z",
+ "device_chain_head": "abababababababababababababababababababababababababababababababab",
+ "device_id": "00000000-0000-0000-0000-00000000000c",
+ "displayed_totals": {
+  "net": "41220450.00"
+ },
+ "engine_version": "1.0.0",
+ "format_version": 1,
+ "local_seq_from": 1,
+ "local_seq_to": 3,
+ "ops_count": 3,
+ "ops_sha256": "c67d7d52591f92063b6bf6b8d8ddee3789ef48cca217b47929fe3b477456320d",
+ "org_id": "00000000-0000-0000-0000-00000000000a",
+ "package_id": "00000000-0000-0000-0000-00000000000e",
+ "prev_package_sha256": null,
+ "project_id": "00000000-0000-0000-0000-00000000000b",
+ "schema_version": "0.6",
+ "signature": {
+  "alg": "Ed25519",
+  "key_id": "00000000-0000-0000-0000-00000000000c",
+  "value": "64d00fefe3034a6b03315abe1fe4aa990d6d68f59ace1935d5e0ac4f261246e5d3bd2e081018c6d0df297a8781b7fc978b117033ce9ba4b2c021e11af0b2eb0c"
+ },
+ "user_id": "00000000-0000-0000-0000-00000000000d"
+}
