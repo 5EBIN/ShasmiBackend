@@ -45,6 +45,8 @@ gates:
 	python3 -I $(GATES)/allow_expiry.py .
 	python3 -I $(GATES)/run_db_gate.py --selftest
 	python3 -I $(GATES)/allow_expiry.py --selftest
+	python3 -I $(GATES)/stack_gate.py --selftest
+	python3 -I $(GATES)/ci_gate.py --selftest
 
 # Needs SHASMI_TEST_DSN (libpq conninfo, superuser on a throwaway Postgres 16 with pgvector).
 # CI runs it in the db job; locally point it at a scratch cluster, never at a real database.

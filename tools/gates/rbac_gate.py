@@ -18,8 +18,9 @@ def allowed(root):
     f = pathlib.Path(root, "tools", "gate-allow.txt"); out = set()
     if f.exists():
         for line in f.read_text().splitlines():
-            p = line.split(None, 2)
-            if len(p) >= 3 and p[0].startswith(("RB-", "RD-")): out.add((p[0], p[1]))
+            body, _, reason = line.partition("#")
+            p = body.split()
+            if len(p) >= 2 and reason.strip() and p[0].startswith(("RB-", "RD-")): out.add((p[0], p[1]))
     return out
 
 def walk(root, exts, skip=("node_modules", ".git", "scratch", ".venv", "dist", "build", "tests")):

@@ -21,18 +21,29 @@ OWNERS = {  # glob of the one module allowed to do the thing
 ROUTE = {"get", "post", "put", "patch", "delete"}
 SECRET = re.compile(r"(token|authorization|password|passwd|secret|api_?key|cookie|email|phone|rate|amount|jwt)", re.I)
 
+def glob_match(r, g):
+    """Waiver glob: '*' and '?' stay inside one folder, '**' crosses folders (fnmatch's '*' crosses '/')."""
+    rx = "".join(".*" if t == "**" else "[^/]*" if t == "*" else "[^/]" if t == "?" else re.escape(t)
+                 for t in re.split(r"(\*\*|\*|\?)", g) if t)
+    return re.fullmatch(rx, r.replace("\\", "/")) is not None
+
 allow, viol = [], []
 af = ROOT / "tools" / "gate-allow.txt"
 if af.exists():
-    for ln in af.read_text().splitlines():
-        p = ln.split("#")[0].split()
+    for n, raw in enumerate(af.read_text().splitlines(), 1):
+        body, _, reason = raw.partition("#")
+        p = body.split()
         if len(p) >= 2:
+            if not reason.strip():  # a waiver needs a reason; without one it is refused, not applied
+                if re.fullmatch(r"BK\d+", p[0]):
+                    viol.append(f"WAIVER  tools/gate-allow.txt:{n}  waiver without '# reason': {raw.strip()}")
+                continue
             allow.append((p[0], p[1]))
 
 def rel(p): return str(p.relative_to(ROOT)) if str(p).startswith(str(ROOT)) else str(p)
 def bad(cid, f, node, msg):
     r = rel(f)
-    if any(c == cid and fnmatch.fnmatch(r, g) for c, g in allow):
+    if any(c == cid and glob_match(r, g) for c, g in allow):
         return
     viol.append(f"{cid}  {r}:{getattr(node, 'lineno', 0)}  {msg}")
 def owns(f, key): return fnmatch.fnmatch("/" + rel(f), OWNERS[key])

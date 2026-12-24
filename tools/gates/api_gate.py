@@ -258,16 +258,27 @@ def diff(new_path, base_dir, oasdiff):
             fallback_diff(old, new, f)
 
 
+def glob_match(r, g):
+    """Waiver glob: '*' and '?' stay inside one folder, '**' crosses folders (fnmatch's '*' crosses '/')."""
+    rx = "".join(".*" if t == "**" else "[^/]*" if t == "*" else "[^/]" if t == "?" else re.escape(t)
+                 for t in re.split(r"(\*\*|\*|\?)", g) if t)
+    return re.fullmatch(rx, r.replace("\\", "/")) is not None
+
 def apply_allow(path):
     if not path or not os.path.exists(path):
         return findings
     rules = []
-    for line in open(path):
-        line = line.split("#")[0].strip()
-        if line:
-            rid, glob = line.split(None, 1)
-            rules.append((rid, glob.strip()))
-    return [f for f in findings if not any(f[0] == r and fnmatch.fnmatch(f[1], g) for r, g in rules)]
+    refused = []
+    for n, raw in enumerate(open(path), 1):
+        body, _, reason = raw.partition("#")
+        parts = body.split(None, 1)
+        if len(parts) < 2 or not re.fullmatch(r"C\d+", parts[0]):
+            continue
+        if not reason.strip():  # a waiver needs a reason; without one it is refused, not applied
+            refused.append(("WAIVER", f"{path}:{n}", f"waiver without '# reason': {raw.strip()}"))
+            continue
+        rules.append((parts[0], parts[1].strip()))
+    return refused + [f for f in findings if not any(f[0] == r and glob_match(f[1], g) for r, g in rules)]
 
 
 def main():
