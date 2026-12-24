@@ -2755,6 +2755,30 @@
    "exported": true
   },
   {
+   "id": "py:shasmi.platform.authz.fields.redact",
+   "lang": "py",
+   "kind": "function",
+   "name": "redact",
+   "qualname": "shasmi.platform.authz.fields.redact",
+   "module": "shasmi.platform.authz.fields",
+   "file": "src/shasmi/platform/authz/fields.py",
+   "signature": "(row: Mapping[str, Any], classes: Mapping[str, str], allowed: frozenset[str]) -> dict[str, Any]",
+   "doc": "Copy of `row` without the columns whose class (in `classes`) is not in `allowed`.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.platform.authz.fields.redact_rows",
+   "lang": "py",
+   "kind": "function",
+   "name": "redact_rows",
+   "qualname": "shasmi.platform.authz.fields.redact_rows",
+   "module": "shasmi.platform.authz.fields",
+   "file": "src/shasmi/platform/authz/fields.py",
+   "signature": "(rows: Iterable[Mapping[str, Any]], classes: Mapping[str, str], allowed: frozenset[str]) -> list[dict[str, Any]]",
+   "doc": "redact() for many rows.",
+   "exported": true
+  },
+  {
    "id": "py:shasmi.platform.authz.grants.Grant",
    "lang": "py",
    "kind": "class",
@@ -3472,6 +3496,42 @@
    "file": "src/shasmi/platform/jobs.py",
    "signature": "(uow: UnitOfWork, job: Job, permission: str, work: Callable[[UnitOfWork, Job], str | None], retry_in: timedelta=timedelta(minutes=1)) -> str",
    "doc": "Re-check `permission`, run `work` (returns an optional result storage key) and record the end state.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.platform.offline_grace.GraceState",
+   "lang": "py",
+   "kind": "class",
+   "name": "GraceState",
+   "qualname": "shasmi.platform.offline_grace.GraceState",
+   "module": "shasmi.platform.offline_grace",
+   "file": "src/shasmi/platform/offline_grace.py",
+   "signature": "",
+   "doc": "What the device stores beside its signed grace token.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.platform.offline_grace.check_offline",
+   "lang": "py",
+   "kind": "function",
+   "name": "check_offline",
+   "qualname": "shasmi.platform.offline_grace.check_offline",
+   "module": "shasmi.platform.offline_grace",
+   "file": "src/shasmi/platform/offline_grace.py",
+   "signature": "(state: GraceState, now: datetime) -> GraceState",
+   "doc": "Allow offline use or raise; returns the state with last_seen_max moved forward.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.platform.offline_grace.grace_until",
+   "lang": "py",
+   "kind": "function",
+   "name": "grace_until",
+   "qualname": "shasmi.platform.offline_grace.grace_until",
+   "module": "shasmi.platform.offline_grace",
+   "file": "src/shasmi/platform/offline_grace.py",
+   "signature": "(last_online: datetime, offline_grace_days: int) -> datetime",
+   "doc": "End of the offline window the cloud signs (0 days = no offline use).",
    "exported": true
   },
   {
