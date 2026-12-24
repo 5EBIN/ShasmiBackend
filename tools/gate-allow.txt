@@ -11,3 +11,6 @@ OP05 tools/gates/*  # gate source quotes the hash-column pattern it detects
 # Temporary: T8 (CI and ops) writes these in Sprint 1. Remove each line when its file lands.
 OP07 docs/runbooks/*.md  # TEMPORARY until T8 writes the six runbooks
 OP11 docs/data-map.yaml  # TEMPORARY until T8 writes the PII data map
+OP01 tools/gates/*  # gate source quotes the pattern it detects (self-test fixtures)
+OP02 tools/gates/*  # gate source quotes the pattern it detects (self-test fixtures)
+OP10 tools/gates/*  # gate source quotes the pattern it detects (self-test fixtures)
