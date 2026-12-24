@@ -81,3 +81,6 @@ Commands: `make check` (ruff, mypy --strict, pytest both profiles, vitest, tsc, 
 - Read them for ideas only. Never copy, paste, translate or adapt their code, schemas or tests into Shasmi.
 - Never install, build or run anything from `scratch/`.
 - Work from `docs/reference-study.md` (behaviour in our own words + file paths), then write and test our own code.
+
+## Commits and PRs
+- Commit as the repo's configured identity (Sebin Shaiju <sebinshaiju77@gmail.com>). No Co-Authored-By, "Generated with" or any AI/Claude attribution in commits, PR titles or PR bodies. No AI accounts or apps added as collaborators.
