@@ -13,6 +13,10 @@ dependencies = [
   "uvicorn>=0.32",
 ]
 
+[tool.uv]
+required-version = ">=0.9"
+exclude-newer = "7 days"  # cooldown: new releases wait a week before they can be locked
+
 [dependency-groups]
 dev = ["pytest>=8", "hypothesis>=6", "ruff>=0.8", "mypy>=1.13", "pip-audit>=2.7", "httpx>=0.28"]
 
@@ -25,7 +29,7 @@ filterwarnings = ["error", "ignore:Using `httpx` with `starlette.testclient` is 
 [tool.ruff]
 line-length = 110
 target-version = "py313"
-src = ["src", "tests"]
+src = ["src", "tests", "tools"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "S", "PL", "RUF", "DTZ"]
