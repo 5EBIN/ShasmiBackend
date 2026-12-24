@@ -60,6 +60,7 @@ class Kind(StrEnum):
     FACTOR = "d_factor"  # > 0
     RATIO = "d_ratio"  # 0..1
     VALUE = "d_value"  # markup rule value, signed
+    SIGNED_PCT = "d_signed_pct"  # PC/daywork addition, may be negative, above -100
 
     @property
     def spec(self) -> _Spec:
@@ -77,6 +78,7 @@ _SPECS: dict[Kind, _Spec] = {
     Kind.FACTOR: _Spec(14, 8, _Z, None, min_exclusive=True),
     Kind.RATIO: _Spec(10, 8, _Z, _ONE),
     Kind.VALUE: _Spec(20, 8, None, None),
+    Kind.SIGNED_PCT: _Spec(9, 4, Decimal(-100), None, min_exclusive=True),
 }
 
 _MAX_TEXT = 64  # longer input is rejected before parsing

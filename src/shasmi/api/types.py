@@ -13,7 +13,7 @@ from pydantic import BaseModel, BeforeValidator, ConfigDict, PlainSerializer, Wi
 
 from shasmi.core.money import Kind, NumberError, check
 
-__all__ = ["Amount", "Coeff", "Factor", "Pct", "Qty", "Rate", "Ratio", "StrictModel", "Value"]
+__all__ = ["Amount", "Coeff", "Factor", "Pct", "Qty", "Rate", "Ratio", "SignedPct", "StrictModel", "Value"]
 
 
 class StrictModel(BaseModel):
@@ -62,3 +62,4 @@ Pct = _exact(Kind.PCT)
 Factor = _exact(Kind.FACTOR)
 Ratio = _exact(Kind.RATIO)
 Value = _exact(Kind.VALUE)
+SignedPct = _exact(Kind.SIGNED_PCT)

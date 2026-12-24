@@ -50,3 +50,9 @@ def test_engine_context_traps() -> None:
 @given(st.decimals(min_value=-(10**12), max_value=10**12, places=4, allow_nan=False, allow_infinity=False))
 def test_amount_roundtrip(value: Decimal) -> None:
     assert check(Kind.AMOUNT, format(value, "f")) == value
+
+
+def test_signed_pct() -> None:
+    assert check(Kind.SIGNED_PCT, "-12.5") == Decimal("-12.5")
+    with pytest.raises(NumberError):
+        check(Kind.SIGNED_PCT, "-100")
