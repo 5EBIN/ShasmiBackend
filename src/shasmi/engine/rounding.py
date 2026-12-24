@@ -13,7 +13,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from decimal import Decimal
 
-from shasmi.core.money import Kind, NumberError, RoundingMode, quantize
+from shasmi.core.money import ENGINE_CTX, Kind, NumberError, RoundingMode
 
 __all__ = ["DEFAULT_POLICY", "RoundingPolicy"]
 
@@ -36,11 +36,11 @@ class RoundingPolicy:
 
     def rate(self, value: Decimal) -> Decimal:
         """Round a unit rate to the policy's rate places."""
-        return quantize(value, self.rate_dp, self.mode)
+        return _quantize(value, self.rate_dp, self.mode)
 
     def amount(self, value: Decimal) -> Decimal:
         """Round an amount to the policy's amount places."""
-        return quantize(value, self.amount_dp, self.mode)
+        return _quantize(value, self.amount_dp, self.mode)
 
     def extend(self, qty: Decimal, rate: Decimal) -> Decimal:
         """Amount for qty x rate; the rate is rounded first when the policy says so."""
@@ -49,7 +49,17 @@ class RoundingPolicy:
 
     def cache(self, kind: Kind, value: Decimal) -> Decimal:
         """Round an exact engine value to a database kind's scale for a cache column."""
-        return quantize(value, kind.spec.scale, self.mode)
+        return _quantize(value, kind.spec.scale, self.mode)
 
 
 DEFAULT_POLICY = RoundingPolicy()
+
+_STEPS = tuple(Decimal(1).scaleb(-places) for places in range(11))
+
+
+def _quantize(value: Decimal, places: int, mode: RoundingMode) -> Decimal:
+    # Not core.money.quantize: that one re-validates through D(), which refuses the 40+ decimal
+    # places an exact engine division carries (12000 / 560). The mode is always explicit (BK3).
+    if not value.is_finite():
+        raise NumberError("NaN and infinity are not allowed")
+    return value.quantize(_STEPS[places], rounding=mode.value, context=ENGINE_CTX)

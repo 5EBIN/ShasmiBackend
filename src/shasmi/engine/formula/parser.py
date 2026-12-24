@@ -79,15 +79,13 @@ class Formula:
     source: str
     program: tuple[Step, ...]
     names: frozenset[str]
+    constant: Decimal | None = None  # set when the program is one number
 
-    @property
-    def constant(self) -> Decimal | None:
-        """The value if the formula is a plain number, else None."""
-        if len(self.program) == 1 and self.program[0].op is Op.NUM:
-            value = self.program[0].value
-            assert isinstance(value, Decimal)
-            return value
-        return None
+    @staticmethod
+    def build(source: str, program: tuple[Step, ...], names: frozenset[str]) -> Formula:
+        """Make a Formula, recording its value when the program is a single number."""
+        value = program[0].value if len(program) == 1 and program[0].op is Op.NUM else None
+        return Formula(source, program, names, value if isinstance(value, Decimal) else None)
 
 
 _BINARY: Final = {"+": (Op.ADD, 1), "-": (Op.SUB, 1), "*": (Op.MUL, 2), "/": (Op.DIV, 2), "^": (Op.POW, 4)}
@@ -194,7 +192,7 @@ class _Parser:
             if isinstance(top, _Frame):
                 raise _syntax("unclosed '('", top.pos)
             self.out.append(Step(top[0], top[2]))
-        return Formula(self.source, tuple(self.out), frozenset(self.names))
+        return Formula.build(self.source, tuple(self.out), frozenset(self.names))
 
     def _open(self, pos: int, fn: str | None) -> None:
         self.depth += 1
@@ -275,4 +273,15 @@ class _Parser:
 @lru_cache(maxsize=65536)
 def compile_formula(source: str) -> Formula:
     """Parse a formula (cached by its text). Raises CalcError with the offending position."""
-    return _Parser(source).run()
+    formula = _Parser(source).run()
+    if formula.names or formula.constant is not None:
+        return formula
+    # fold a formula with no names to its value; if folding fails, keep it so that evaluation
+    # raises with the token position
+    from shasmi.engine.formula.evaluator import evaluate  # noqa: PLC0415 - avoids an import cycle
+
+    try:
+        value = evaluate(formula)
+    except CalcError:
+        return formula
+    return Formula.build(source, (Step(Op.NUM, 0, value),), frozenset())

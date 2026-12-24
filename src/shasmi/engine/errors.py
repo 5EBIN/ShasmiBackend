@@ -9,13 +9,13 @@ from __future__ import annotations
 
 import decimal
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import AbstractContextManager, contextmanager, nullcontext
 from enum import StrEnum
 
-from shasmi.core.money import NumberError, engine_context
+from shasmi.core.money import ENGINE_CTX, NumberError, engine_context
 from shasmi.core.problems import ProblemType, ShasmiError
 
-__all__ = ["CalcCode", "CalcError", "guarded"]
+__all__ = ["CalcCode", "CalcError", "engine_ctx", "guarded"]
 
 
 class CalcCode(StrEnum):
@@ -46,11 +46,27 @@ class CalcError(ShasmiError):
         self.subject = subject  # the line, resource or item the error belongs to
 
 
+_TRAPS = (decimal.InvalidOperation, decimal.DivisionByZero, decimal.Overflow)
+
+
+def _inside() -> bool:
+    ctx = decimal.getcontext()
+    if ctx.prec != ENGINE_CTX.prec or ctx.Emax != ENGINE_CTX.Emax or ctx.Emin != ENGINE_CTX.Emin:
+        return False
+    traps = ctx.traps
+    return bool(traps[_TRAPS[0]] and traps[_TRAPS[1]] and traps[_TRAPS[2]])
+
+
+def engine_ctx() -> AbstractContextManager[object]:
+    """ENGINE_CTX for a block; a no-op when the caller is already inside it (nested entry points)."""
+    return nullcontext() if _inside() else engine_context()
+
+
 @contextmanager
 def guarded(subject: str | None = None) -> Iterator[None]:
     """Run a block under ENGINE_CTX and turn Decimal traps into CalcError."""
     try:
-        with engine_context():
+        with engine_ctx():
             yield
     except CalcError:
         raise
