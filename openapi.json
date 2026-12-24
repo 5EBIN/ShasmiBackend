@@ -1,4 +1,1135 @@
 {
+  "components": {
+    "schemas": {
+      "ChangedItem": {
+        "additionalProperties": false,
+        "description": "An item whose price moved.",
+        "properties": {
+          "buildup_rate": {
+            "anyOf": [
+              {
+                "format": "decimal",
+                "pattern": "^-?\\d+(\\.\\d+)?$",
+                "type": "string",
+                "x-kind": "d_rate",
+                "x-precision": 20,
+                "x-scale": 8
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buildup Rate"
+          },
+          "flags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Flags",
+            "type": "array"
+          },
+          "gross_total": {
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Gross Total",
+            "type": "string",
+            "x-kind": "d_amount",
+            "x-precision": 20,
+            "x-scale": 4
+          },
+          "gross_unit_rate": {
+            "anyOf": [
+              {
+                "format": "decimal",
+                "pattern": "^-?\\d+(\\.\\d+)?$",
+                "type": "string",
+                "x-kind": "d_rate",
+                "x-precision": 20,
+                "x-scale": 8
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gross Unit Rate"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "lump_sum_variance": {
+            "anyOf": [
+              {
+                "format": "decimal",
+                "pattern": "^-?\\d+(\\.\\d+)?$",
+                "type": "string",
+                "x-kind": "d_amount",
+                "x-precision": 20,
+                "x-scale": 4
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lump Sum Variance"
+          },
+          "net_total": {
+            "anyOf": [
+              {
+                "format": "decimal",
+                "pattern": "^-?\\d+(\\.\\d+)?$",
+                "type": "string",
+                "x-kind": "d_amount",
+                "x-precision": 20,
+                "x-scale": 4
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Net Total"
+          },
+          "net_unit_rate": {
+            "anyOf": [
+              {
+                "format": "decimal",
+                "pattern": "^-?\\d+(\\.\\d+)?$",
+                "type": "string",
+                "x-kind": "d_rate",
+                "x-precision": 20,
+                "x-scale": 8
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Net Unit Rate"
+          }
+        },
+        "required": [
+          "id",
+          "gross_unit_rate",
+          "gross_total",
+          "flags"
+        ],
+        "title": "ChangedItem",
+        "type": "object"
+      },
+      "ChangedNode": {
+        "additionalProperties": false,
+        "description": "A bill or level whose totals moved.",
+        "properties": {
+          "gross_total": {
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Gross Total",
+            "type": "string",
+            "x-kind": "d_amount",
+            "x-precision": 20,
+            "x-scale": 4
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "net_total": {
+            "anyOf": [
+              {
+                "format": "decimal",
+                "pattern": "^-?\\d+(\\.\\d+)?$",
+                "type": "string",
+                "x-kind": "d_amount",
+                "x-precision": 20,
+                "x-scale": 4
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Net Total"
+          }
+        },
+        "required": [
+          "id",
+          "gross_total"
+        ],
+        "title": "ChangedNode",
+        "type": "object"
+      },
+      "Changes": {
+        "additionalProperties": false,
+        "description": "What a command changed in the price. `refetch` is true when too many items moved to list.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ChangedItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/ChangedNode"
+            },
+            "title": "Nodes",
+            "type": "array"
+          },
+          "refetch": {
+            "title": "Refetch",
+            "type": "boolean"
+          },
+          "tender": {
+            "$ref": "#/components/schemas/Tender"
+          },
+          "unallocated_lumps": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/UnallocatedLump"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unallocated Lumps"
+          }
+        },
+        "required": [
+          "items",
+          "nodes",
+          "tender",
+          "refetch"
+        ],
+        "title": "Changes",
+        "type": "object"
+      },
+      "FxChanged": {
+        "additionalProperties": false,
+        "description": "An exchange rate after a change, and what that did to the price.",
+        "properties": {
+          "changes": {
+            "$ref": "#/components/schemas/Changes"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FxRate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rev": {
+            "title": "Rev",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rev",
+          "changes"
+        ],
+        "title": "FxChanged",
+        "type": "object"
+      },
+      "FxRate": {
+        "additionalProperties": false,
+        "description": "An exchange rate.",
+        "properties": {
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "rate": {
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Rate",
+            "type": "string",
+            "x-kind": "d_factor",
+            "x-precision": 14,
+            "x-scale": 8
+          },
+          "rate_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate Date"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "currency",
+          "rate",
+          "rate_date",
+          "source",
+          "version"
+        ],
+        "title": "FxRate",
+        "type": "object"
+      },
+      "FxRateCreate": {
+        "additionalProperties": false,
+        "description": "An exchange rate into the project currency: 1 `currency` = `rate` project currency.",
+        "properties": {
+          "currency": {
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency",
+            "type": "string"
+          },
+          "rate": {
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Rate",
+            "type": "string",
+            "x-kind": "d_factor",
+            "x-precision": 14,
+            "x-scale": 8
+          },
+          "rate_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate Date"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          }
+        },
+        "required": [
+          "currency",
+          "rate"
+        ],
+        "title": "FxRateCreate",
+        "type": "object"
+      },
+      "FxRateList": {
+        "additionalProperties": false,
+        "description": "A project's exchange rates (a handful per project, so not paged).",
+        "properties": {
+          "rates": {
+            "items": {
+              "$ref": "#/components/schemas/FxRate"
+            },
+            "title": "Rates",
+            "type": "array"
+          }
+        },
+        "required": [
+          "rates"
+        ],
+        "title": "FxRateList",
+        "type": "object"
+      },
+      "FxRatePatch": {
+        "additionalProperties": false,
+        "description": "Merge patch of an exchange rate.",
+        "properties": {
+          "rate": {
+            "anyOf": [
+              {
+                "format": "decimal",
+                "pattern": "^-?\\d+(\\.\\d+)?$",
+                "type": "string",
+                "x-kind": "d_factor",
+                "x-precision": 14,
+                "x-scale": 8
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate"
+          },
+          "rate_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate Date"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          }
+        },
+        "title": "FxRatePatch",
+        "type": "object"
+      },
+      "Project": {
+        "additionalProperties": false,
+        "description": "A project. `net_total` is left out for callers without net-cost access.",
+        "properties": {
+          "archived_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived At"
+          },
+          "base_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Date"
+          },
+          "client_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Name"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "extension_decimals": {
+            "title": "Extension Decimals",
+            "type": "integer"
+          },
+          "gross_total": {
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Gross Total",
+            "type": "string",
+            "x-kind": "d_amount",
+            "x-precision": 20,
+            "x-scale": 4
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "locked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locked At"
+          },
+          "measurement_std": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Measurement Std"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "net_total": {
+            "anyOf": [
+              {
+                "format": "decimal",
+                "pattern": "^-?\\d+(\\.\\d+)?$",
+                "type": "string",
+                "x-kind": "d_amount",
+                "x-precision": 20,
+                "x-scale": 4
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Net Total"
+          },
+          "project_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Type"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region"
+          },
+          "round_rate_before_amt": {
+            "title": "Round Rate Before Amt",
+            "type": "boolean"
+          },
+          "rounding_mode": {
+            "title": "Rounding Mode",
+            "type": "string"
+          },
+          "stage": {
+            "title": "Stage",
+            "type": "string"
+          },
+          "time_zone": {
+            "title": "Time Zone",
+            "type": "string"
+          },
+          "unit_decimals": {
+            "title": "Unit Decimals",
+            "type": "integer"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "kind",
+          "stage",
+          "client_name",
+          "region",
+          "project_type",
+          "measurement_std",
+          "currency",
+          "base_date",
+          "time_zone",
+          "unit_decimals",
+          "extension_decimals",
+          "round_rate_before_amt",
+          "rounding_mode",
+          "version",
+          "archived_at",
+          "locked_at",
+          "gross_total",
+          "created_at"
+        ],
+        "title": "Project",
+        "type": "object"
+      },
+      "ProjectChanged": {
+        "additionalProperties": false,
+        "description": "A project after a settings change; `changes` when the change repriced it.",
+        "properties": {
+          "changes": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Changes"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "project": {
+            "$ref": "#/components/schemas/Project"
+          },
+          "rev": {
+            "title": "Rev",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rev",
+          "project"
+        ],
+        "title": "ProjectChanged",
+        "type": "object"
+      },
+      "ProjectCreate": {
+        "additionalProperties": false,
+        "description": "A new project. Markups are copied from the org's MASTER project (the company template).\n\n`unit_decimals` (0-8) rounds unit rates and `extension_decimals` (0-4) rounds qty x rate amounts.",
+        "properties": {
+          "base_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Date"
+          },
+          "client_name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Name"
+          },
+          "code": {
+            "maxLength": 40,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.\\-/ ]*$",
+            "title": "Code",
+            "type": "string"
+          },
+          "currency": {
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency",
+            "type": "string"
+          },
+          "extension_decimals": {
+            "default": 2,
+            "maximum": 4.0,
+            "minimum": 0.0,
+            "title": "Extension Decimals",
+            "type": "integer"
+          },
+          "kind": {
+            "default": "TENDER",
+            "enum": [
+              "TENDER",
+              "MASTER",
+              "HISTORICAL"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "measurement_std": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Measurement Std"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "project_type": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Type"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region"
+          },
+          "round_rate_before_amt": {
+            "default": true,
+            "title": "Round Rate Before Amt",
+            "type": "boolean"
+          },
+          "rounding_mode": {
+            "default": "HALF_UP",
+            "enum": [
+              "HALF_UP",
+              "HALF_EVEN"
+            ],
+            "title": "Rounding Mode",
+            "type": "string"
+          },
+          "time_zone": {
+            "default": "Asia/Dubai",
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_+\\-/]+$",
+            "title": "Time Zone",
+            "type": "string"
+          },
+          "unit_decimals": {
+            "default": 2,
+            "maximum": 8.0,
+            "minimum": 0.0,
+            "title": "Unit Decimals",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "currency"
+        ],
+        "title": "ProjectCreate",
+        "type": "object"
+      },
+      "ProjectCreated": {
+        "additionalProperties": false,
+        "description": "A new project and how many template markups it got.",
+        "properties": {
+          "copied_markups": {
+            "title": "Copied Markups",
+            "type": "integer"
+          },
+          "project": {
+            "$ref": "#/components/schemas/Project"
+          }
+        },
+        "required": [
+          "project",
+          "copied_markups"
+        ],
+        "title": "ProjectCreated",
+        "type": "object"
+      },
+      "ProjectList": {
+        "additionalProperties": false,
+        "description": "A page of projects.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Project"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "ProjectList",
+        "type": "object"
+      },
+      "ProjectPatch": {
+        "additionalProperties": false,
+        "description": "JSON merge patch (RFC 7396) of project settings: absent = unchanged, null = cleared.",
+        "properties": {
+          "base_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Date"
+          },
+          "client_name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Name"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.\\-/ ]*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Z]{3}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "extension_decimals": {
+            "anyOf": [
+              {
+                "maximum": 4.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extension Decimals"
+          },
+          "measurement_std": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Measurement Std"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "project_type": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Type"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region"
+          },
+          "round_rate_before_amt": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Round Rate Before Amt"
+          },
+          "rounding_mode": {
+            "anyOf": [
+              {
+                "enum": [
+                  "HALF_UP",
+                  "HALF_EVEN"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rounding Mode"
+          },
+          "time_zone": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "pattern": "^[A-Za-z0-9_+\\-/]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Zone"
+          },
+          "unit_decimals": {
+            "anyOf": [
+              {
+                "maximum": 8.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Decimals"
+          }
+        },
+        "title": "ProjectPatch",
+        "type": "object"
+      },
+      "SessionOut": {
+        "additionalProperties": false,
+        "description": "The caller's session. Send `csrf_token` back in X-CSRF-Token on every write.",
+        "properties": {
+          "aal": {
+            "title": "Aal",
+            "type": "string"
+          },
+          "csrf_token": {
+            "title": "Csrf Token",
+            "type": "string"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "aal",
+          "csrf_token",
+          "started_at"
+        ],
+        "title": "SessionOut",
+        "type": "object"
+      },
+      "SignIn": {
+        "additionalProperties": false,
+        "description": "A Supabase access token from the sign-in the client just completed.",
+        "properties": {
+          "access_token": {
+            "maxLength": 8192,
+            "minLength": 20,
+            "pattern": "^[A-Za-z0-9_\\-]+\\.[A-Za-z0-9_\\-]+\\.[A-Za-z0-9_\\-]+$",
+            "title": "Access Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "access_token"
+        ],
+        "title": "SignIn",
+        "type": "object"
+      },
+      "SignedOut": {
+        "additionalProperties": false,
+        "description": "Sign-out result.",
+        "properties": {
+          "signed_out": {
+            "title": "Signed Out",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "signed_out"
+        ],
+        "title": "SignedOut",
+        "type": "object"
+      },
+      "Tender": {
+        "additionalProperties": false,
+        "description": "The tender totals: the sum of the priced bills.",
+        "properties": {
+          "gross_total": {
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Gross Total",
+            "type": "string",
+            "x-kind": "d_amount",
+            "x-precision": 20,
+            "x-scale": 4
+          },
+          "net_total": {
+            "anyOf": [
+              {
+                "format": "decimal",
+                "pattern": "^-?\\d+(\\.\\d+)?$",
+                "type": "string",
+                "x-kind": "d_amount",
+                "x-precision": 20,
+                "x-scale": 4
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Net Total"
+          },
+          "unpriced": {
+            "title": "Unpriced",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "gross_total",
+          "unpriced"
+        ],
+        "title": "Tender",
+        "type": "object"
+      },
+      "UnallocatedLump": {
+        "additionalProperties": false,
+        "description": "A lump-sum markup with nothing in its scope to carry it (shown, not lost).",
+        "properties": {
+          "amount": {
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Amount",
+            "type": "string",
+            "x-kind": "d_value",
+            "x-precision": 20,
+            "x-scale": 8
+          },
+          "rule_id": {
+            "format": "uuid",
+            "title": "Rule Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rule_id",
+          "amount"
+        ],
+        "title": "UnallocatedLump",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "session": {
+        "in": "cookie",
+        "name": "__Host-shasmi_session",
+        "type": "apiKey"
+      }
+    }
+  },
   "info": {
     "title": "Shasmi API",
     "version": "0.0.1"
@@ -69,6 +1200,1375 @@
         "summary": "Health",
         "tags": [
           "ops"
+        ]
+      }
+    },
+    "/v1/orgs/{org_id}/projects": {
+      "get": {
+        "description": "Projects you can see, newest first.",
+        "operationId": "projects_list_projects",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z0-9_\\-]+$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "include_archived",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Archived",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "List Projects",
+        "tags": [
+          "projects"
+        ]
+      },
+      "post": {
+        "description": "Create a project; the org's MASTER project's markups are copied in.",
+        "operationId": "projects_create_project",
+        "parameters": [
+          {
+            "description": "Unique per logical request; a retry with the same key replays the first response.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectCreated"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Create Project",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
+    "/v1/orgs/{org_id}/projects/{project_id}": {
+      "get": {
+        "description": "One project. The ETag is its version, for If-Match on edits.",
+        "operationId": "projects_get_project",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Get Project",
+        "tags": [
+          "projects"
+        ]
+      },
+      "patch": {
+        "description": "Change settings (merge patch). Currency or rounding changes reprice the project.",
+        "operationId": "projects_update_project",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Unique per logical request; a retry with the same key replays the first response.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "description": "The ETag of the version you edited, e.g. \"3\".",
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "maxLength": 24,
+              "pattern": "^\"\\d+\"$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/merge-patch+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectChanged"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "412": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "If-Match names an older version"
+          },
+          "428": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "If-Match is missing"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Update Project",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
+    "/v1/orgs/{org_id}/projects/{project_id}/archive": {
+      "post": {
+        "description": "Archive a project (projects are never deleted).",
+        "operationId": "projects_archive_project",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Unique per logical request; a retry with the same key replays the first response.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectChanged"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Archive Project",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
+    "/v1/orgs/{org_id}/projects/{project_id}/fx-rates": {
+      "get": {
+        "description": "Exchange rates into the project currency.",
+        "operationId": "projects_list_fx_rates",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FxRateList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "List Fx Rates",
+        "tags": [
+          "projects"
+        ]
+      },
+      "post": {
+        "description": "Add an exchange rate (reprices resources in that currency).",
+        "operationId": "projects_create_fx_rate",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Unique per logical request; a retry with the same key replays the first response.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FxRateCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FxChanged"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Create Fx Rate",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
+    "/v1/orgs/{org_id}/projects/{project_id}/fx-rates/{fx_id}": {
+      "delete": {
+        "description": "Remove an exchange rate (refused while a resource still uses that currency).",
+        "operationId": "projects_delete_fx_rate",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "fx_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Fx Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Unique per logical request; a retry with the same key replays the first response.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "description": "The ETag of the version you edited, e.g. \"3\".",
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "maxLength": 24,
+              "pattern": "^\"\\d+\"$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FxChanged"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "412": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "If-Match names an older version"
+          },
+          "428": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "If-Match is missing"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Delete Fx Rate",
+        "tags": [
+          "projects"
+        ]
+      },
+      "patch": {
+        "description": "Change an exchange rate (merge patch).",
+        "operationId": "projects_update_fx_rate",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "fx_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Fx Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Unique per logical request; a retry with the same key replays the first response.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "description": "The ETag of the version you edited, e.g. \"3\".",
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "maxLength": 24,
+              "pattern": "^\"\\d+\"$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/merge-patch+json": {
+              "schema": {
+                "$ref": "#/components/schemas/FxRatePatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FxChanged"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "412": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "If-Match names an older version"
+          },
+          "428": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "If-Match is missing"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Update Fx Rate",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
+    "/v1/session": {
+      "get": {
+        "description": "The live session and its CSRF token (401 when signed out or expired).",
+        "operationId": "session_current_session",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Current Session",
+        "tags": [
+          "session"
+        ]
+      },
+      "post": {
+        "description": "Start a session from a Supabase access token (login CSRF: cross-site requests are refused).",
+        "operationId": "session_sign_in",
+        "parameters": [
+          {
+            "description": "Unique per logical request; a retry with the same key replays the first response.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Sign In",
+        "tags": [
+          "session"
+        ]
+      }
+    },
+    "/v1/session/sign-out": {
+      "post": {
+        "description": "End this session (safe to repeat).",
+        "operationId": "session_sign_out",
+        "parameters": [
+          {
+            "description": "Unique per logical request; a retry with the same key replays the first response.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Sign Out",
+        "tags": [
+          "session"
         ]
       }
     }

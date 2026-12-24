@@ -9,27 +9,14 @@ from fastapi import FastAPI, Request, Response
 from fastapi.routing import APIRoute
 
 from shasmi import __version__
+from shasmi.api.contract import ERROR_RESPONSES, PROBLEM_SCHEMA
+from shasmi.api.routes import include_routes
 from shasmi.platform.authz import public_route
-from shasmi.platform.errors import PROBLEM_JSON, install_problem_handlers
+from shasmi.platform.errors import install_problem_handlers
+from shasmi.platform.http import Platform, install
 from shasmi.profiles import Profile, build
 
-__all__ = ["create_app"]
-
-PROBLEM_SCHEMA = {
-    "type": "object",
-    "required": ["type", "title", "status"],
-    "properties": {
-        "type": {"type": "string", "format": "uri"},
-        "title": {"type": "string"},
-        "status": {"type": "integer"},
-        "detail": {"type": "string"},
-        "instance": {"type": "string"},
-        "errors": {"type": "array", "items": {"type": "object", "additionalProperties": {"type": "string"}}},
-    },
-}
-ERROR_RESPONSES: dict[int | str, dict[str, object]] = {
-    "default": {"description": "Error (RFC 9457)", "content": {PROBLEM_JSON: {"schema": PROBLEM_SCHEMA}}}
-}
+__all__ = ["ERROR_RESPONSES", "PROBLEM_SCHEMA", "create_app"]
 
 
 def operation_id(route: APIRoute) -> str:
@@ -37,8 +24,8 @@ def operation_id(route: APIRoute) -> str:
     return f"{route.tags[0]}_{route.name}" if route.tags else route.name
 
 
-def create_app(profile: Profile = Profile.TEST) -> FastAPI:
-    """Build the app for a profile."""
+def create_app(profile: Profile = Profile.TEST, platform: Platform | None = None) -> FastAPI:
+    """Build the app for a profile; `platform` (database, sessions) is installed when given."""
     app = FastAPI(
         title="Shasmi API",
         version=__version__,
@@ -51,6 +38,8 @@ def create_app(profile: Profile = Profile.TEST) -> FastAPI:
     app.state.profile = profile
     app.state.adapters = build(profile)
     install_problem_handlers(app)
+    if platform is not None:
+        install(app, platform)
 
     @app.middleware("http")
     async def request_id(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
@@ -64,4 +53,5 @@ def create_app(profile: Profile = Profile.TEST) -> FastAPI:
     def health() -> dict[str, str]:
         return {"status": "ok", "version": __version__, "profile": profile.value, "adapters": "fakes"}
 
+    include_routes(app)
     return app
