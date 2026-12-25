@@ -51,7 +51,7 @@ from shasmi.platform.uow import Caller
 
 __all__ = ["routes"]
 
-routes = router("boq")
+routes = router("boq", "project")
 P = "/orgs/{org_id}/projects/{project_id}"
 NODE = P + "/nodes/{node_id}"
 ITEM = P + "/items/{node_id}"
@@ -66,7 +66,7 @@ def _rule_version(body: Any) -> Any:
     return body["rule"]["version"] if body.get("rule") else None
 
 
-@routes.get(P + "/boq")
+@routes.get(P + "/boq", response_model_exclude_unset=True)  # redacted fields stay absent (RT-07)
 def list_boq(
     auth: Annotated[Authorized, require("project.read", project="project_id")],
     limit: Limit = 200,

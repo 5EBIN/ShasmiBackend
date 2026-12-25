@@ -25,7 +25,7 @@ from shasmi.modules.boq.schemas import (
     PricingPatch,
     QtyPatch,
 )
-from shasmi.modules.order import key_after
+from shasmi.modules.order import key_for
 from shasmi.platform.authz.decide import Decision
 from shasmi.platform.authz.grants import Resource
 from shasmi.platform.bus import CommandBus, CommandResult, expect_version
@@ -83,15 +83,7 @@ def _live(uow: UnitOfWork, project: UUID, node: UUID) -> dict[str, Any]:
 def _place(uow: UnitOfWork, project: UUID, parent: UUID | None, after: UUID | None, first: bool) -> str:
     """A sort key: after `after` (a live sibling), first, or (neither) last."""
     rows = boq_repo.sibling_keys(uow.session, uow.caller.org_id, project, parent)
-    keys = [r["sort_key"] for r in rows]
-    if first:
-        return key_after(keys, None)
-    if after is None:
-        return key_after(keys, keys[-1] if keys else None)
-    hit = next((r for r in rows if r["id"] == after and r["live"]), None)
-    if hit is None:
-        raise ShasmiError(ProblemType.VALIDATION, "after_id is not a sibling here")
-    return key_after(keys, hit["sort_key"])
+    return key_for(rows, after, first)
 
 
 def _done(

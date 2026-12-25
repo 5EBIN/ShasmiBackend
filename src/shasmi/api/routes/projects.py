@@ -45,9 +45,10 @@ from shasmi.modules.projects.schemas import (
 from shasmi.platform.http import Authorized, require
 from shasmi.platform.uow import Caller
 
-__all__ = ["routes"]
+__all__ = ["one", "routes"]
 
 routes = router("projects")
+one = router("projects", "project")
 BASE = "/orgs/{org_id}/projects"
 ONE = BASE + "/{project_id}"
 MERGE = "application/merge-patch+json"
@@ -80,7 +81,7 @@ def _version(body: Any) -> Any:
     return body["project"]["version"]
 
 
-@routes.get(BASE)
+@routes.get(BASE, response_model_exclude_unset=True)  # redacted fields stay absent (RT-07)
 @requires("project.read", per="project")
 def list_projects(
     uow: Member,
@@ -111,7 +112,7 @@ def create_project(
     return dispatch(request, caller, "project.create", body, On(etag=_version))
 
 
-@routes.get(ONE, response_model=Project)
+@one.get(ONE, response_model=Project)
 def get_project(auth: Annotated[Authorized, require("project.read", project="project_id")]) -> JSONResponse:
     """One project. The ETag is its version, for If-Match on edits."""
     row = project_repo.project_get(auth.uow.session, auth.uow.caller.org_id, project_of(auth))
@@ -119,7 +120,7 @@ def get_project(auth: Annotated[Authorized, require("project.read", project="pro
     return JSONResponse(body, headers={"ETag": f'"{body["version"]}"', "Cache-Control": "no-store"})
 
 
-@routes.patch(ONE, openapi_extra=VERSIONED, responses=VERSIONED_RESPONSES, response_model=ProjectChanged)
+@one.patch(ONE, openapi_extra=VERSIONED, responses=VERSIONED_RESPONSES, response_model=ProjectChanged)
 def update_project(
     project_id: UUID,
     request: Request,
@@ -131,7 +132,7 @@ def update_project(
     return dispatch(request, caller, "project.update", body, on)
 
 
-@routes.post(ONE + "/archive", openapi_extra=IDEMPOTENT, response_model=ProjectChanged)
+@one.post(ONE + "/archive", openapi_extra=IDEMPOTENT, response_model=ProjectChanged)
 def archive_project(
     project_id: UUID,
     request: Request,
@@ -141,14 +142,14 @@ def archive_project(
     return dispatch(request, caller, "project.archive", None, On(project_id, etag=_version))
 
 
-@routes.get(ONE + "/fx-rates")
+@one.get(ONE + "/fx-rates")
 def list_fx_rates(auth: Annotated[Authorized, require("project.read", project="project_id")]) -> FxRateList:
     """Exchange rates into the project currency."""
     rows = project_repo.fx_list(auth.uow.session, auth.uow.caller.org_id, project_of(auth))
     return FxRateList.model_validate({"rates": _kit.dump_rows(FxRate, rows)})
 
 
-@routes.post(ONE + "/fx-rates", status_code=201, openapi_extra=IDEMPOTENT, response_model=FxChanged)
+@one.post(ONE + "/fx-rates", status_code=201, openapi_extra=IDEMPOTENT, response_model=FxChanged)
 def create_fx_rate(
     project_id: UUID,
     body: FxRateCreate,
@@ -177,6 +178,7 @@ def update_fx_rate(
     return dispatch(request, caller, "project.fx.update", body, on)
 
 
+# registry-allow-duplicate: route glue, one per operation; the command it sends differs
 @routes.delete(
     ONE + "/fx-rates/{fx_id}",
     openapi_extra=VERSIONED,

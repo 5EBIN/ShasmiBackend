@@ -459,6 +459,388 @@
         "title": "FxRatePatch",
         "type": "object"
       },
+      "Line": {
+        "additionalProperties": false,
+        "description": "A worksheet line with its computed coefficient and amount.",
+        "properties": {
+          "coefficient": {
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Coefficient",
+            "type": "string",
+            "x-kind": "d_coeff",
+            "x-precision": 24,
+            "x-scale": 10
+          },
+          "formula_expr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Formula Expr"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "line_amount": {
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Line Amount",
+            "type": "string",
+            "x-kind": "d_rate",
+            "x-precision": 20,
+            "x-scale": 8
+          },
+          "line_type": {
+            "title": "Line Type",
+            "type": "string"
+          },
+          "per": {
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Per",
+            "type": "string",
+            "x-kind": "d_factor",
+            "x-precision": 14,
+            "x-scale": 8
+          },
+          "resource_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource Code"
+          },
+          "resource_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource Id"
+          },
+          "sort_key": {
+            "title": "Sort Key",
+            "type": "string"
+          },
+          "var_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Var Name"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "wastage_pct": {
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Wastage Pct",
+            "type": "string",
+            "x-kind": "d_pct",
+            "x-precision": 9,
+            "x-scale": 4
+          }
+        },
+        "required": [
+          "id",
+          "sort_key",
+          "line_type",
+          "resource_id",
+          "resource_code",
+          "var_name",
+          "label",
+          "formula_expr",
+          "wastage_pct",
+          "per",
+          "coefficient",
+          "line_amount",
+          "version"
+        ],
+        "title": "Line",
+        "type": "object"
+      },
+      "LineChange": {
+        "additionalProperties": false,
+        "description": "Response of a worksheet command: the line (null once removed), the whole worksheet, price changes.",
+        "properties": {
+          "changes": {
+            "$ref": "#/components/schemas/Changes"
+          },
+          "line": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Line"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/Line"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "rev": {
+            "title": "Rev",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rev",
+          "line",
+          "lines",
+          "changes"
+        ],
+        "title": "LineChange",
+        "type": "object"
+      },
+      "LineCreate": {
+        "additionalProperties": false,
+        "description": "A worksheet line. RESOURCE: `resource_id` and `formula_expr` (the quantity per unit of item);\nVARIABLE: `var_name` and `formula_expr` (THK = 0.15); COMMENT and SUBTOTAL: `label`.\n`per` is the line's own basis (rate per 100 m2: per = 100). After `after_id`, first, or last.",
+        "properties": {
+          "after_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "After Id"
+          },
+          "first": {
+            "default": false,
+            "title": "First",
+            "type": "boolean"
+          },
+          "formula_expr": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Formula Expr"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "line_type": {
+            "enum": [
+              "RESOURCE",
+              "VARIABLE",
+              "COMMENT",
+              "SUBTOTAL"
+            ],
+            "title": "Line Type",
+            "type": "string"
+          },
+          "per": {
+            "anyOf": [
+              {
+                "format": "decimal",
+                "pattern": "^-?\\d+(\\.\\d+)?$",
+                "type": "string",
+                "x-kind": "d_factor",
+                "x-precision": 14,
+                "x-scale": 8
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Per"
+          },
+          "resource_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource Id"
+          },
+          "var_name": {
+            "anyOf": [
+              {
+                "maxLength": 32,
+                "minLength": 1,
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Var Name"
+          },
+          "wastage_pct": {
+            "anyOf": [
+              {
+                "format": "decimal",
+                "pattern": "^-?\\d+(\\.\\d+)?$",
+                "type": "string",
+                "x-kind": "d_pct",
+                "x-precision": 9,
+                "x-scale": 4
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wastage Pct"
+          }
+        },
+        "required": [
+          "line_type"
+        ],
+        "title": "LineCreate",
+        "type": "object"
+      },
+      "LinePatch": {
+        "additionalProperties": false,
+        "description": "Merge patch of a worksheet line (the type can't change).",
+        "properties": {
+          "formula_expr": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Formula Expr"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "per": {
+            "anyOf": [
+              {
+                "format": "decimal",
+                "pattern": "^-?\\d+(\\.\\d+)?$",
+                "type": "string",
+                "x-kind": "d_factor",
+                "x-precision": 14,
+                "x-scale": 8
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Per"
+          },
+          "resource_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource Id"
+          },
+          "var_name": {
+            "anyOf": [
+              {
+                "maxLength": 32,
+                "minLength": 1,
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Var Name"
+          },
+          "wastage_pct": {
+            "anyOf": [
+              {
+                "format": "decimal",
+                "pattern": "^-?\\d+(\\.\\d+)?$",
+                "type": "string",
+                "x-kind": "d_pct",
+                "x-precision": 9,
+                "x-scale": 4
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wastage Pct"
+          }
+        },
+        "title": "LinePatch",
+        "type": "object"
+      },
       "Markup": {
         "additionalProperties": false,
         "description": "A markup rule.",
@@ -2108,6 +2490,570 @@
         "title": "QtyPatch",
         "type": "object"
       },
+      "Recipe": {
+        "additionalProperties": false,
+        "description": "A resource with its recipe lines (net cost: needs cost.net.read).",
+        "properties": {
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/RecipeLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "resource": {
+            "$ref": "#/components/schemas/Resource"
+          }
+        },
+        "required": [
+          "resource",
+          "lines"
+        ],
+        "title": "Recipe",
+        "type": "object"
+      },
+      "RecipeLine": {
+        "additionalProperties": false,
+        "description": "A recipe line with its computed coefficient.",
+        "properties": {
+          "child_code": {
+            "title": "Child Code",
+            "type": "string"
+          },
+          "child_resource_id": {
+            "format": "uuid",
+            "title": "Child Resource Id",
+            "type": "string"
+          },
+          "coefficient": {
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Coefficient",
+            "type": "string",
+            "x-kind": "d_coeff",
+            "x-precision": 24,
+            "x-scale": 10
+          },
+          "formula_expr": {
+            "title": "Formula Expr",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "sort_key": {
+            "title": "Sort Key",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "wastage_pct": {
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Wastage Pct",
+            "type": "string",
+            "x-kind": "d_pct",
+            "x-precision": 9,
+            "x-scale": 4
+          }
+        },
+        "required": [
+          "id",
+          "child_resource_id",
+          "child_code",
+          "formula_expr",
+          "coefficient",
+          "wastage_pct",
+          "sort_key",
+          "version"
+        ],
+        "title": "RecipeLine",
+        "type": "object"
+      },
+      "RecipeLineCreate": {
+        "additionalProperties": false,
+        "description": "A recipe line: `formula` gives the coefficient ('0.4 * 1.05'). After `after_id`, first, or last.",
+        "properties": {
+          "after_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "After Id"
+          },
+          "child_resource_id": {
+            "format": "uuid",
+            "title": "Child Resource Id",
+            "type": "string"
+          },
+          "first": {
+            "default": false,
+            "title": "First",
+            "type": "boolean"
+          },
+          "formula_expr": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Formula Expr",
+            "type": "string"
+          },
+          "wastage_pct": {
+            "anyOf": [
+              {
+                "format": "decimal",
+                "pattern": "^-?\\d+(\\.\\d+)?$",
+                "type": "string",
+                "x-kind": "d_pct",
+                "x-precision": 9,
+                "x-scale": 4
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wastage Pct"
+          }
+        },
+        "required": [
+          "child_resource_id",
+          "formula_expr"
+        ],
+        "title": "RecipeLineCreate",
+        "type": "object"
+      },
+      "RecipeLinePatch": {
+        "additionalProperties": false,
+        "description": "Merge patch of a recipe line.",
+        "properties": {
+          "child_resource_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Child Resource Id"
+          },
+          "formula_expr": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Formula Expr"
+          },
+          "wastage_pct": {
+            "anyOf": [
+              {
+                "format": "decimal",
+                "pattern": "^-?\\d+(\\.\\d+)?$",
+                "type": "string",
+                "x-kind": "d_pct",
+                "x-precision": 9,
+                "x-scale": 4
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wastage Pct"
+          }
+        },
+        "title": "RecipeLinePatch",
+        "type": "object"
+      },
+      "Resource": {
+        "additionalProperties": false,
+        "description": "A resource. `base_rate` (a net cost) is left out for callers without net-cost access.",
+        "properties": {
+          "base_rate": {
+            "anyOf": [
+              {
+                "format": "decimal",
+                "pattern": "^-?\\d+(\\.\\d+)?$",
+                "type": "string",
+                "x-kind": "d_rate",
+                "x-precision": 20,
+                "x-scale": 8
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Rate"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "llc": {
+            "title": "Llc",
+            "type": "integer"
+          },
+          "per": {
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Per",
+            "type": "string",
+            "x-kind": "d_factor",
+            "x-precision": 14,
+            "x-scale": 8
+          },
+          "rate_source": {
+            "title": "Rate Source",
+            "type": "string"
+          },
+          "resource_code": {
+            "title": "Resource Code",
+            "type": "string"
+          },
+          "resource_kind": {
+            "title": "Resource Kind",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "resource_code",
+          "resource_kind",
+          "category",
+          "description",
+          "unit",
+          "currency",
+          "per",
+          "rate_source",
+          "llc",
+          "version"
+        ],
+        "title": "Resource",
+        "type": "object"
+      },
+      "ResourceChange": {
+        "additionalProperties": false,
+        "description": "Response of a resource command: the resource (null once removed), its recipe, the price changes.",
+        "properties": {
+          "changes": {
+            "$ref": "#/components/schemas/Changes"
+          },
+          "lines": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RecipeLine"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lines"
+          },
+          "resource": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Resource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rev": {
+            "title": "Rev",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rev",
+          "resource",
+          "changes"
+        ],
+        "title": "ResourceChange",
+        "type": "object"
+      },
+      "ResourceCreate": {
+        "additionalProperties": false,
+        "description": "A resource. SIMPLE has a base rate in `currency` (null = project currency); COMPLEX is a recipe of\nother resources making `per` units (1 m3 of concrete, 1 gang-hour).",
+        "properties": {
+          "base_rate": {
+            "anyOf": [
+              {
+                "format": "decimal",
+                "pattern": "^-?\\d+(\\.\\d+)?$",
+                "type": "string",
+                "x-kind": "d_rate",
+                "x-precision": 20,
+                "x-scale": 8
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Rate"
+          },
+          "category": {
+            "enum": [
+              "M",
+              "L",
+              "P",
+              "S",
+              "O"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Z]{3}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "description": {
+            "maxLength": 400,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "per": {
+            "anyOf": [
+              {
+                "format": "decimal",
+                "pattern": "^-?\\d+(\\.\\d+)?$",
+                "type": "string",
+                "x-kind": "d_factor",
+                "x-precision": 14,
+                "x-scale": 8
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Per"
+          },
+          "resource_code": {
+            "maxLength": 40,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.\\-/]*$",
+            "title": "Resource Code",
+            "type": "string"
+          },
+          "resource_kind": {
+            "default": "SIMPLE",
+            "enum": [
+              "SIMPLE",
+              "COMPLEX"
+            ],
+            "title": "Resource Kind",
+            "type": "string"
+          },
+          "unit": {
+            "maxLength": 20,
+            "minLength": 1,
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "resource_code",
+          "category",
+          "description",
+          "unit"
+        ],
+        "title": "ResourceCreate",
+        "type": "object"
+      },
+      "ResourceList": {
+        "additionalProperties": false,
+        "description": "A page of resources by code.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Resource"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "ResourceList",
+        "type": "object"
+      },
+      "ResourcePatch": {
+        "additionalProperties": false,
+        "description": "Merge patch of a resource (the kind can't change).",
+        "properties": {
+          "base_rate": {
+            "anyOf": [
+              {
+                "format": "decimal",
+                "pattern": "^-?\\d+(\\.\\d+)?$",
+                "type": "string",
+                "x-kind": "d_rate",
+                "x-precision": 20,
+                "x-scale": 8
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Rate"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "enum": [
+                  "M",
+                  "L",
+                  "P",
+                  "S",
+                  "O"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Z]{3}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 400,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "per": {
+            "anyOf": [
+              {
+                "format": "decimal",
+                "pattern": "^-?\\d+(\\.\\d+)?$",
+                "type": "string",
+                "x-kind": "d_factor",
+                "x-precision": 14,
+                "x-scale": 8
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Per"
+          },
+          "resource_code": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.\\-/]*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource Code"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "title": "ResourcePatch",
+        "type": "object"
+      },
       "SessionOut": {
         "additionalProperties": false,
         "description": "The caller's session. Send `csrf_token` back in X-CSRF-Token on every write.",
@@ -2239,6 +3185,24 @@
         ],
         "title": "UnallocatedLump",
         "type": "object"
+      },
+      "Worksheet": {
+        "additionalProperties": false,
+        "description": "An item's rate build-up (net cost: needs cost.net.read).",
+        "properties": {
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/Line"
+            },
+            "title": "Lines",
+            "type": "array"
+          }
+        },
+        "required": [
+          "lines"
+        ],
+        "title": "Worksheet",
+        "type": "object"
       }
     },
     "securitySchemes": {
@@ -2327,6 +3291,18 @@
         "description": "Projects you can see, newest first.",
         "operationId": "projects_list_projects",
         "parameters": [
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
           {
             "in": "query",
             "name": "limit",
@@ -2437,6 +3413,18 @@
         "operationId": "projects_create_project",
         "parameters": [
           {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
             "description": "Unique per logical request; a retry with the same key replays the first response.",
             "in": "header",
             "name": "Idempotency-Key",
@@ -2527,6 +3515,32 @@
       "get": {
         "description": "One project. The ETag is its version, for If-Match on edits.",
         "operationId": "projects_get_project",
+        "parameters": [
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -2596,12 +3610,26 @@
         "operationId": "projects_update_project",
         "parameters": [
           {
+            "description": "The project",
             "in": "path",
             "name": "project_id",
             "required": true,
             "schema": {
+              "description": "The project",
               "format": "uuid",
               "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
               "type": "string"
             }
           },
@@ -2793,12 +3821,26 @@
         "operationId": "projects_archive_project",
         "parameters": [
           {
+            "description": "The project",
             "in": "path",
             "name": "project_id",
             "required": true,
             "schema": {
+              "description": "The project",
               "format": "uuid",
               "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
               "type": "string"
             }
           },
@@ -2885,12 +3927,26 @@
         "operationId": "boq_create_bill",
         "parameters": [
           {
+            "description": "The project",
             "in": "path",
             "name": "project_id",
             "required": true,
             "schema": {
+              "description": "The project",
               "format": "uuid",
               "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
               "type": "string"
             }
           },
@@ -2986,6 +4042,30 @@
         "description": "The BOQ in tree order (depth first, siblings by sort key), one page at a time.",
         "operationId": "boq_list_boq",
         "parameters": [
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
           {
             "in": "query",
             "name": "limit",
@@ -3086,6 +4166,32 @@
       "get": {
         "description": "Exchange rates into the project currency.",
         "operationId": "projects_list_fx_rates",
+        "parameters": [
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -3155,12 +4261,26 @@
         "operationId": "projects_create_fx_rate",
         "parameters": [
           {
+            "description": "The project",
             "in": "path",
             "name": "project_id",
             "required": true,
             "schema": {
+              "description": "The project",
               "format": "uuid",
               "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
               "type": "string"
             }
           },
@@ -3273,6 +4393,18 @@
             "schema": {
               "format": "uuid",
               "title": "Fx Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
               "type": "string"
             }
           },
@@ -3472,6 +4604,18 @@
             }
           },
           {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
             "description": "Unique per logical request; a retry with the same key replays the first response.",
             "in": "header",
             "name": "Idempotency-Key",
@@ -3659,10 +4803,12 @@
         "operationId": "boq_set_pricing",
         "parameters": [
           {
+            "description": "The project",
             "in": "path",
             "name": "project_id",
             "required": true,
             "schema": {
+              "description": "The project",
               "format": "uuid",
               "title": "Project Id",
               "type": "string"
@@ -3675,6 +4821,18 @@
             "schema": {
               "format": "uuid",
               "title": "Node Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
               "type": "string"
             }
           },
@@ -3866,10 +5024,12 @@
         "operationId": "boq_set_quantity",
         "parameters": [
           {
+            "description": "The project",
             "in": "path",
             "name": "project_id",
             "required": true,
             "schema": {
+              "description": "The project",
               "format": "uuid",
               "title": "Project Id",
               "type": "string"
@@ -3882,6 +5042,18 @@
             "schema": {
               "format": "uuid",
               "title": "Node Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
               "type": "string"
             }
           },
@@ -4067,10 +5239,715 @@
         ]
       }
     },
+    "/v1/orgs/{org_id}/projects/{project_id}/items/{node_id}/worksheet": {
+      "get": {
+        "description": "An item's worksheet lines with their coefficients and amounts.",
+        "operationId": "library_get_worksheet",
+        "parameters": [
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "node_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Node Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Worksheet"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Get Worksheet",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/v1/orgs/{org_id}/projects/{project_id}/items/{node_id}/worksheet/lines": {
+      "post": {
+        "description": "Add a worksheet line to an item.",
+        "operationId": "library_create_worksheet_line",
+        "parameters": [
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "node_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Node Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Unique per logical request; a retry with the same key replays the first response.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LineCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LineChange"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Create Worksheet Line",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/v1/orgs/{org_id}/projects/{project_id}/items/{node_id}/worksheet/lines/{line_id}": {
+      "delete": {
+        "description": "Remove a worksheet line.",
+        "operationId": "library_delete_worksheet_line",
+        "parameters": [
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "node_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Node Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Unique per logical request; a retry with the same key replays the first response.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "description": "The ETag of the version you edited, e.g. \"3\".",
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "maxLength": 24,
+              "pattern": "^\"\\d+\"$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LineChange"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "412": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "If-Match names an older version"
+          },
+          "428": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "If-Match is missing"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Delete Worksheet Line",
+        "tags": [
+          "library"
+        ]
+      },
+      "patch": {
+        "description": "Change a worksheet line (merge patch).",
+        "operationId": "library_update_worksheet_line",
+        "parameters": [
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "node_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Node Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Unique per logical request; a retry with the same key replays the first response.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "description": "The ETag of the version you edited, e.g. \"3\".",
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "maxLength": 24,
+              "pattern": "^\"\\d+\"$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/merge-patch+json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinePatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LineChange"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "412": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "If-Match names an older version"
+          },
+          "428": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "If-Match is missing"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Update Worksheet Line",
+        "tags": [
+          "library"
+        ]
+      }
+    },
     "/v1/orgs/{org_id}/projects/{project_id}/markups": {
       "get": {
         "description": "The markup schedule.",
         "operationId": "boq_list_markups",
+        "parameters": [
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -4140,12 +6017,26 @@
         "operationId": "boq_create_markup",
         "parameters": [
           {
+            "description": "The project",
             "in": "path",
             "name": "project_id",
             "required": true,
             "schema": {
+              "description": "The project",
               "format": "uuid",
               "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
               "type": "string"
             }
           },
@@ -4242,10 +6133,12 @@
         "operationId": "boq_delete_markup",
         "parameters": [
           {
+            "description": "The project",
             "in": "path",
             "name": "project_id",
             "required": true,
             "schema": {
+              "description": "The project",
               "format": "uuid",
               "title": "Project Id",
               "type": "string"
@@ -4258,6 +6151,18 @@
             "schema": {
               "format": "uuid",
               "title": "Rule Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
               "type": "string"
             }
           },
@@ -4437,10 +6342,12 @@
         "operationId": "boq_update_markup",
         "parameters": [
           {
+            "description": "The project",
             "in": "path",
             "name": "project_id",
             "required": true,
             "schema": {
+              "description": "The project",
               "format": "uuid",
               "title": "Project Id",
               "type": "string"
@@ -4453,6 +6360,18 @@
             "schema": {
               "format": "uuid",
               "title": "Rule Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
               "type": "string"
             }
           },
@@ -4644,10 +6563,12 @@
         "operationId": "boq_delete_node",
         "parameters": [
           {
+            "description": "The project",
             "in": "path",
             "name": "project_id",
             "required": true,
             "schema": {
+              "description": "The project",
               "format": "uuid",
               "title": "Project Id",
               "type": "string"
@@ -4660,6 +6581,18 @@
             "schema": {
               "format": "uuid",
               "title": "Node Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
               "type": "string"
             }
           },
@@ -4839,10 +6772,12 @@
         "operationId": "boq_get_node",
         "parameters": [
           {
+            "description": "The project",
             "in": "path",
             "name": "project_id",
             "required": true,
             "schema": {
+              "description": "The project",
               "format": "uuid",
               "title": "Project Id",
               "type": "string"
@@ -4855,6 +6790,18 @@
             "schema": {
               "format": "uuid",
               "title": "Node Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
               "type": "string"
             }
           }
@@ -4928,10 +6875,12 @@
         "operationId": "boq_update_node",
         "parameters": [
           {
+            "description": "The project",
             "in": "path",
             "name": "project_id",
             "required": true,
             "schema": {
+              "description": "The project",
               "format": "uuid",
               "title": "Project Id",
               "type": "string"
@@ -4944,6 +6893,18 @@
             "schema": {
               "format": "uuid",
               "title": "Node Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
               "type": "string"
             }
           },
@@ -5135,10 +7096,12 @@
         "operationId": "boq_create_child",
         "parameters": [
           {
+            "description": "The project",
             "in": "path",
             "name": "project_id",
             "required": true,
             "schema": {
+              "description": "The project",
               "format": "uuid",
               "title": "Project Id",
               "type": "string"
@@ -5151,6 +7114,18 @@
             "schema": {
               "format": "uuid",
               "title": "Node Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
               "type": "string"
             }
           },
@@ -5247,10 +7222,12 @@
         "operationId": "boq_move_node",
         "parameters": [
           {
+            "description": "The project",
             "in": "path",
             "name": "project_id",
             "required": true,
             "schema": {
+              "description": "The project",
               "format": "uuid",
               "title": "Project Id",
               "type": "string"
@@ -5263,6 +7240,18 @@
             "schema": {
               "format": "uuid",
               "title": "Node Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
               "type": "string"
             }
           },
@@ -5350,6 +7339,1392 @@
         "summary": "Move Node",
         "tags": [
           "boq"
+        ]
+      }
+    },
+    "/v1/orgs/{org_id}/projects/{project_id}/resources": {
+      "get": {
+        "description": "Resources by code; `q` matches code or description.",
+        "operationId": "library_list_resources",
+        "parameters": [
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z0-9_\\-]+$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "M",
+                    "L",
+                    "P",
+                    "S",
+                    "O"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "List Resources",
+        "tags": [
+          "library"
+        ]
+      },
+      "post": {
+        "description": "Add a resource.",
+        "operationId": "library_create_resource",
+        "parameters": [
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Unique per logical request; a retry with the same key replays the first response.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResourceCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceChange"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Create Resource",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/v1/orgs/{org_id}/projects/{project_id}/resources/{resource_id}": {
+      "delete": {
+        "description": "Remove a resource nothing uses.",
+        "operationId": "library_delete_resource",
+        "parameters": [
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "resource_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Resource Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Unique per logical request; a retry with the same key replays the first response.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "description": "The ETag of the version you edited, e.g. \"3\".",
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "maxLength": 24,
+              "pattern": "^\"\\d+\"$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceChange"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "412": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "If-Match names an older version"
+          },
+          "428": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "If-Match is missing"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Delete Resource",
+        "tags": [
+          "library"
+        ]
+      },
+      "get": {
+        "description": "A resource with its recipe lines. The ETag is the resource's version.",
+        "operationId": "library_get_resource",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "resource_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Resource Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recipe"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Get Resource",
+        "tags": [
+          "library"
+        ]
+      },
+      "patch": {
+        "description": "Change a resource (merge patch); everything that uses it reprices.",
+        "operationId": "library_update_resource",
+        "parameters": [
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "resource_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Resource Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Unique per logical request; a retry with the same key replays the first response.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "description": "The ETag of the version you edited, e.g. \"3\".",
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "maxLength": 24,
+              "pattern": "^\"\\d+\"$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/merge-patch+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResourcePatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceChange"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "412": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "If-Match names an older version"
+          },
+          "428": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "If-Match is missing"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Update Resource",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/v1/orgs/{org_id}/projects/{project_id}/resources/{resource_id}/lines": {
+      "post": {
+        "description": "Add a line to a complex resource's recipe.",
+        "operationId": "library_create_recipe_line",
+        "parameters": [
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "resource_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Resource Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Unique per logical request; a retry with the same key replays the first response.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecipeLineCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceChange"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Create Recipe Line",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/v1/orgs/{org_id}/projects/{project_id}/resources/{resource_id}/lines/{line_id}": {
+      "delete": {
+        "description": "Remove a recipe line (If-Match is the line's version).",
+        "operationId": "library_delete_recipe_line",
+        "parameters": [
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "resource_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Resource Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Unique per logical request; a retry with the same key replays the first response.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "description": "The ETag of the version you edited, e.g. \"3\".",
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "maxLength": 24,
+              "pattern": "^\"\\d+\"$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceChange"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "412": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "If-Match names an older version"
+          },
+          "428": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "If-Match is missing"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Delete Recipe Line",
+        "tags": [
+          "library"
+        ]
+      },
+      "patch": {
+        "description": "Change a recipe line (merge patch; If-Match is the line's version).",
+        "operationId": "library_update_recipe_line",
+        "parameters": [
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "resource_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Resource Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Unique per logical request; a retry with the same key replays the first response.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "description": "The ETag of the version you edited, e.g. \"3\".",
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "maxLength": 24,
+              "pattern": "^\"\\d+\"$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/merge-patch+json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecipeLinePatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceChange"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "412": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "If-Match names an older version"
+          },
+          "428": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "If-Match is missing"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Update Recipe Line",
+        "tags": [
+          "library"
         ]
       }
     },

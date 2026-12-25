@@ -175,6 +175,9 @@ def test_qty_only_user_and_redaction(world: World, app: FastAPI) -> None:
         qs.patch(f"{b.p}/items/{item['id']}/pricing", {"plug_rate": "1"}, seen["version"]).status_code == 403
     )
     assert qs.get(f"{b.p}/markups").status_code == 403
+    listed = qs.get(f"{b.p}/boq").json()["items"]
+    assert all("net_total" not in n and "plug_rate" not in n for n in listed) and listed[1]["gross_total"]
+    assert "net_total" not in qs.get("/projects").json()["items"][0]
     assert qs.patch(f"{b.p}/items/{item['id']}/quantity", {"qty": "5"}, item["version"]).status_code == 412
 
 

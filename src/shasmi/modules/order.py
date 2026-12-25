@@ -7,9 +7,13 @@ siblings keep their keys, so callers pass neighbours from live and removed rows 
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
+from typing import Any
+from uuid import UUID
 
-__all__ = ["DIGITS", "key_after", "key_between"]
+from shasmi.core.problems import ProblemType, ShasmiError
+
+__all__ = ["DIGITS", "key_after", "key_between", "key_for"]
 
 DIGITS = "0123456789abcdefghijklmnopqrstuvwxyz"
 
@@ -45,3 +49,16 @@ def key_after(keys: Sequence[str], after: str | None) -> str:
     """A key right after `after` (None = before every key) among sorted `keys`."""
     nxt = next((k for k in keys if after is None or k > after), None)
     return key_between(after, nxt)
+
+
+def key_for(rows: Sequence[Mapping[str, Any]], after: UUID | None, first: bool) -> str:
+    """A key among sibling rows ({id, sort_key, live}, sorted): after the live `after`, first, or last."""
+    keys = [str(r["sort_key"]) for r in rows]
+    if first:
+        return key_after(keys, None)
+    if after is None:
+        return key_after(keys, keys[-1] if keys else None)
+    hit = next((r for r in rows if r["id"] == after and r["live"]), None)
+    if hit is None:
+        raise ShasmiError(ProblemType.VALIDATION, "after_id is not a sibling here")
+    return key_after(keys, str(hit["sort_key"]))

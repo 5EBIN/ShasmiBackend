@@ -1,0 +1,260 @@
+"""/v1/orgs/{org_id}/projects/{project_id}: resources, recipes and item worksheets (rate build-ups).
+
+Resource rates and build-ups are net cost: listing resources leaves base_rate out without
+cost.net.read, and recipes and worksheets need cost.net.read to read at all.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Annotated, Any, Literal
+from uuid import UUID
+
+from fastapi import Body, Depends, Query, Request
+from fastapi.responses import JSONResponse
+
+from shasmi.adapters.db import boq_repo, resource_repo
+from shasmi.api.routes._http import (
+    IDEMPOTENT,
+    VERSIONED,
+    VERSIONED_RESPONSES,
+    Cursor,
+    Limit,
+    On,
+    dispatch,
+    if_match,
+    next_cursor,
+    offset_of,
+    project_of,
+    router,
+)
+from shasmi.core.problems import ProblemType, ShasmiError
+from shasmi.modules import _kit
+from shasmi.modules.library.commands import RESOURCE_FIELDS, recipe_body
+from shasmi.modules.library.schemas import (
+    Recipe,
+    RecipeLineCreate,
+    RecipeLinePatch,
+    Resource,
+    ResourceChange,
+    ResourceCreate,
+    ResourceList,
+    ResourcePatch,
+)
+from shasmi.modules.ra.commands import worksheet_body
+from shasmi.modules.ra.schemas import LineChange, LineCreate, LinePatch, Worksheet
+from shasmi.platform.http import Authorized, require
+from shasmi.platform.uow import Caller
+
+__all__ = ["routes"]
+
+routes = router("library", "project")
+P = "/orgs/{org_id}/projects/{project_id}"
+RES = P + "/resources/{resource_id}"
+WS = P + "/items/{node_id}/worksheet"
+MERGE = "application/merge-patch+json"
+
+
+@dataclass(frozen=True, slots=True)
+class RecipeLineAt:
+    """Path ids of a recipe line."""
+
+    project_id: UUID
+    resource_id: UUID
+    line_id: UUID
+
+
+@dataclass(frozen=True, slots=True)
+class WorksheetLineAt:
+    """Path ids of a worksheet line."""
+
+    project_id: UUID
+    node_id: UUID
+    line_id: UUID
+
+
+def _res_version(body: Any) -> Any:
+    return body["resource"]["version"] if body.get("resource") else None
+
+
+def _line_version(body: Any) -> Any:
+    return body["line"]["version"] if body.get("line") else None
+
+
+@routes.get(P + "/resources", response_model_exclude_unset=True)  # redacted fields stay absent (RT-07)
+def list_resources(
+    auth: Annotated[Authorized, require("project.read", project="project_id")],
+    limit: Limit = 100,
+    cursor: Cursor = None,
+    q: Annotated[str | None, Query(max_length=80)] = None,
+    category: Annotated[Literal["M", "L", "P", "S", "O"] | None, Query()] = None,
+) -> ResourceList:
+    """Resources by code; `q` matches code or description."""
+    offset = offset_of(cursor)
+    page = {"q": q, "category": category, "limit": limit, "offset": offset}
+    rows = resource_repo.resource_list(auth.uow.session, auth.uow.caller.org_id, project_of(auth), page)
+    items = _kit.dump_rows(Resource, rows, RESOURCE_FIELDS, auth.decision.field_classes)
+    return ResourceList.model_validate({"items": items, "next_cursor": next_cursor(offset, limit, len(rows))})
+
+
+@routes.get(RES, response_model=Recipe)
+def get_resource(
+    resource_id: UUID, auth: Annotated[Authorized, require("cost.net.read", project="project_id")]
+) -> JSONResponse:
+    """A resource with its recipe lines. The ETag is the resource's version."""
+    row = resource_repo.resource_get(auth.uow.session, auth.uow.caller.org_id, project_of(auth), resource_id)
+    if row is None:
+        raise ShasmiError(ProblemType.NOT_FOUND, "Not found")
+    body = {"resource": _kit.dump(Resource, row, RESOURCE_FIELDS, auth.decision.field_classes)}
+    body["lines"] = recipe_body(auth.uow, resource_id)  # type: ignore[assignment]
+    return JSONResponse(body, headers={"ETag": f'"{row["version"]}"', "Cache-Control": "no-store"})
+
+
+@routes.post(P + "/resources", status_code=201, openapi_extra=IDEMPOTENT, response_model=ResourceChange)
+def create_resource(
+    project_id: UUID,
+    body: ResourceCreate,
+    request: Request,
+    caller: Annotated[Caller, require("ra.edit", project="project_id", hold=False)],
+) -> JSONResponse:
+    """Add a resource."""
+    return dispatch(request, caller, "library.resource.create", body, On(project_id, etag=_res_version))
+
+
+# registry-allow-duplicate: route glue, one per operation; the command it sends differs
+@routes.patch(RES, openapi_extra=VERSIONED, responses=VERSIONED_RESPONSES, response_model=ResourceChange)
+def update_resource(
+    project_id: UUID,
+    resource_id: UUID,
+    request: Request,
+    caller: Annotated[Caller, require("ra.edit", project="project_id", hold=False)],
+    body: Annotated[ResourcePatch, Body(media_type=MERGE)],
+) -> JSONResponse:
+    """Change a resource (merge patch); everything that uses it reprices."""
+    on = On(project_id, {"resource_id": resource_id}, if_match(request), _res_version)
+    return dispatch(request, caller, "library.resource.update", body, on)
+
+
+# registry-allow-duplicate: route glue, one per operation; the command it sends differs
+@routes.delete(RES, openapi_extra=VERSIONED, responses=VERSIONED_RESPONSES, response_model=ResourceChange)
+def delete_resource(
+    project_id: UUID,
+    resource_id: UUID,
+    request: Request,
+    caller: Annotated[Caller, require("ra.edit", project="project_id", hold=False)],
+) -> JSONResponse:
+    """Remove a resource nothing uses."""
+    on = On(project_id, {"resource_id": resource_id}, if_match(request))
+    return dispatch(request, caller, "library.resource.delete", None, on)
+
+
+# registry-allow-duplicate: route glue, one per operation; the command it sends differs
+@routes.post(RES + "/lines", status_code=201, openapi_extra=IDEMPOTENT, response_model=ResourceChange)
+def create_recipe_line(
+    project_id: UUID,
+    resource_id: UUID,
+    body: RecipeLineCreate,
+    request: Request,
+    caller: Annotated[Caller, require("ra.edit", project="project_id", hold=False)],
+) -> JSONResponse:
+    """Add a line to a complex resource's recipe."""
+    on = On(project_id, {"resource_id": resource_id}, etag=_res_version)
+    return dispatch(request, caller, "library.recipe_line.create", body, on)
+
+
+# registry-allow-duplicate: route glue, one per operation; the command it sends differs
+@routes.patch(
+    RES + "/lines/{line_id}",
+    openapi_extra=VERSIONED,
+    responses=VERSIONED_RESPONSES,
+    response_model=ResourceChange,
+)
+def update_recipe_line(
+    at: Annotated[RecipeLineAt, Depends()],
+    request: Request,
+    caller: Annotated[Caller, require("ra.edit", project="project_id", hold=False)],
+    body: Annotated[RecipeLinePatch, Body(media_type=MERGE)],
+) -> JSONResponse:
+    """Change a recipe line (merge patch; If-Match is the line's version)."""
+    on = On(
+        at.project_id, {"resource_id": at.resource_id, "line_id": at.line_id}, if_match(request), _res_version
+    )
+    return dispatch(request, caller, "library.recipe_line.update", body, on)
+
+
+# registry-allow-duplicate: route glue, one per operation; the command it sends differs
+@routes.delete(
+    RES + "/lines/{line_id}",
+    openapi_extra=VERSIONED,
+    responses=VERSIONED_RESPONSES,
+    response_model=ResourceChange,
+)
+def delete_recipe_line(
+    project_id: UUID,
+    resource_id: UUID,
+    line_id: UUID,
+    request: Request,
+    caller: Annotated[Caller, require("ra.edit", project="project_id", hold=False)],
+) -> JSONResponse:
+    """Remove a recipe line (If-Match is the line's version)."""
+    on = On(project_id, {"resource_id": resource_id, "line_id": line_id}, if_match(request))
+    return dispatch(request, caller, "library.recipe_line.delete", None, on)
+
+
+@routes.get(WS)
+def get_worksheet(
+    project_id: UUID, node_id: UUID, auth: Annotated[Authorized, require("cost.net.read", bill="node_id")]
+) -> Worksheet:
+    """An item's worksheet lines with their coefficients and amounts."""
+    if (
+        project_of(auth) != project_id
+        or boq_repo.node_get(auth.uow.session, auth.uow.caller.org_id, project_id, node_id) is None
+    ):
+        raise ShasmiError(ProblemType.NOT_FOUND, "Not found")
+    return Worksheet.model_validate({"lines": worksheet_body(auth.uow, node_id)})
+
+
+# registry-allow-duplicate: route glue, one per operation; the command it sends differs
+@routes.post(WS + "/lines", status_code=201, openapi_extra=IDEMPOTENT, response_model=LineChange)
+def create_worksheet_line(
+    project_id: UUID,
+    node_id: UUID,
+    body: LineCreate,
+    request: Request,
+    caller: Annotated[Caller, require("ra.edit", bill="node_id", hold=False)],
+) -> JSONResponse:
+    """Add a worksheet line to an item."""
+    return dispatch(
+        request, caller, "ra.line.create", body, On(project_id, {"node_id": node_id}, etag=_line_version)
+    )
+
+
+# registry-allow-duplicate: route glue, one per operation; the command it sends differs
+@routes.patch(
+    WS + "/lines/{line_id}", openapi_extra=VERSIONED, responses=VERSIONED_RESPONSES, response_model=LineChange
+)
+def update_worksheet_line(
+    at: Annotated[WorksheetLineAt, Depends()],
+    request: Request,
+    caller: Annotated[Caller, require("ra.edit", bill="node_id", hold=False)],
+    body: Annotated[LinePatch, Body(media_type=MERGE)],
+) -> JSONResponse:
+    """Change a worksheet line (merge patch)."""
+    on = On(at.project_id, {"node_id": at.node_id, "line_id": at.line_id}, if_match(request), _line_version)
+    return dispatch(request, caller, "ra.line.update", body, on)
+
+
+# registry-allow-duplicate: route glue, one per operation; the command it sends differs
+@routes.delete(
+    WS + "/lines/{line_id}", openapi_extra=VERSIONED, responses=VERSIONED_RESPONSES, response_model=LineChange
+)
+def delete_worksheet_line(
+    project_id: UUID,
+    node_id: UUID,
+    line_id: UUID,
+    request: Request,
+    caller: Annotated[Caller, require("ra.edit", bill="node_id", hold=False)],
+) -> JSONResponse:
+    """Remove a worksheet line."""
+    on = On(project_id, {"node_id": node_id, "line_id": line_id}, if_match(request))
+    return dispatch(request, caller, "ra.line.delete", None, on)

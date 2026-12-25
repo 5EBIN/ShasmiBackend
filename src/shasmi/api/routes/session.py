@@ -31,7 +31,7 @@ from shasmi.platform.sessions import SessionInfo, unsign_session_id
 
 __all__ = ["SessionOut", "SignIn", "routes"]
 
-routes = router("session")
+routes = router("session", "none")
 
 
 class SignIn(StrictModel):

@@ -4,7 +4,9 @@ from __future__ import annotations
 
 from shasmi.modules.boq import commands as boq_commands
 from shasmi.modules.boq import markups
+from shasmi.modules.library import commands as library_commands
 from shasmi.modules.projects import commands as project_commands
+from shasmi.modules.ra import commands as ra_commands
 from shasmi.platform.bus import CommandBus
 
 __all__ = ["BUS", "build_bus"]
@@ -16,6 +18,8 @@ def build_bus() -> CommandBus:
     project_commands.register(bus)
     boq_commands.register(bus)
     markups.register(bus)
+    library_commands.register(bus)
+    ra_commands.register(bus)
     return bus
 
 

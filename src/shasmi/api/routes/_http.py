@@ -12,10 +12,10 @@ import base64
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query, Request, Security
+from fastapi import APIRouter, Depends, Path, Query, Request, Security
 from fastapi.responses import JSONResponse
 from fastapi.security import APIKeyCookie
 from pydantic import BaseModel
@@ -87,9 +87,26 @@ def requires[F: Callable[..., Any]](key: str, *, per: str) -> Callable[[F], F]:
     return mark
 
 
-def router(tag: str) -> APIRouter:
-    """A /v1 router whose operations declare the session cookie as their security scheme."""
-    return APIRouter(prefix="/v1", tags=[tag], dependencies=[Security(SESSION)])
+def _org_path(
+    org_id: Annotated[UUID, Path(description="The organisation (every org route checks membership)")],
+) -> UUID:
+    return org_id
+
+
+def _project_path(project_id: Annotated[UUID, Path(description="The project")]) -> UUID:
+    return project_id
+
+
+def router(tag: str, scope: Literal["none", "org", "project"] = "org") -> APIRouter:
+    """A /v1 router: operations declare the session cookie as their security scheme and, for `org` and
+    `project` routers, the {org_id} (and {project_id}) path parameters, so the OpenAPI document names
+    every path variable (OpenAPI 3.1 4.8.9.1) even where the handler reads it through require()."""
+    deps: list[Any] = [Security(SESSION)]
+    if scope != "none":
+        deps.append(Depends(_org_path))
+    if scope == "project":
+        deps.append(Depends(_project_path))
+    return APIRouter(prefix="/v1", tags=[tag], dependencies=deps)
 
 
 def offset_of(cursor: str | None) -> int:
