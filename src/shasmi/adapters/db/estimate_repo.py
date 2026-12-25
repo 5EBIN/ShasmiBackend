@@ -7,7 +7,7 @@ so a command's UPDATEs are exactly its changed outputs (AGENTS invariant 4).
 from __future__ import annotations
 
 import json
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from typing import Any, Literal
 from uuid import UUID
 
@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 
 from shasmi.adapters.db._sql import all_rows
 
-__all__ = ["CacheKind", "EstimateRows", "load_estimate", "write_cache"]
+__all__ = ["CacheKind", "EstimateRows", "load_estimate", "write_cache", "write_caches"]
 
 _NODES = text("""
 SELECT id, parent_id, node_type, qty, pricing_mode, plug_rate, plug_category, lump_sum, rate_override,
@@ -121,3 +121,61 @@ def write_cache(s: Session, org: UUID, kind: CacheKind, row_id: UUID, values: Ma
     if kind == "item":
         params["split"] = json.dumps(values["split"], sort_keys=True)
     s.execute(_CACHES[kind], params)
+
+
+# Set-based form of the cache writes: one UPDATE ... FROM unnest(...) per kind, whatever the row count
+# (a first pricing of a 10,000-line BOQ moves every row; one statement per row costs a round trip each).
+_BULK = {
+    "item": text("""
+UPDATE shasmi.boq_nodes t SET net_unit_rate = v.net_rate, gross_unit_rate = v.gross_rate, net_total = v.net,
+       gross_total = v.gross, mlps_split = CAST(v.split AS jsonb)
+  FROM unnest(CAST(:ids AS uuid[]), CAST(:net_rate AS numeric[]), CAST(:gross_rate AS numeric[]),
+              CAST(:net AS numeric[]), CAST(:gross AS numeric[]), CAST(:split AS text[]))
+       AS v(id, net_rate, gross_rate, net, gross, split)
+ WHERE t.id = v.id AND t.org_id = :org
+"""),
+    "node": text("""
+UPDATE shasmi.boq_nodes t SET net_total = v.net, gross_total = v.gross
+  FROM unnest(CAST(:ids AS uuid[]), CAST(:net AS numeric[]), CAST(:gross AS numeric[])) AS v(id, net, gross)
+ WHERE t.id = v.id AND t.org_id = :org
+"""),
+    "resource": text("""
+UPDATE shasmi.project_resources t SET base_rate = v.rate, llc = v.llc
+  FROM unnest(CAST(:ids AS uuid[]), CAST(:rate AS numeric[]), CAST(:llc AS int[])) AS v(id, rate, llc)
+ WHERE t.id = v.id AND t.org_id = :org
+"""),
+    "worksheet_line": text("""
+UPDATE shasmi.boq_worksheet_lines t SET coefficient = v.coeff, line_amount = v.amount
+  FROM unnest(CAST(:ids AS uuid[]), CAST(:coeff AS numeric[]), CAST(:amount AS numeric[]))
+       AS v(id, coeff, amount)
+ WHERE t.id = v.id AND t.org_id = :org
+"""),
+    "complex_line": text("""
+UPDATE shasmi.complex_resource_lines t SET coefficient = v.coeff
+  FROM unnest(CAST(:ids AS uuid[]), CAST(:coeff AS numeric[])) AS v(id, coeff)
+ WHERE t.id = v.id AND t.org_id = :org
+"""),
+}
+_BULK_KEYS = {
+    "item": ("net_rate", "gross_rate", "net", "gross", "split"),
+    "node": ("net", "gross"),
+    "resource": ("rate", "llc"),
+    "worksheet_line": ("coeff", "amount"),
+    "complex_line": ("coeff",),
+}
+
+
+def write_caches(
+    s: Session, org: UUID, kind: CacheKind, rows: Sequence[tuple[UUID, Mapping[str, Any]]]
+) -> None:
+    """write_cache() for many rows of one kind in one statement (values as write_cache takes them)."""
+    if not rows:
+        return
+    if kind == "project":
+        for row_id, values in rows:
+            write_cache(s, org, kind, row_id, values)
+        return
+    params: dict[str, Any] = {"org": org, "ids": [r for r, _ in rows]}
+    for key in _BULK_KEYS[kind]:
+        params[key] = [json.dumps(v[key], sort_keys=True) if key == "split" else v[key] for _, v in rows]
+    s.execute(_BULK[kind], params)

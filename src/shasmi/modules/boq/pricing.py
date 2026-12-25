@@ -186,8 +186,13 @@ def _same_split(cached: object, new: Mapping[str, str]) -> bool:
     return {k: Decimal(str(v)) for k, v in cached.items()} == {k: Decimal(v) for k, v in new.items()}
 
 
+Batch = list[tuple[UUID, dict[str, Any]]]
+
+
 def _write_items(uow: UnitOfWork, wb: Workbook, rows: estimate_repo.EstimateRows, out: Priced) -> None:
     s, org, p = uow.session, uow.caller.org_id, wb.policy
+    items: Batch = []
+    nodes: Batch = []
     for n in rows.nodes:
         key = str(n["id"])
         if n["node_type"] == "ITEM":
@@ -208,33 +213,40 @@ def _write_items(uow: UnitOfWork, wb: Workbook, rows: estimate_repo.EstimateRows
                 or not _same_split(n["mlps_split"], split)
             )
             if moved:
-                estimate_repo.write_cache(s, org, "item", n["id"], new)
+                items.append((n["id"], new))
                 out.items[key] = r
         else:
             t = wb.totals.get(key, NodeTotal())
             if n["net_total"] != t.net or n["gross_total"] != t.gross:
-                estimate_repo.write_cache(s, org, "node", n["id"], {"net": t.net, "gross": t.gross})
+                nodes.append((n["id"], {"net": t.net, "gross": t.gross}))
                 out.nodes[key] = t
+    estimate_repo.write_caches(s, org, "item", items)
+    estimate_repo.write_caches(s, org, "node", nodes)
 
 
 def _write_lines(uow: UnitOfWork, wb: Workbook, rows: estimate_repo.EstimateRows) -> None:
     s, org, p = uow.session, uow.caller.org_id, wb.policy
     computed = {lr.line_id: lr for r in wb.items.values() for lr in r.lines}
+    ws: Batch = []
+    crl: Batch = []
     for w in rows.worksheet_lines:
         lr = computed.get(str(w["id"]))
         if lr is None:
             continue
         coeff, amount = p.cache(Kind.COEFF, lr.coefficient), p.cache(Kind.RATE, lr.amount)
         if w["coefficient"] != coeff or w["line_amount"] != amount:
-            estimate_repo.write_cache(s, org, "worksheet_line", w["id"], {"coeff": coeff, "amount": amount})
+            ws.append((w["id"], {"coeff": coeff, "amount": amount}))
     for ln in rows.complex_lines:
         coeff = p.cache(Kind.COEFF, evaluate(compile_formula(ln["formula_expr"])))
         if ln["coefficient"] != coeff:
-            estimate_repo.write_cache(s, org, "complex_line", ln["id"], {"coeff": coeff})
+            crl.append((ln["id"], {"coeff": coeff}))
+    estimate_repo.write_caches(s, org, "worksheet_line", ws)
+    estimate_repo.write_caches(s, org, "complex_line", crl)
 
 
 def _write_resources(uow: UnitOfWork, wb: Workbook, rows: estimate_repo.EstimateRows, out: Priced) -> None:
     s, org, p = uow.session, uow.caller.org_id, wb.policy
+    batch: Batch = []
     for r in rows.resources:
         rate = wb.rates.get(r["resource_code"])
         if rate is None:
@@ -242,9 +254,10 @@ def _write_resources(uow: UnitOfWork, wb: Workbook, rows: estimate_repo.Estimate
         complex_ = r["resource_kind"] == "COMPLEX"
         cache = p.cache(Kind.RATE, rate.rate) if complex_ else r["base_rate"]
         if r["base_rate"] != cache or int(r["llc"]) != rate.level:
-            estimate_repo.write_cache(s, org, "resource", r["id"], {"rate": cache, "llc": rate.level})
+            batch.append((r["id"], {"rate": cache, "llc": rate.level}))
             if complex_:
                 out.resources[str(r["id"])] = cache
+    estimate_repo.write_caches(s, org, "resource", batch)
 
 
 def reprice(uow: UnitOfWork, project: Mapping[str, Any]) -> Priced:
