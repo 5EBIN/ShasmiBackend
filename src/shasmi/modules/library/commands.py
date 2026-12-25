@@ -30,7 +30,15 @@ from shasmi.platform.envelope import Command
 from shasmi.platform.ids import new_id
 from shasmi.platform.uow import UnitOfWork
 
-__all__ = ["RESOURCE_FIELDS", "recipe_body", "register", "resource_body"]
+__all__ = ["PLANNED_COMMANDS", "RESOURCE_FIELDS", "recipe_body", "register", "resource_body"]
+
+# Planned in Sprint 2 S0 (routes answer 501): track S2 registers them.
+PLANNED_COMMANDS = (
+    "library.promotion.create",
+    "library.promotion.approve",
+    "library.promotion.reject",
+    "library.template.apply",
+)
 
 RESOURCE_FIELDS = NET_COST_FIELDS | {"base_rate": "NET_COST"}
 

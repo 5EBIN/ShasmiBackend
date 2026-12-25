@@ -28,6 +28,7 @@ __all__ = [
     "NodePatch",
     "PricingPatch",
     "QtyPatch",
+    "RecalcCreate",
     "Tender",
     "UnallocatedLump",
 ]
@@ -246,3 +247,10 @@ class MarkupChange(StrictModel):
     rev: int
     rule: Markup | None
     changes: Changes
+
+
+class RecalcCreate(StrictModel):
+    """Recalculate every derived figure as a job: the whole project (no bill_ids), or the bills named."""
+
+    bill_ids: Annotated[list[UUID], Field(max_length=200)] = Field(default_factory=list)
+    reason: Literal["MANUAL", "RATES_CHANGED", "ROUNDING_CHANGED", "IMPORT"] = "MANUAL"

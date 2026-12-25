@@ -1,8 +1,9 @@
 """What a module facade declares: its job and the permission keys its commands will use.
 
 Sprint 1 builds projects, boq, library, ra and approvals in full; the other modules are facades only, so
-their folders, names and keys exist for later sprints to fill in. A facade has no routes and registers no
-commands, so the API never advertises an operation that answers 501.
+their folders, names and keys exist for later sprints to fill in. A facade registers no commands. Since
+Sprint 2 S0 a facade may own planned routes: their contract is final, each is marked `x-shasmi-stub` with
+the track that builds it, and it answers 501 after its permission check until that track lands.
 """
 
 from __future__ import annotations

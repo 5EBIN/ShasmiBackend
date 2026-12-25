@@ -1052,6 +1052,39 @@
         "title": "CheckoutCreate",
         "type": "object"
       },
+      "ColumnMap": {
+        "additionalProperties": false,
+        "description": "Which BOQ field a file column fills.",
+        "properties": {
+          "column": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Column",
+            "type": "string"
+          },
+          "field": {
+            "enum": [
+              "REF",
+              "DESCRIPTION",
+              "UNIT",
+              "QTY",
+              "RATE",
+              "AMOUNT",
+              "LEVEL",
+              "NOTE",
+              "IGNORE"
+            ],
+            "title": "Field",
+            "type": "string"
+          }
+        },
+        "required": [
+          "column",
+          "field"
+        ],
+        "title": "ColumnMap",
+        "type": "object"
+      },
       "Decide": {
         "additionalProperties": false,
         "description": "Approve. `self_approve` with a reason is needed when you changed the estimate yourself and the\norg allows self-approval (SELF_APPROVE mode); a STRICT org needs a second person.",
@@ -1299,6 +1332,184 @@
         "title": "DelegationList",
         "type": "object"
       },
+      "Delta": {
+        "additionalProperties": false,
+        "description": "One item's difference between two revisions (ADDED, REMOVED or CHANGED fields).",
+        "properties": {
+          "change": {
+            "enum": [
+              "ADDED",
+              "REMOVED",
+              "CHANGED"
+            ],
+            "title": "Change",
+            "type": "string"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "new_gross_total": {
+            "anyOf": [
+              {
+                "format": "decimal",
+                "pattern": "^-?\\d+(\\.\\d+)?$",
+                "type": "string",
+                "x-kind": "d_amount",
+                "x-precision": 20,
+                "x-scale": 4
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "New Gross Total"
+          },
+          "new_gross_unit_rate": {
+            "anyOf": [
+              {
+                "format": "decimal",
+                "pattern": "^-?\\d+(\\.\\d+)?$",
+                "type": "string",
+                "x-kind": "d_rate",
+                "x-precision": 20,
+                "x-scale": 8
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "New Gross Unit Rate"
+          },
+          "new_qty": {
+            "anyOf": [
+              {
+                "format": "decimal",
+                "pattern": "^-?\\d+(\\.\\d+)?$",
+                "type": "string",
+                "x-kind": "d_qty",
+                "x-precision": 20,
+                "x-scale": 6
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "New Qty"
+          },
+          "node_id": {
+            "format": "uuid",
+            "title": "Node Id",
+            "type": "string"
+          },
+          "old_gross_total": {
+            "anyOf": [
+              {
+                "format": "decimal",
+                "pattern": "^-?\\d+(\\.\\d+)?$",
+                "type": "string",
+                "x-kind": "d_amount",
+                "x-precision": 20,
+                "x-scale": 4
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Old Gross Total"
+          },
+          "old_gross_unit_rate": {
+            "anyOf": [
+              {
+                "format": "decimal",
+                "pattern": "^-?\\d+(\\.\\d+)?$",
+                "type": "string",
+                "x-kind": "d_rate",
+                "x-precision": 20,
+                "x-scale": 8
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Old Gross Unit Rate"
+          },
+          "old_qty": {
+            "anyOf": [
+              {
+                "format": "decimal",
+                "pattern": "^-?\\d+(\\.\\d+)?$",
+                "type": "string",
+                "x-kind": "d_qty",
+                "x-precision": 20,
+                "x-scale": 6
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Old Qty"
+          },
+          "ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ref"
+          }
+        },
+        "required": [
+          "node_id",
+          "ref",
+          "change",
+          "fields"
+        ],
+        "title": "Delta",
+        "type": "object"
+      },
+      "DeltaList": {
+        "additionalProperties": false,
+        "description": "A page of deltas against another revision, in tree order.",
+        "properties": {
+          "against": {
+            "format": "uuid",
+            "title": "Against",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Delta"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "against",
+          "items",
+          "next_cursor"
+        ],
+        "title": "DeltaList",
+        "type": "object"
+      },
       "Device": {
         "additionalProperties": false,
         "description": "A desktop device. It counts as registered once an Admin approves it.",
@@ -1474,6 +1685,46 @@
           }
         },
         "title": "Done",
+        "type": "object"
+      },
+      "ExportCreate": {
+        "additionalProperties": false,
+        "description": "Export a report as xlsx or CSV, for the whole project (no bill_ids) or some bills. Every cell goes\nthrough safe_cell, and totals reconcile with the print to the last decimal.",
+        "properties": {
+          "bill_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Bill Ids",
+            "type": "array"
+          },
+          "format": {
+            "enum": [
+              "XLSX",
+              "CSV"
+            ],
+            "title": "Format",
+            "type": "string"
+          },
+          "report": {
+            "enum": [
+              "BOQ",
+              "PRICED_BOQ",
+              "RESOURCE_SUMMARY",
+              "RATE_ANALYSIS",
+              "TENDER_SUMMARY"
+            ],
+            "title": "Report",
+            "type": "string"
+          }
+        },
+        "required": [
+          "report",
+          "format"
+        ],
+        "title": "ExportCreate",
         "type": "object"
       },
       "FxChanged": {
@@ -1735,6 +1986,193 @@
         "title": "GrantableRoleList",
         "type": "object"
       },
+      "ImportAccepted": {
+        "additionalProperties": false,
+        "description": "The uploaded file and the job that parses it; read the preview when the job is DONE.",
+        "properties": {
+          "import_id": {
+            "format": "uuid",
+            "title": "Import Id",
+            "type": "string"
+          },
+          "job": {
+            "$ref": "#/components/schemas/Job"
+          }
+        },
+        "required": [
+          "import_id",
+          "job"
+        ],
+        "title": "ImportAccepted",
+        "type": "object"
+      },
+      "ImportApply": {
+        "additionalProperties": false,
+        "description": "Apply a parsed sheet with this mapping, into a new bill or under an existing one.",
+        "properties": {
+          "header_row": {
+            "default": 1,
+            "maximum": 1000.0,
+            "minimum": 1.0,
+            "title": "Header Row",
+            "type": "integer"
+          },
+          "into_bill_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Into Bill Id"
+          },
+          "mapping": {
+            "items": {
+              "$ref": "#/components/schemas/ColumnMap"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Mapping",
+            "type": "array"
+          },
+          "sheet": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Sheet",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sheet",
+          "mapping"
+        ],
+        "title": "ImportApply",
+        "type": "object"
+      },
+      "ImportIssue": {
+        "additionalProperties": false,
+        "description": "A problem found while parsing: where and what (no cell values that hold rates).",
+        "properties": {
+          "column": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Column"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "row": {
+            "title": "Row",
+            "type": "integer"
+          },
+          "sheet": {
+            "title": "Sheet",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sheet",
+          "row",
+          "column",
+          "message"
+        ],
+        "title": "ImportIssue",
+        "type": "object"
+      },
+      "ImportPreview": {
+        "additionalProperties": false,
+        "description": "What the parser found and the column mapping it suggests.",
+        "properties": {
+          "file_name": {
+            "title": "File Name",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/ImportIssue"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "mapping": {
+            "items": {
+              "$ref": "#/components/schemas/ColumnMap"
+            },
+            "title": "Mapping",
+            "type": "array"
+          },
+          "sheets": {
+            "items": {
+              "$ref": "#/components/schemas/ImportSheet"
+            },
+            "title": "Sheets",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "PARSING",
+              "READY",
+              "FAILED",
+              "APPLIED"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "file_name",
+          "sheets",
+          "mapping",
+          "issues"
+        ],
+        "title": "ImportPreview",
+        "type": "object"
+      },
+      "ImportSheet": {
+        "additionalProperties": false,
+        "description": "A sheet found in the file: its name, row count and header columns.",
+        "properties": {
+          "columns": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "rows": {
+            "title": "Rows",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "rows",
+          "columns"
+        ],
+        "title": "ImportSheet",
+        "type": "object"
+      },
       "Invitation": {
         "additionalProperties": false,
         "description": "An open invitation.",
@@ -1872,6 +2310,117 @@
           "items"
         ],
         "title": "InvitationList",
+        "type": "object"
+      },
+      "Job": {
+        "additionalProperties": false,
+        "description": "A background job. `error` is a plain message (never rates or personal data).",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "RECALC",
+              "IMPORT_PARSE",
+              "IMPORT_APPLY",
+              "EXPORT",
+              "PRINT",
+              "TEMPLATE_COPY"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JobResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "enum": [
+              "QUEUED",
+              "RUNNING",
+              "DONE",
+              "FAILED",
+              "CANCELLED"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "status",
+          "created_at"
+        ],
+        "title": "Job",
+        "type": "object"
+      },
+      "JobResult": {
+        "additionalProperties": false,
+        "description": "The file a finished job made: its name, media type, size and download path.",
+        "properties": {
+          "download": {
+            "title": "Download",
+            "type": "string"
+          },
+          "file_name": {
+            "maxLength": 200,
+            "title": "File Name",
+            "type": "string"
+          },
+          "media_type": {
+            "title": "Media Type",
+            "type": "string"
+          },
+          "size_bytes": {
+            "title": "Size Bytes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "file_name",
+          "media_type",
+          "size_bytes",
+          "download"
+        ],
+        "title": "JobResult",
         "type": "object"
       },
       "Lease": {
@@ -4914,6 +5463,64 @@
         "title": "PricingPatch",
         "type": "object"
       },
+      "PrintCreate": {
+        "additionalProperties": false,
+        "description": "Print a report as PDF (through RenderPort). NORMAL prints the bills as priced; ADVANCED adds the\nbuild-ups; the layout's totals reconcile with the export to the last decimal.",
+        "properties": {
+          "bill_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Bill Ids",
+            "type": "array"
+          },
+          "layout": {
+            "default": "NORMAL",
+            "enum": [
+              "NORMAL",
+              "ADVANCED"
+            ],
+            "title": "Layout",
+            "type": "string"
+          },
+          "orientation": {
+            "default": "PORTRAIT",
+            "enum": [
+              "PORTRAIT",
+              "LANDSCAPE"
+            ],
+            "title": "Orientation",
+            "type": "string"
+          },
+          "paper": {
+            "default": "A4",
+            "enum": [
+              "A4",
+              "A3"
+            ],
+            "title": "Paper",
+            "type": "string"
+          },
+          "report": {
+            "enum": [
+              "BOQ",
+              "PRICED_BOQ",
+              "RESOURCE_SUMMARY",
+              "RATE_ANALYSIS",
+              "TENDER_SUMMARY"
+            ],
+            "title": "Report",
+            "type": "string"
+          }
+        },
+        "required": [
+          "report"
+        ],
+        "title": "PrintCreate",
+        "type": "object"
+      },
       "Project": {
         "additionalProperties": false,
         "description": "A project. `net_total` is left out for callers without net-cost access.",
@@ -5670,6 +6277,209 @@
         "title": "ProjectRefList",
         "type": "object"
       },
+      "Promotion": {
+        "additionalProperties": false,
+        "description": "A library promotion request: the source resource, the library resource it updates (null for a\nnew one), the proposed and current library rates, and its approval state.",
+        "properties": {
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "library_rate": {
+            "anyOf": [
+              {
+                "format": "decimal",
+                "pattern": "^-?\\d+(\\.\\d+)?$",
+                "type": "string",
+                "x-kind": "d_rate",
+                "x-precision": 20,
+                "x-scale": 8
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Library Rate"
+          },
+          "library_resource_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Library Resource Id"
+          },
+          "project_id": {
+            "format": "uuid",
+            "title": "Project Id",
+            "type": "string"
+          },
+          "proposed_rate": {
+            "anyOf": [
+              {
+                "format": "decimal",
+                "pattern": "^-?\\d+(\\.\\d+)?$",
+                "type": "string",
+                "x-kind": "d_rate",
+                "x-precision": 20,
+                "x-scale": 8
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposed Rate"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "requested_at": {
+            "format": "date-time",
+            "title": "Requested At",
+            "type": "string"
+          },
+          "resource_code": {
+            "title": "Resource Code",
+            "type": "string"
+          },
+          "resource_id": {
+            "format": "uuid",
+            "title": "Resource Id",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "DRAFT",
+              "SUBMITTED",
+              "APPROVED",
+              "REJECTED",
+              "STALE"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "project_id",
+          "resource_id",
+          "resource_code",
+          "library_resource_id",
+          "state",
+          "requested_at"
+        ],
+        "title": "Promotion",
+        "type": "object"
+      },
+      "PromotionChange": {
+        "additionalProperties": false,
+        "description": "Response of a promotion command: the change log rev and the request.",
+        "properties": {
+          "promotion": {
+            "$ref": "#/components/schemas/Promotion"
+          },
+          "rev": {
+            "title": "Rev",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rev",
+          "promotion"
+        ],
+        "title": "PromotionChange",
+        "type": "object"
+      },
+      "PromotionCreate": {
+        "additionalProperties": false,
+        "description": "Propose a project resource's rate (and recipe) for the company library (the MASTER project).\nThe approver sees the rate as it is now; any later edit makes the request STALE.",
+        "properties": {
+          "project_id": {
+            "format": "uuid",
+            "title": "Project Id",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "resource_id": {
+            "format": "uuid",
+            "title": "Resource Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_id",
+          "resource_id"
+        ],
+        "title": "PromotionCreate",
+        "type": "object"
+      },
+      "PromotionList": {
+        "additionalProperties": false,
+        "description": "A page of promotion requests, newest first.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Promotion"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "PromotionList",
+        "type": "object"
+      },
       "Proposal": {
         "additionalProperties": false,
         "description": "The command a person would run by accepting. Numbers are decimal strings, never floats.",
@@ -5819,6 +6629,96 @@
         "title": "QuarantineEntry",
         "type": "object"
       },
+      "RateAnalysis": {
+        "additionalProperties": false,
+        "description": "An item that has a build-up: its reference, wording, unit, line count and build-up rate.",
+        "properties": {
+          "buildup_rate": {
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Buildup Rate",
+            "type": "string",
+            "x-kind": "d_rate",
+            "x-precision": 20,
+            "x-scale": 8
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "line_count": {
+            "title": "Line Count",
+            "type": "integer"
+          },
+          "node_id": {
+            "format": "uuid",
+            "title": "Node Id",
+            "type": "string"
+          },
+          "ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ref"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "required": [
+          "node_id",
+          "ref",
+          "description",
+          "unit",
+          "line_count",
+          "buildup_rate"
+        ],
+        "title": "RateAnalysis",
+        "type": "object"
+      },
+      "RateAnalysisList": {
+        "additionalProperties": false,
+        "description": "A page of the project's rate analyses, in tree order.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RateAnalysis"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "RateAnalysisList",
+        "type": "object"
+      },
       "Reason": {
         "additionalProperties": false,
         "properties": {
@@ -5833,6 +6733,34 @@
           "reason"
         ],
         "title": "Reason",
+        "type": "object"
+      },
+      "RecalcCreate": {
+        "additionalProperties": false,
+        "description": "Recalculate every derived figure as a job: the whole project (no bill_ids), or the bills named.",
+        "properties": {
+          "bill_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Bill Ids",
+            "type": "array"
+          },
+          "reason": {
+            "default": "MANUAL",
+            "enum": [
+              "MANUAL",
+              "RATES_CHANGED",
+              "ROUNDING_CHANGED",
+              "IMPORT"
+            ],
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "title": "RecalcCreate",
         "type": "object"
       },
       "Receipt": {
@@ -6464,6 +7392,164 @@
         "title": "ResourcePatch",
         "type": "object"
       },
+      "Revision": {
+        "additionalProperties": false,
+        "description": "A revision: its snapshot, status and the tender totals frozen with it.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "gross_total": {
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Gross Total",
+            "type": "string",
+            "x-kind": "d_amount",
+            "x-precision": 20,
+            "x-scale": 4
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "net_total": {
+            "anyOf": [
+              {
+                "format": "decimal",
+                "pattern": "^-?\\d+(\\.\\d+)?$",
+                "type": "string",
+                "x-kind": "d_amount",
+                "x-precision": 20,
+                "x-scale": 4
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Net Total"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "snapshot_id": {
+            "format": "uuid",
+            "title": "Snapshot Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "REVIEWING",
+              "APPLIED",
+              "DISCARDED"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "status",
+          "snapshot_id",
+          "created_at",
+          "gross_total"
+        ],
+        "title": "Revision",
+        "type": "object"
+      },
+      "RevisionChange": {
+        "additionalProperties": false,
+        "description": "Response of a revision command: the change log rev and the revision.",
+        "properties": {
+          "rev": {
+            "title": "Rev",
+            "type": "integer"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          }
+        },
+        "required": [
+          "rev",
+          "revision"
+        ],
+        "title": "RevisionChange",
+        "type": "object"
+      },
+      "RevisionCreate": {
+        "additionalProperties": false,
+        "description": "Freeze the BOQ as it is now under a label ('Rev 1', 'Addendum 2').",
+        "properties": {
+          "label": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "required": [
+          "label"
+        ],
+        "title": "RevisionCreate",
+        "type": "object"
+      },
+      "RevisionList": {
+        "additionalProperties": false,
+        "description": "A page of revisions, newest first.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "RevisionList",
+        "type": "object"
+      },
       "Role": {
         "additionalProperties": false,
         "description": "A role: a named set of permission keys. Built-in roles are read-only (clone to change).",
@@ -6992,6 +8078,136 @@
         "title": "SignedOut",
         "type": "object"
       },
+      "SimLine": {
+        "additionalProperties": false,
+        "description": "A previewed line's computed coefficient and amount, by its position in the request.",
+        "properties": {
+          "coefficient": {
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Coefficient",
+            "type": "string",
+            "x-kind": "d_coeff",
+            "x-precision": 24,
+            "x-scale": 10
+          },
+          "index": {
+            "title": "Index",
+            "type": "integer"
+          },
+          "line_amount": {
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Line Amount",
+            "type": "string",
+            "x-kind": "d_rate",
+            "x-precision": 20,
+            "x-scale": 8
+          }
+        },
+        "required": [
+          "index",
+          "coefficient",
+          "line_amount"
+        ],
+        "title": "SimLine",
+        "type": "object"
+      },
+      "Simulate": {
+        "additionalProperties": false,
+        "description": "Price a proposed worksheet without saving it (the drawer preview): the whole set of lines as the\nuser has them, in order. Nothing is written; the engine on the server does the maths.",
+        "properties": {
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/LineCreate"
+            },
+            "maxItems": 500,
+            "title": "Lines",
+            "type": "array"
+          }
+        },
+        "required": [
+          "lines"
+        ],
+        "title": "Simulate",
+        "type": "object"
+      },
+      "Simulation": {
+        "additionalProperties": false,
+        "description": "The preview: each line, the build-up rate and the item's rates and total it would give.",
+        "properties": {
+          "buildup_rate": {
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Buildup Rate",
+            "type": "string",
+            "x-kind": "d_rate",
+            "x-precision": 20,
+            "x-scale": 8
+          },
+          "gross_total": {
+            "anyOf": [
+              {
+                "format": "decimal",
+                "pattern": "^-?\\d+(\\.\\d+)?$",
+                "type": "string",
+                "x-kind": "d_amount",
+                "x-precision": 20,
+                "x-scale": 4
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gross Total"
+          },
+          "gross_unit_rate": {
+            "anyOf": [
+              {
+                "format": "decimal",
+                "pattern": "^-?\\d+(\\.\\d+)?$",
+                "type": "string",
+                "x-kind": "d_rate",
+                "x-precision": 20,
+                "x-scale": 8
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gross Unit Rate"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/SimLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "net_unit_rate": {
+            "anyOf": [
+              {
+                "format": "decimal",
+                "pattern": "^-?\\d+(\\.\\d+)?$",
+                "type": "string",
+                "x-kind": "d_rate",
+                "x-precision": 20,
+                "x-scale": 8
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Net Unit Rate"
+          }
+        },
+        "required": [
+          "lines",
+          "buildup_rate"
+        ],
+        "title": "Simulation",
+        "type": "object"
+      },
       "SsoInfo": {
         "additionalProperties": false,
         "description": "Company sign-in set-up. `available` is false until SSO set-up is built.",
@@ -7337,6 +8553,29 @@
         "title": "SupportGrantList",
         "type": "object"
       },
+      "TemplateApply": {
+        "additionalProperties": false,
+        "description": "Copy the company template (the MASTER project) into this project: its resources and recipes, and\nits markup schedule with each rule's compound switch. Existing codes are kept unless `overwrite`.",
+        "properties": {
+          "markups": {
+            "default": true,
+            "title": "Markups",
+            "type": "boolean"
+          },
+          "overwrite": {
+            "default": false,
+            "title": "Overwrite",
+            "type": "boolean"
+          },
+          "resources": {
+            "default": true,
+            "title": "Resources",
+            "type": "boolean"
+          }
+        },
+        "title": "TemplateApply",
+        "type": "object"
+      },
       "Tender": {
         "additionalProperties": false,
         "description": "The tender totals: the sum of the priced bills.",
@@ -7573,6 +8812,70 @@
           "lines"
         ],
         "title": "Worksheet",
+        "type": "object"
+      },
+      "WorksheetChange": {
+        "additionalProperties": false,
+        "description": "Response of a whole-worksheet command: the change log rev, the worksheet, the price changes.",
+        "properties": {
+          "changes": {
+            "$ref": "#/components/schemas/Changes"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/Line"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "rev": {
+            "title": "Rev",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rev",
+          "lines",
+          "changes"
+        ],
+        "title": "WorksheetChange",
+        "type": "object"
+      },
+      "WorksheetCopy": {
+        "additionalProperties": false,
+        "description": "Copy another item's build-up (in this project or another the caller can read) into this item.",
+        "properties": {
+          "from_node_id": {
+            "format": "uuid",
+            "title": "From Node Id",
+            "type": "string"
+          },
+          "from_project_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Project Id"
+          },
+          "mode": {
+            "default": "REPLACE",
+            "enum": [
+              "REPLACE",
+              "APPEND"
+            ],
+            "title": "Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from_node_id"
+        ],
+        "title": "WorksheetCopy",
         "type": "object"
       }
     },
@@ -15046,6 +16349,569 @@
         ]
       }
     },
+    "/v1/orgs/{org_id}/library/promotions": {
+      "get": {
+        "description": "Promotion requests, newest first, optionally of one state.",
+        "operationId": "library_list_promotions",
+        "parameters": [
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "SUBMITTED",
+                    "APPROVED",
+                    "REJECTED",
+                    "STALE"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "State"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z0-9_\\-]+$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromotionList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "List Promotions",
+        "tags": [
+          "library"
+        ],
+        "x-shasmi-stub": "S2"
+      },
+      "post": {
+        "description": "Propose a project resource's rate for the library (the handler also checks the caller can read\nthe source project's net cost).",
+        "operationId": "library_create_promotion",
+        "parameters": [
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Unique per logical request; a retry with the same key replays the first response.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PromotionCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromotionChange"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Create Promotion",
+        "tags": [
+          "library"
+        ],
+        "x-shasmi-stub": "S2"
+      }
+    },
+    "/v1/orgs/{org_id}/library/promotions/{promotion_id}": {
+      "get": {
+        "description": "One promotion request with the proposed and current library rates.",
+        "operationId": "library_get_promotion",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "promotion_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Promotion Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Promotion"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Get Promotion",
+        "tags": [
+          "library"
+        ],
+        "x-shasmi-stub": "S2"
+      }
+    },
+    "/v1/orgs/{org_id}/library/promotions/{promotion_id}/approve": {
+      "post": {
+        "description": "Approve: the library resource takes the proposed rate (rate history keeps the old one).",
+        "operationId": "library_approve_promotion",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "promotion_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Promotion Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Unique per logical request; a retry with the same key replays the first response.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Decide"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromotionChange"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Approve Promotion",
+        "tags": [
+          "library"
+        ],
+        "x-shasmi-stub": "S2"
+      }
+    },
+    "/v1/orgs/{org_id}/library/promotions/{promotion_id}/reject": {
+      "post": {
+        "description": "Reject, with a reason.",
+        "operationId": "library_reject_promotion",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "promotion_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Promotion Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Unique per logical request; a retry with the same key replays the first response.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reason"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromotionChange"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Reject Promotion",
+        "tags": [
+          "library"
+        ],
+        "x-shasmi-stub": "S2"
+      }
+    },
     "/v1/orgs/{org_id}/me/capabilities": {
       "get": {
         "description": "Your keys here after access rules, keys waiting for an MFA sign-in, and keys a rule took away\n(with the reason to show, like \"Office network only: outside the allowed network\").",
@@ -17179,6 +19045,131 @@
         ]
       }
     },
+    "/v1/orgs/{org_id}/projects/{project_id}/exports": {
+      "post": {
+        "description": "Queue an xlsx or CSV export of a report.",
+        "operationId": "reports_request_export",
+        "parameters": [
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Unique per logical request; a retry with the same key replays the first response.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                }
+              }
+            },
+            "description": "Queued as a job; poll the job named in Location",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "maxLength": 200,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Request Export",
+        "tags": [
+          "reports"
+        ],
+        "x-shasmi-stub": "S3"
+      }
+    },
     "/v1/orgs/{org_id}/projects/{project_id}/fx-rates": {
       "get": {
         "description": "Exchange rates into the project currency.",
@@ -17909,6 +19900,386 @@
         ]
       }
     },
+    "/v1/orgs/{org_id}/projects/{project_id}/imports": {
+      "post": {
+        "description": "Upload an xlsx or CSV bill of quantities (raw bytes) and queue it for parsing.",
+        "operationId": "reports_upload_import",
+        "parameters": [
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "file_name",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "minLength": 1,
+              "pattern": "^[^/\\\\]+\\.(xlsx|xlsm|csv)$",
+              "title": "File Name",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Unique per logical request; a retry with the same key replays the first response.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportAccepted"
+                }
+              }
+            },
+            "description": "Queued as a job; poll the job named in Location",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "maxLength": 200,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Upload Import",
+        "tags": [
+          "reports"
+        ],
+        "x-max-bytes": 26214400,
+        "x-shasmi-stub": "S3"
+      }
+    },
+    "/v1/orgs/{org_id}/projects/{project_id}/imports/{import_id}": {
+      "get": {
+        "description": "What the parser found and the column mapping it suggests.",
+        "operationId": "reports_get_import",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "import_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Import Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportPreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Get Import",
+        "tags": [
+          "reports"
+        ],
+        "x-shasmi-stub": "S3"
+      }
+    },
+    "/v1/orgs/{org_id}/projects/{project_id}/imports/{import_id}/apply": {
+      "post": {
+        "description": "Apply a parsed sheet to the BOQ with this column mapping (as a job).",
+        "operationId": "reports_apply_import",
+        "parameters": [
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "import_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Import Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Unique per logical request; a retry with the same key replays the first response.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportApply"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                }
+              }
+            },
+            "description": "Queued as a job; poll the job named in Location",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "maxLength": 200,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Apply Import",
+        "tags": [
+          "reports"
+        ],
+        "x-shasmi-stub": "S3"
+      }
+    },
     "/v1/orgs/{org_id}/projects/{project_id}/items/{node_id}/pricing": {
       "patch": {
         "description": "Change how an item is priced (merge patch).",
@@ -18454,6 +20825,133 @@
         "tags": [
           "library"
         ]
+      }
+    },
+    "/v1/orgs/{org_id}/projects/{project_id}/items/{node_id}/worksheet/copy": {
+      "post": {
+        "description": "Replace or extend this item's build-up with a copy of another item's.",
+        "operationId": "ra_copy_worksheet",
+        "parameters": [
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "node_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Node Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Unique per logical request; a retry with the same key replays the first response.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorksheetCopy"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorksheetChange"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Copy Worksheet",
+        "tags": [
+          "ra"
+        ],
+        "x-shasmi-stub": "S2"
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/items/{node_id}/worksheet/lines": {
@@ -19028,6 +21526,358 @@
         "tags": [
           "library"
         ]
+      }
+    },
+    "/v1/orgs/{org_id}/projects/{project_id}/items/{node_id}/worksheet/simulate": {
+      "post": {
+        "description": "Price a proposed build-up for this item without saving it (writes nothing).",
+        "operationId": "ra_simulate_worksheet",
+        "parameters": [
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "node_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Node Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Unique per logical request; a retry with the same key replays the first response.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Simulate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Simulation"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Simulate Worksheet",
+        "tags": [
+          "ra"
+        ],
+        "x-shasmi-stub": "S2"
+      }
+    },
+    "/v1/orgs/{org_id}/projects/{project_id}/jobs/{job_id}": {
+      "get": {
+        "description": "One job of this project (recalculation, import, export, print or template copy).",
+        "operationId": "boq_get_job",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Job Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Get Job",
+        "tags": [
+          "boq"
+        ],
+        "x-shasmi-stub": "S1"
+      }
+    },
+    "/v1/orgs/{org_id}/projects/{project_id}/jobs/{job_id}/file": {
+      "get": {
+        "description": "Download the file a finished export or print job made.",
+        "operationId": "reports_download_job_file",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Job Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "The file the job made"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Download Job File",
+        "tags": [
+          "reports"
+        ],
+        "x-shasmi-stub": "S3"
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/markups": {
@@ -21043,6 +23893,382 @@
         ]
       }
     },
+    "/v1/orgs/{org_id}/projects/{project_id}/prints": {
+      "post": {
+        "description": "Queue a PDF print of a report.",
+        "operationId": "reports_request_print",
+        "parameters": [
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Unique per logical request; a retry with the same key replays the first response.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrintCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                }
+              }
+            },
+            "description": "Queued as a job; poll the job named in Location",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "maxLength": 200,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Request Print",
+        "tags": [
+          "reports"
+        ],
+        "x-shasmi-stub": "S3"
+      }
+    },
+    "/v1/orgs/{org_id}/projects/{project_id}/rate-analyses": {
+      "get": {
+        "description": "Items with a build-up, in tree order, with their build-up rates.",
+        "operationId": "ra_list_rate_analyses",
+        "parameters": [
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z0-9_\\-]+$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateAnalysisList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "List Rate Analyses",
+        "tags": [
+          "ra"
+        ],
+        "x-shasmi-stub": "S2"
+      }
+    },
+    "/v1/orgs/{org_id}/projects/{project_id}/recalculations": {
+      "post": {
+        "description": "Queue a full recalculation of the project (or some bills) on the job worker.",
+        "operationId": "boq_request_recalculation",
+        "parameters": [
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Unique per logical request; a retry with the same key replays the first response.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecalcCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                }
+              }
+            },
+            "description": "Queued as a job; poll the job named in Location",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "maxLength": 200,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Request Recalculation",
+        "tags": [
+          "boq"
+        ],
+        "x-shasmi-stub": "S1"
+      }
+    },
     "/v1/orgs/{org_id}/projects/{project_id}/resources": {
       "get": {
         "description": "Resources by code; `q` matches code or description.",
@@ -22429,6 +25655,499 @@
         ]
       }
     },
+    "/v1/orgs/{org_id}/projects/{project_id}/revisions": {
+      "get": {
+        "description": "The project's revisions, newest first.",
+        "operationId": "boq_list_revisions",
+        "parameters": [
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z0-9_\\-]+$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevisionList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "List Revisions",
+        "tags": [
+          "boq"
+        ],
+        "x-shasmi-stub": "S1"
+      },
+      "post": {
+        "description": "Freeze the BOQ as a labelled revision (a snapshot with its tender totals).",
+        "operationId": "boq_create_revision",
+        "parameters": [
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Unique per logical request; a retry with the same key replays the first response.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevisionCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevisionChange"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Create Revision",
+        "tags": [
+          "boq"
+        ],
+        "x-shasmi-stub": "S1"
+      }
+    },
+    "/v1/orgs/{org_id}/projects/{project_id}/revisions/{revision_id}": {
+      "get": {
+        "description": "One revision.",
+        "operationId": "boq_get_revision",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "revision_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Revision Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Revision"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Get Revision",
+        "tags": [
+          "boq"
+        ],
+        "x-shasmi-stub": "S1"
+      }
+    },
+    "/v1/orgs/{org_id}/projects/{project_id}/revisions/{revision_id}/diff": {
+      "get": {
+        "description": "What changed between this revision and `against` (another revision of the same project).",
+        "operationId": "boq_diff_revision",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "revision_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Revision Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "against",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Against",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z0-9_\\-]+$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeltaList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Diff Revision",
+        "tags": [
+          "boq"
+        ],
+        "x-shasmi-stub": "S1"
+      }
+    },
     "/v1/orgs/{org_id}/projects/{project_id}/suggestions": {
       "get": {
         "description": "Open suggestions for the project, or for one item, best first.",
@@ -22539,6 +26258,131 @@
         "tags": [
           "suggestions"
         ]
+      }
+    },
+    "/v1/orgs/{org_id}/projects/{project_id}/template/apply": {
+      "post": {
+        "description": "Copy the company template (MASTER project) resources, recipes and markups into this project.",
+        "operationId": "library_apply_template",
+        "parameters": [
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Unique per logical request; a retry with the same key replays the first response.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemplateApply"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                }
+              }
+            },
+            "description": "Queued as a job; poll the job named in Location",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "maxLength": 200,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Apply Template",
+        "tags": [
+          "library"
+        ],
+        "x-shasmi-stub": "S2"
       }
     },
     "/v1/orgs/{org_id}/suggestions/{suggestion_id}/accept": {

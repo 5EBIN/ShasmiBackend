@@ -1,4 +1,9 @@
-"""/v1/orgs/{org_id}/projects/{project_id}: resources, recipes and item worksheets (rate build-ups).
+"""/v1/orgs/{org_id}/projects/{project_id}: resources, recipes and item worksheets (rate build-ups);
+/v1/orgs/{org_id}/library: promotions of project rates into the company library (the MASTER project).
+
+The library is the MASTER project's resources, read and edited through the same resource routes. A
+promotion is an approval request (RATE_PROMOTION): proposing needs library.rate.propose, deciding needs
+library.rate.approve, a CRITICAL key, so a multi-factor (aal2) session.
 
 Resource rates and build-ups are net cost: listing resources leaves base_rate out without
 cost.net.read, and recipes and worksheets need cost.net.read to read at all.
@@ -15,6 +20,7 @@ from fastapi.responses import JSONResponse
 
 from shasmi.adapters.db import boq_repo, resource_repo
 from shasmi.api.routes._http import (
+    ACCEPTED,
     IDEMPOTENT,
     VERSIONED,
     VERSIONED_RESPONSES,
@@ -24,14 +30,22 @@ from shasmi.api.routes._http import (
     dispatch,
     if_match,
     next_cursor,
+    not_built,
     offset_of,
     project_of,
     router,
+    stub,
 )
 from shasmi.core.problems import ProblemType, ShasmiError
 from shasmi.modules import _kit
+from shasmi.modules._jobs import Job
+from shasmi.modules.approvals.schemas import Decide, Reason
 from shasmi.modules.library.commands import RESOURCE_FIELDS, recipe_body
 from shasmi.modules.library.schemas import (
+    Promotion,
+    PromotionChange,
+    PromotionCreate,
+    PromotionList,
     Recipe,
     RecipeLineCreate,
     RecipeLinePatch,
@@ -40,15 +54,19 @@ from shasmi.modules.library.schemas import (
     ResourceCreate,
     ResourceList,
     ResourcePatch,
+    TemplateApply,
 )
 from shasmi.modules.ra.commands import worksheet_body
 from shasmi.modules.ra.schemas import LineChange, LineCreate, LinePatch, Worksheet
 from shasmi.platform.http import Authorized, require
 from shasmi.platform.uow import Caller
 
-__all__ = ["routes"]
+__all__ = ["org_routes", "routes"]
 
 routes = router("library", "project")
+org_routes = router("library", "org")
+LIB = "/orgs/{org_id}/library"
+PROMO = LIB + "/promotions/{promotion_id}"
 P = "/orgs/{org_id}/projects/{project_id}"
 RES = P + "/resources/{resource_id}"
 WS = P + "/items/{node_id}/worksheet"
@@ -258,3 +276,73 @@ def delete_worksheet_line(
     """Remove a worksheet line."""
     on = On(project_id, {"node_id": node_id, "line_id": line_id}, if_match(request))
     return dispatch(request, caller, "ra.line.delete", None, on)
+
+
+# Sprint 2 S0 contract: S2 builds these handlers (library promotions, company template copy).
+
+
+@routes.post(
+    P + "/template/apply",
+    status_code=202,
+    openapi_extra=stub("S2", IDEMPOTENT),
+    responses=ACCEPTED,
+    response_model=Job,
+)
+def apply_template(
+    project_id: UUID,
+    body: TemplateApply,
+    caller: Annotated[Caller, require("project.edit", project="project_id", hold=False)],
+) -> JSONResponse:
+    """Copy the company template (MASTER project) resources, recipes and markups into this project."""
+    not_built("library.template.apply", "S2")
+
+
+@org_routes.post(
+    LIB + "/promotions", status_code=201, openapi_extra=stub("S2", IDEMPOTENT), response_model=PromotionChange
+)
+def create_promotion(
+    body: PromotionCreate,
+    caller: Annotated[Caller, require("library.rate.propose", hold=False)],
+) -> JSONResponse:
+    """Propose a project resource's rate for the library (the handler also checks the caller can read
+    the source project's net cost)."""
+    not_built("library.promotion.create", "S2")
+
+
+@org_routes.get(LIB + "/promotions", openapi_extra=stub("S2"))
+def list_promotions(
+    auth: Annotated[Authorized, require("library.rate.propose")],
+    state: Annotated[Literal["SUBMITTED", "APPROVED", "REJECTED", "STALE"] | None, Query()] = None,
+    limit: Limit = 50,
+    cursor: Cursor = None,
+) -> PromotionList:
+    """Promotion requests, newest first, optionally of one state."""
+    not_built("library promotion list", "S2")
+
+
+@org_routes.get(PROMO, openapi_extra=stub("S2"))
+def get_promotion(
+    promotion_id: UUID, auth: Annotated[Authorized, require("library.rate.propose")]
+) -> Promotion:
+    """One promotion request with the proposed and current library rates."""
+    not_built("library promotion read", "S2")
+
+
+@org_routes.post(PROMO + "/approve", openapi_extra=stub("S2", IDEMPOTENT), response_model=PromotionChange)
+def approve_promotion(
+    promotion_id: UUID,
+    body: Decide,
+    caller: Annotated[Caller, require("library.rate.approve", hold=False)],
+) -> JSONResponse:
+    """Approve: the library resource takes the proposed rate (rate history keeps the old one)."""
+    not_built("library.promotion.approve", "S2")
+
+
+@org_routes.post(PROMO + "/reject", openapi_extra=stub("S2", IDEMPOTENT), response_model=PromotionChange)
+def reject_promotion(
+    promotion_id: UUID,
+    body: Reason,
+    caller: Annotated[Caller, require("library.rate.approve", hold=False)],
+) -> JSONResponse:
+    """Reject, with a reason."""
+    not_built("library.promotion.reject", "S2")

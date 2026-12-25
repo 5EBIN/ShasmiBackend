@@ -12,7 +12,7 @@ import base64
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, NoReturn
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Path, Query, Request, Security
@@ -34,6 +34,7 @@ from shasmi.platform.ids import new_id
 from shasmi.platform.uow import Caller, UnitOfWork, transaction
 
 __all__ = [
+    "ACCEPTED",
     "IDEMPOTENT",
     "PROBLEM_RESPONSE",
     "VERSIONED",
@@ -45,11 +46,13 @@ __all__ = [
     "dispatch",
     "if_match",
     "next_cursor",
+    "not_built",
     "offset_of",
     "once",
     "project_of",
     "requires",
     "router",
+    "stub",
 ]
 
 SESSION = APIKeyCookie(name=SESSION_COOKIE, scheme_name="session", auto_error=False)
@@ -74,6 +77,12 @@ VERSIONED_RESPONSES: dict[int | str, dict[str, Any]] = {
     412: PROBLEM_RESPONSE | {"description": "If-Match names an older version"},
     428: PROBLEM_RESPONSE | {"description": "If-Match is missing"},
 }
+ACCEPTED: dict[int | str, dict[str, Any]] = {
+    202: {
+        "description": "Queued as a job; poll the job named in Location",
+        "headers": {"Location": {"schema": {"type": "string", "maxLength": 200}}},
+    }
+}
 Limit = Annotated[int, Query(ge=1, le=200)]
 Cursor = Annotated[str | None, Query(max_length=64, pattern=r"^[A-Za-z0-9_\-]+$")]
 
@@ -87,6 +96,17 @@ def requires[F: Callable[..., Any]](key: str, *, per: str) -> Callable[[F], F]:
         return func
 
     return mark
+
+
+def stub(track: str, extra: dict[str, Any] | None = None) -> dict[str, Any]:
+    """openapi_extra for a planned operation (Sprint 2 S0): its contract is final, its handler answers
+    501 until `track` builds it. `x-shasmi-stub` names the track; the handler removes it when built."""
+    return (extra or {}) | {"x-shasmi-stub": track}
+
+
+def not_built(command: str, track: str) -> NoReturn:
+    """Answer 501 for a planned operation after its permission check passed."""
+    raise ShasmiError(ProblemType.NOT_IMPLEMENTED, "Not built yet", f"{command} is planned in track {track}")
 
 
 def _org_path(

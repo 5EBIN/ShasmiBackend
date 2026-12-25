@@ -2716,6 +2716,18 @@
    "exported": true
   },
   {
+   "id": "py:shasmi.api.routes._http.not_built",
+   "lang": "py",
+   "kind": "function",
+   "name": "not_built",
+   "qualname": "shasmi.api.routes._http.not_built",
+   "module": "shasmi.api.routes._http",
+   "file": "src/shasmi/api/routes/_http.py",
+   "signature": "(command: str, track: str) -> NoReturn",
+   "doc": "Answer 501 for a planned operation after its permission check passed.",
+   "exported": true
+  },
+  {
    "id": "py:shasmi.api.routes._http.offset_of",
    "lang": "py",
    "kind": "function",
@@ -2773,6 +2785,18 @@
    "file": "src/shasmi/api/routes/_http.py",
    "signature": "(tag: str, scope: Literal['none', 'org', 'project']='org') -> APIRouter",
    "doc": "A /v1 router: operations declare the session cookie as their security scheme and, for `org` and",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.api.routes._http.stub",
+   "lang": "py",
+   "kind": "function",
+   "name": "stub",
+   "qualname": "shasmi.api.routes._http.stub",
+   "module": "shasmi.api.routes._http",
+   "file": "src/shasmi/api/routes/_http.py",
+   "signature": "(track: str, extra: dict[str, Any] | None=None) -> dict[str, Any]",
+   "doc": "openapi_extra for a planned operation (Sprint 2 S0): its contract is final, its handler answers",
    "exported": true
   },
   {
@@ -3768,6 +3792,18 @@
    "exported": false
   },
   {
+   "id": "py:shasmi.api.routes.boq.create_revision",
+   "lang": "py",
+   "kind": "function",
+   "name": "create_revision",
+   "qualname": "shasmi.api.routes.boq.create_revision",
+   "module": "shasmi.api.routes.boq",
+   "file": "src/shasmi/api/routes/boq.py",
+   "signature": "(project_id: UUID, body: RevisionCreate, caller: Annotated[Caller, require('estimate.prepare', project='project_id', hold=False)]) -> JSONResponse",
+   "doc": "Freeze the BOQ as a labelled revision (a snapshot with its tender totals).",
+   "exported": false
+  },
+  {
    "id": "py:shasmi.api.routes.boq.delete_markup",
    "lang": "py",
    "kind": "function",
@@ -3793,6 +3829,30 @@
    "exported": false
   },
   {
+   "id": "py:shasmi.api.routes.boq.diff_revision",
+   "lang": "py",
+   "kind": "function",
+   "name": "diff_revision",
+   "qualname": "shasmi.api.routes.boq.diff_revision",
+   "module": "shasmi.api.routes.boq",
+   "file": "src/shasmi/api/routes/boq.py",
+   "signature": "(revision_id: UUID, against: UUID, auth: Annotated[Authorized, require('project.read', project='project_id')], limit: Limit=200, cursor: Cursor=None) -> DeltaList",
+   "doc": "What changed between this revision and `against` (another revision of the same project).",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.boq.get_job",
+   "lang": "py",
+   "kind": "function",
+   "name": "get_job",
+   "qualname": "shasmi.api.routes.boq.get_job",
+   "module": "shasmi.api.routes.boq",
+   "file": "src/shasmi/api/routes/boq.py",
+   "signature": "(job_id: UUID, auth: Annotated[Authorized, require('project.read', project='project_id')]) -> Job",
+   "doc": "One job of this project (recalculation, import, export, print or template copy).",
+   "exported": false
+  },
+  {
    "id": "py:shasmi.api.routes.boq.get_node",
    "lang": "py",
    "kind": "function",
@@ -3802,6 +3862,18 @@
    "file": "src/shasmi/api/routes/boq.py",
    "signature": "(project_id: UUID, node_id: UUID, auth: Annotated[Authorized, require('project.read', bill='node_id')]) -> JSONResponse",
    "doc": "One node with its split plug rates. The ETag is its version.",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.boq.get_revision",
+   "lang": "py",
+   "kind": "function",
+   "name": "get_revision",
+   "qualname": "shasmi.api.routes.boq.get_revision",
+   "module": "shasmi.api.routes.boq",
+   "file": "src/shasmi/api/routes/boq.py",
+   "signature": "(revision_id: UUID, auth: Annotated[Authorized, require('project.read', project='project_id')]) -> Revision",
+   "doc": "One revision.",
    "exported": false
   },
   {
@@ -3829,6 +3901,18 @@
    "exported": false
   },
   {
+   "id": "py:shasmi.api.routes.boq.list_revisions",
+   "lang": "py",
+   "kind": "function",
+   "name": "list_revisions",
+   "qualname": "shasmi.api.routes.boq.list_revisions",
+   "module": "shasmi.api.routes.boq",
+   "file": "src/shasmi/api/routes/boq.py",
+   "signature": "(auth: Annotated[Authorized, require('project.read', project='project_id')], limit: Limit=50, cursor: Cursor=None) -> RevisionList",
+   "doc": "The project's revisions, newest first.",
+   "exported": false
+  },
+  {
    "id": "py:shasmi.api.routes.boq.move_node",
    "lang": "py",
    "kind": "function",
@@ -3838,6 +3922,18 @@
    "file": "src/shasmi/api/routes/boq.py",
    "signature": "(project_id: UUID, node_id: UUID, body: NodeMove, request: Request, caller: Annotated[Caller, require('boq.structure.edit', bill='node_id', hold=False)]) -> JSONResponse",
    "doc": "Move a node (and everything under it) to another parent or position.",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.boq.request_recalculation",
+   "lang": "py",
+   "kind": "function",
+   "name": "request_recalculation",
+   "qualname": "shasmi.api.routes.boq.request_recalculation",
+   "module": "shasmi.api.routes.boq",
+   "file": "src/shasmi/api/routes/boq.py",
+   "signature": "(project_id: UUID, body: RecalcCreate, caller: Annotated[Caller, require('boq.rate.edit', project='project_id', hold=False)]) -> JSONResponse",
+   "doc": "Queue a full recalculation of the project (or some bills) on the job worker.",
    "exported": false
   },
   {
@@ -3940,6 +4036,42 @@
    "exported": false
   },
   {
+   "id": "py:shasmi.api.routes.library.apply_template",
+   "lang": "py",
+   "kind": "function",
+   "name": "apply_template",
+   "qualname": "shasmi.api.routes.library.apply_template",
+   "module": "shasmi.api.routes.library",
+   "file": "src/shasmi/api/routes/library.py",
+   "signature": "(project_id: UUID, body: TemplateApply, caller: Annotated[Caller, require('project.edit', project='project_id', hold=False)]) -> JSONResponse",
+   "doc": "Copy the company template (MASTER project) resources, recipes and markups into this project.",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.library.approve_promotion",
+   "lang": "py",
+   "kind": "function",
+   "name": "approve_promotion",
+   "qualname": "shasmi.api.routes.library.approve_promotion",
+   "module": "shasmi.api.routes.library",
+   "file": "src/shasmi/api/routes/library.py",
+   "signature": "(promotion_id: UUID, body: Decide, caller: Annotated[Caller, require('library.rate.approve', hold=False)]) -> JSONResponse",
+   "doc": "Approve: the library resource takes the proposed rate (rate history keeps the old one).",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.library.create_promotion",
+   "lang": "py",
+   "kind": "function",
+   "name": "create_promotion",
+   "qualname": "shasmi.api.routes.library.create_promotion",
+   "module": "shasmi.api.routes.library",
+   "file": "src/shasmi/api/routes/library.py",
+   "signature": "(body: PromotionCreate, caller: Annotated[Caller, require('library.rate.propose', hold=False)]) -> JSONResponse",
+   "doc": "Propose a project resource's rate for the library (the handler also checks the caller can read",
+   "exported": false
+  },
+  {
    "id": "py:shasmi.api.routes.library.create_recipe_line",
    "lang": "py",
    "kind": "function",
@@ -4017,6 +4149,18 @@
    "allow_duplicate": "route glue, one per operation; the command it sends differs"
   },
   {
+   "id": "py:shasmi.api.routes.library.get_promotion",
+   "lang": "py",
+   "kind": "function",
+   "name": "get_promotion",
+   "qualname": "shasmi.api.routes.library.get_promotion",
+   "module": "shasmi.api.routes.library",
+   "file": "src/shasmi/api/routes/library.py",
+   "signature": "(promotion_id: UUID, auth: Annotated[Authorized, require('library.rate.propose')]) -> Promotion",
+   "doc": "One promotion request with the proposed and current library rates.",
+   "exported": false
+  },
+  {
    "id": "py:shasmi.api.routes.library.get_resource",
    "lang": "py",
    "kind": "function",
@@ -4041,6 +4185,18 @@
    "exported": false
   },
   {
+   "id": "py:shasmi.api.routes.library.list_promotions",
+   "lang": "py",
+   "kind": "function",
+   "name": "list_promotions",
+   "qualname": "shasmi.api.routes.library.list_promotions",
+   "module": "shasmi.api.routes.library",
+   "file": "src/shasmi/api/routes/library.py",
+   "signature": "(auth: Annotated[Authorized, require('library.rate.propose')], state: Annotated[Literal['SUBMITTED', 'APPROVED', 'REJECTED', 'STALE'] | None, Query()]=None, limit: Limit=50, cursor: Cursor=None) -> PromotionList",
+   "doc": "Promotion requests, newest first, optionally of one state.",
+   "exported": false
+  },
+  {
    "id": "py:shasmi.api.routes.library.list_resources",
    "lang": "py",
    "kind": "function",
@@ -4050,6 +4206,18 @@
    "file": "src/shasmi/api/routes/library.py",
    "signature": "(auth: Annotated[Authorized, require('project.read', project='project_id')], limit: Limit=100, cursor: Cursor=None, q: Annotated[str | None, Query(max_length=80)]=None, category: Annotated[Literal['M', 'L', 'P', 'S', 'O'] | None, Query()]=None) -> ResourceList",
    "doc": "Resources by code; `q` matches code or description.",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.library.reject_promotion",
+   "lang": "py",
+   "kind": "function",
+   "name": "reject_promotion",
+   "qualname": "shasmi.api.routes.library.reject_promotion",
+   "module": "shasmi.api.routes.library",
+   "file": "src/shasmi/api/routes/library.py",
+   "signature": "(promotion_id: UUID, body: Reason, caller: Annotated[Caller, require('library.rate.approve', hold=False)]) -> JSONResponse",
+   "doc": "Reject, with a reason.",
    "exported": false
   },
   {
@@ -4246,6 +4414,114 @@
    "file": "src/shasmi/api/routes/projects.py",
    "signature": "(project_id: UUID, request: Request, caller: Annotated[Caller, require('project.edit', project='project_id', hold=False)], body: Annotated[ProjectPatch, Body(media_type=MERGE)]) -> JSONResponse",
    "doc": "Change settings (merge patch). Currency or rounding changes reprice the project.",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.ra.copy_worksheet",
+   "lang": "py",
+   "kind": "function",
+   "name": "copy_worksheet",
+   "qualname": "shasmi.api.routes.ra.copy_worksheet",
+   "module": "shasmi.api.routes.ra",
+   "file": "src/shasmi/api/routes/ra.py",
+   "signature": "(project_id: UUID, node_id: UUID, body: WorksheetCopy, caller: Annotated[Caller, require('ra.edit', bill='node_id', hold=False)]) -> JSONResponse",
+   "doc": "Replace or extend this item's build-up with a copy of another item's.",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.ra.list_rate_analyses",
+   "lang": "py",
+   "kind": "function",
+   "name": "list_rate_analyses",
+   "qualname": "shasmi.api.routes.ra.list_rate_analyses",
+   "module": "shasmi.api.routes.ra",
+   "file": "src/shasmi/api/routes/ra.py",
+   "signature": "(auth: Annotated[Authorized, require('cost.net.read', project='project_id')], limit: Limit=200, cursor: Cursor=None) -> RateAnalysisList",
+   "doc": "Items with a build-up, in tree order, with their build-up rates.",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.ra.simulate_worksheet",
+   "lang": "py",
+   "kind": "function",
+   "name": "simulate_worksheet",
+   "qualname": "shasmi.api.routes.ra.simulate_worksheet",
+   "module": "shasmi.api.routes.ra",
+   "file": "src/shasmi/api/routes/ra.py",
+   "signature": "(project_id: UUID, node_id: UUID, body: Simulate, caller: Annotated[Caller, require('ra.edit', bill='node_id', hold=False)]) -> JSONResponse",
+   "doc": "Price a proposed build-up for this item without saving it (writes nothing).",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.reports.apply_import",
+   "lang": "py",
+   "kind": "function",
+   "name": "apply_import",
+   "qualname": "shasmi.api.routes.reports.apply_import",
+   "module": "shasmi.api.routes.reports",
+   "file": "src/shasmi/api/routes/reports.py",
+   "signature": "(project_id: UUID, import_id: UUID, body: ImportApply, caller: Annotated[Caller, require('boq.structure.edit', project='project_id', hold=False)]) -> JSONResponse",
+   "doc": "Apply a parsed sheet to the BOQ with this column mapping (as a job).",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.reports.download_job_file",
+   "lang": "py",
+   "kind": "function",
+   "name": "download_job_file",
+   "qualname": "shasmi.api.routes.reports.download_job_file",
+   "module": "shasmi.api.routes.reports",
+   "file": "src/shasmi/api/routes/reports.py",
+   "signature": "(job_id: UUID, auth: Annotated[Authorized, require('project.read', project='project_id')]) -> Response",
+   "doc": "Download the file a finished export or print job made.",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.reports.get_import",
+   "lang": "py",
+   "kind": "function",
+   "name": "get_import",
+   "qualname": "shasmi.api.routes.reports.get_import",
+   "module": "shasmi.api.routes.reports",
+   "file": "src/shasmi/api/routes/reports.py",
+   "signature": "(import_id: UUID, auth: Annotated[Authorized, require('boq.structure.edit', project='project_id')]) -> ImportPreview",
+   "doc": "What the parser found and the column mapping it suggests.",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.reports.request_export",
+   "lang": "py",
+   "kind": "function",
+   "name": "request_export",
+   "qualname": "shasmi.api.routes.reports.request_export",
+   "module": "shasmi.api.routes.reports",
+   "file": "src/shasmi/api/routes/reports.py",
+   "signature": "(project_id: UUID, body: ExportCreate, caller: Annotated[Caller, require('project.read', project='project_id', hold=False)]) -> JSONResponse",
+   "doc": "Queue an xlsx or CSV export of a report.",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.reports.request_print",
+   "lang": "py",
+   "kind": "function",
+   "name": "request_print",
+   "qualname": "shasmi.api.routes.reports.request_print",
+   "module": "shasmi.api.routes.reports",
+   "file": "src/shasmi/api/routes/reports.py",
+   "signature": "(project_id: UUID, body: PrintCreate, caller: Annotated[Caller, require('project.read', project='project_id', hold=False)]) -> JSONResponse",
+   "doc": "Queue a PDF print of a report.",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.reports.upload_import",
+   "lang": "py",
+   "kind": "function",
+   "name": "upload_import",
+   "qualname": "shasmi.api.routes.reports.upload_import",
+   "module": "shasmi.api.routes.reports",
+   "file": "src/shasmi/api/routes/reports.py",
+   "signature": "(project_id: UUID, file_name: FileName, caller: Annotated[Caller, require('boq.structure.edit', project='project_id', hold=False)]) -> JSONResponse",
+   "doc": "Upload an xlsx or CSV bill of quantities (raw bytes) and queue it for parsing.",
    "exported": false
   },
   {
@@ -6782,6 +7058,30 @@
    "file": "src/shasmi/ml/suggestions.py",
    "signature": "(rt: Runtime, caller: Caller, items: Sequence[Suggestion]) -> None",
    "doc": "Store a model's suggestions (from a job running as the requesting user); nothing else changes.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules._jobs.Job",
+   "lang": "py",
+   "kind": "class",
+   "name": "Job",
+   "qualname": "shasmi.modules._jobs.Job",
+   "module": "shasmi.modules._jobs",
+   "file": "src/shasmi/modules/_jobs.py",
+   "signature": "(StrictModel)",
+   "doc": "A background job. `error` is a plain message (never rates or personal data).",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules._jobs.JobResult",
+   "lang": "py",
+   "kind": "class",
+   "name": "JobResult",
+   "qualname": "shasmi.modules._jobs.JobResult",
+   "module": "shasmi.modules._jobs",
+   "file": "src/shasmi/modules/_jobs.py",
+   "signature": "(StrictModel)",
+   "doc": "The file a finished job made: its name, media type, size and download path.",
    "exported": true
   },
   {
@@ -9607,6 +9907,18 @@
    "exported": true
   },
   {
+   "id": "py:shasmi.modules.boq.schemas.RecalcCreate",
+   "lang": "py",
+   "kind": "class",
+   "name": "RecalcCreate",
+   "qualname": "shasmi.modules.boq.schemas.RecalcCreate",
+   "module": "shasmi.modules.boq.schemas",
+   "file": "src/shasmi/modules/boq/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "Recalculate every derived figure as a job: the whole project (no bill_ids), or the bills named.",
+   "exported": true
+  },
+  {
    "id": "py:shasmi.modules.boq.schemas.Tender",
    "lang": "py",
    "kind": "class",
@@ -9799,6 +10111,54 @@
    "exported": true
   },
   {
+   "id": "py:shasmi.modules.library.schemas.Promotion",
+   "lang": "py",
+   "kind": "class",
+   "name": "Promotion",
+   "qualname": "shasmi.modules.library.schemas.Promotion",
+   "module": "shasmi.modules.library.schemas",
+   "file": "src/shasmi/modules/library/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "A library promotion request: the source resource, the library resource it updates (null for a",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.library.schemas.PromotionChange",
+   "lang": "py",
+   "kind": "class",
+   "name": "PromotionChange",
+   "qualname": "shasmi.modules.library.schemas.PromotionChange",
+   "module": "shasmi.modules.library.schemas",
+   "file": "src/shasmi/modules/library/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "Response of a promotion command: the change log rev and the request.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.library.schemas.PromotionCreate",
+   "lang": "py",
+   "kind": "class",
+   "name": "PromotionCreate",
+   "qualname": "shasmi.modules.library.schemas.PromotionCreate",
+   "module": "shasmi.modules.library.schemas",
+   "file": "src/shasmi/modules/library/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "Propose a project resource's rate (and recipe) for the company library (the MASTER project).",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.library.schemas.PromotionList",
+   "lang": "py",
+   "kind": "class",
+   "name": "PromotionList",
+   "qualname": "shasmi.modules.library.schemas.PromotionList",
+   "module": "shasmi.modules.library.schemas",
+   "file": "src/shasmi/modules/library/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "A page of promotion requests, newest first.",
+   "exported": true
+  },
+  {
    "id": "py:shasmi.modules.library.schemas.Recipe",
    "lang": "py",
    "kind": "class",
@@ -9904,6 +10264,18 @@
    "file": "src/shasmi/modules/library/schemas.py",
    "signature": "(StrictModel)",
    "doc": "Merge patch of a resource (the kind can't change).",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.library.schemas.TemplateApply",
+   "lang": "py",
+   "kind": "class",
+   "name": "TemplateApply",
+   "qualname": "shasmi.modules.library.schemas.TemplateApply",
+   "module": "shasmi.modules.library.schemas",
+   "file": "src/shasmi/modules/library/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "Copy the company template (the MASTER project) into this project: its resources and recipes, and",
    "exported": true
   },
   {
@@ -10363,6 +10735,66 @@
    "exported": true
   },
   {
+   "id": "py:shasmi.modules.ra.schemas.RateAnalysis",
+   "lang": "py",
+   "kind": "class",
+   "name": "RateAnalysis",
+   "qualname": "shasmi.modules.ra.schemas.RateAnalysis",
+   "module": "shasmi.modules.ra.schemas",
+   "file": "src/shasmi/modules/ra/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "An item that has a build-up: its reference, wording, unit, line count and build-up rate.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.ra.schemas.RateAnalysisList",
+   "lang": "py",
+   "kind": "class",
+   "name": "RateAnalysisList",
+   "qualname": "shasmi.modules.ra.schemas.RateAnalysisList",
+   "module": "shasmi.modules.ra.schemas",
+   "file": "src/shasmi/modules/ra/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "A page of the project's rate analyses, in tree order.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.ra.schemas.SimLine",
+   "lang": "py",
+   "kind": "class",
+   "name": "SimLine",
+   "qualname": "shasmi.modules.ra.schemas.SimLine",
+   "module": "shasmi.modules.ra.schemas",
+   "file": "src/shasmi/modules/ra/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "A previewed line's computed coefficient and amount, by its position in the request.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.ra.schemas.Simulate",
+   "lang": "py",
+   "kind": "class",
+   "name": "Simulate",
+   "qualname": "shasmi.modules.ra.schemas.Simulate",
+   "module": "shasmi.modules.ra.schemas",
+   "file": "src/shasmi/modules/ra/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "Price a proposed worksheet without saving it (the drawer preview): the whole set of lines as the",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.ra.schemas.Simulation",
+   "lang": "py",
+   "kind": "class",
+   "name": "Simulation",
+   "qualname": "shasmi.modules.ra.schemas.Simulation",
+   "module": "shasmi.modules.ra.schemas",
+   "file": "src/shasmi/modules/ra/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "The preview: each line, the build-up rate and the item's rates and total it would give.",
+   "exported": true
+  },
+  {
    "id": "py:shasmi.modules.ra.schemas.Worksheet",
    "lang": "py",
    "kind": "class",
@@ -10375,6 +10807,30 @@
    "exported": true
   },
   {
+   "id": "py:shasmi.modules.ra.schemas.WorksheetChange",
+   "lang": "py",
+   "kind": "class",
+   "name": "WorksheetChange",
+   "qualname": "shasmi.modules.ra.schemas.WorksheetChange",
+   "module": "shasmi.modules.ra.schemas",
+   "file": "src/shasmi/modules/ra/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "Response of a whole-worksheet command: the change log rev, the worksheet, the price changes.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.ra.schemas.WorksheetCopy",
+   "lang": "py",
+   "kind": "class",
+   "name": "WorksheetCopy",
+   "qualname": "shasmi.modules.ra.schemas.WorksheetCopy",
+   "module": "shasmi.modules.ra.schemas",
+   "file": "src/shasmi/modules/ra/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "Copy another item's build-up (in this project or another the caller can read) into this item.",
+   "exported": true
+  },
+  {
    "id": "py:shasmi.modules.registry.build_bus",
    "lang": "py",
    "kind": "function",
@@ -10384,6 +10840,174 @@
    "file": "src/shasmi/modules/registry.py",
    "signature": "() -> CommandBus",
    "doc": "A bus with all module commands.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.reports.schemas.ColumnMap",
+   "lang": "py",
+   "kind": "class",
+   "name": "ColumnMap",
+   "qualname": "shasmi.modules.reports.schemas.ColumnMap",
+   "module": "shasmi.modules.reports.schemas",
+   "file": "src/shasmi/modules/reports/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "Which BOQ field a file column fills.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.reports.schemas.ExportCreate",
+   "lang": "py",
+   "kind": "class",
+   "name": "ExportCreate",
+   "qualname": "shasmi.modules.reports.schemas.ExportCreate",
+   "module": "shasmi.modules.reports.schemas",
+   "file": "src/shasmi/modules/reports/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "Export a report as xlsx or CSV, for the whole project (no bill_ids) or some bills. Every cell goes",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.reports.schemas.ImportAccepted",
+   "lang": "py",
+   "kind": "class",
+   "name": "ImportAccepted",
+   "qualname": "shasmi.modules.reports.schemas.ImportAccepted",
+   "module": "shasmi.modules.reports.schemas",
+   "file": "src/shasmi/modules/reports/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "The uploaded file and the job that parses it; read the preview when the job is DONE.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.reports.schemas.ImportApply",
+   "lang": "py",
+   "kind": "class",
+   "name": "ImportApply",
+   "qualname": "shasmi.modules.reports.schemas.ImportApply",
+   "module": "shasmi.modules.reports.schemas",
+   "file": "src/shasmi/modules/reports/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "Apply a parsed sheet with this mapping, into a new bill or under an existing one.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.reports.schemas.ImportIssue",
+   "lang": "py",
+   "kind": "class",
+   "name": "ImportIssue",
+   "qualname": "shasmi.modules.reports.schemas.ImportIssue",
+   "module": "shasmi.modules.reports.schemas",
+   "file": "src/shasmi/modules/reports/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "A problem found while parsing: where and what (no cell values that hold rates).",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.reports.schemas.ImportPreview",
+   "lang": "py",
+   "kind": "class",
+   "name": "ImportPreview",
+   "qualname": "shasmi.modules.reports.schemas.ImportPreview",
+   "module": "shasmi.modules.reports.schemas",
+   "file": "src/shasmi/modules/reports/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "What the parser found and the column mapping it suggests.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.reports.schemas.ImportSheet",
+   "lang": "py",
+   "kind": "class",
+   "name": "ImportSheet",
+   "qualname": "shasmi.modules.reports.schemas.ImportSheet",
+   "module": "shasmi.modules.reports.schemas",
+   "file": "src/shasmi/modules/reports/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "A sheet found in the file: its name, row count and header columns.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.reports.schemas.PrintCreate",
+   "lang": "py",
+   "kind": "class",
+   "name": "PrintCreate",
+   "qualname": "shasmi.modules.reports.schemas.PrintCreate",
+   "module": "shasmi.modules.reports.schemas",
+   "file": "src/shasmi/modules/reports/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "Print a report as PDF (through RenderPort). NORMAL prints the bills as priced; ADVANCED adds the",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.revisions.schemas.Delta",
+   "lang": "py",
+   "kind": "class",
+   "name": "Delta",
+   "qualname": "shasmi.modules.revisions.schemas.Delta",
+   "module": "shasmi.modules.revisions.schemas",
+   "file": "src/shasmi/modules/revisions/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "One item's difference between two revisions (ADDED, REMOVED or CHANGED fields).",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.revisions.schemas.DeltaList",
+   "lang": "py",
+   "kind": "class",
+   "name": "DeltaList",
+   "qualname": "shasmi.modules.revisions.schemas.DeltaList",
+   "module": "shasmi.modules.revisions.schemas",
+   "file": "src/shasmi/modules/revisions/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "A page of deltas against another revision, in tree order.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.revisions.schemas.Revision",
+   "lang": "py",
+   "kind": "class",
+   "name": "Revision",
+   "qualname": "shasmi.modules.revisions.schemas.Revision",
+   "module": "shasmi.modules.revisions.schemas",
+   "file": "src/shasmi/modules/revisions/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "A revision: its snapshot, status and the tender totals frozen with it.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.revisions.schemas.RevisionChange",
+   "lang": "py",
+   "kind": "class",
+   "name": "RevisionChange",
+   "qualname": "shasmi.modules.revisions.schemas.RevisionChange",
+   "module": "shasmi.modules.revisions.schemas",
+   "file": "src/shasmi/modules/revisions/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "Response of a revision command: the change log rev and the revision.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.revisions.schemas.RevisionCreate",
+   "lang": "py",
+   "kind": "class",
+   "name": "RevisionCreate",
+   "qualname": "shasmi.modules.revisions.schemas.RevisionCreate",
+   "module": "shasmi.modules.revisions.schemas",
+   "file": "src/shasmi/modules/revisions/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "Freeze the BOQ as it is now under a label ('Rev 1', 'Addendum 2').",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.revisions.schemas.RevisionList",
+   "lang": "py",
+   "kind": "class",
+   "name": "RevisionList",
+   "qualname": "shasmi.modules.revisions.schemas.RevisionList",
+   "module": "shasmi.modules.revisions.schemas",
+   "file": "src/shasmi/modules/revisions/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "A page of revisions, newest first.",
    "exported": true
   },
   {

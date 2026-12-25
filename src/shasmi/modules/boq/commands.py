@@ -33,7 +33,10 @@ from shasmi.platform.envelope import Command
 from shasmi.platform.ids import new_id
 from shasmi.platform.uow import UnitOfWork
 
-__all__ = ["NODE_FIELDS", "node_body", "node_scope", "register"]
+__all__ = ["NODE_FIELDS", "PLANNED_COMMANDS", "node_body", "node_scope", "register"]
+
+# Planned in Sprint 2 S0 (routes answer 501): track S1 registers them.
+PLANNED_COMMANDS = ("boq.recalc.request",)
 
 NODE_FIELDS = NET_COST_FIELDS | {
     "plug_rate": "NET_COST",

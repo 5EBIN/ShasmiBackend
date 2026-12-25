@@ -1,7 +1,8 @@
-"""Wire models for project resources and complex-resource recipes."""
+"""Wire models for project resources, recipes, library promotions and the company template."""
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -13,6 +14,10 @@ from shasmi.modules.projects.schemas import Currency
 
 __all__ = [
     "Formula",
+    "Promotion",
+    "PromotionChange",
+    "PromotionCreate",
+    "PromotionList",
     "Recipe",
     "RecipeLine",
     "RecipeLineCreate",
@@ -22,6 +27,7 @@ __all__ = [
     "ResourceCreate",
     "ResourceList",
     "ResourcePatch",
+    "TemplateApply",
 ]
 
 ResCode = Annotated[str, Field(min_length=1, max_length=40, pattern=r"^[A-Za-z0-9][A-Za-z0-9_.\-/]*$")]
@@ -125,3 +131,52 @@ class ResourceChange(StrictModel):
     resource: Resource | None
     lines: list[RecipeLine] | None = None
     changes: Changes
+
+
+class PromotionCreate(StrictModel):
+    """Propose a project resource's rate (and recipe) for the company library (the MASTER project).
+    The approver sees the rate as it is now; any later edit makes the request STALE."""
+
+    project_id: UUID
+    resource_id: UUID
+    reason: Annotated[str, Field(min_length=1, max_length=2000)] | None = None
+
+
+class Promotion(StrictModel):
+    """A library promotion request: the source resource, the library resource it updates (null for a
+    new one), the proposed and current library rates, and its approval state."""
+
+    id: UUID
+    project_id: UUID
+    resource_id: UUID
+    resource_code: str
+    library_resource_id: UUID | None
+    state: Literal["DRAFT", "SUBMITTED", "APPROVED", "REJECTED", "STALE"]
+    requested_at: datetime
+    decided_at: datetime | None = None
+    reason: str | None = None
+    proposed_rate: Rate | None = None
+    library_rate: Rate | None = None
+
+
+class PromotionList(StrictModel):
+    """A page of promotion requests, newest first."""
+
+    items: list[Promotion]
+    next_cursor: str | None
+
+
+class PromotionChange(StrictModel):
+    """Response of a promotion command: the change log rev and the request."""
+
+    rev: int
+    promotion: Promotion
+
+
+class TemplateApply(StrictModel):
+    """Copy the company template (the MASTER project) into this project: its resources and recipes, and
+    its markup schedule with each rule's compound switch. Existing codes are kept unless `overwrite`."""
+
+    resources: bool = True
+    markups: bool = True
+    overwrite: bool = False

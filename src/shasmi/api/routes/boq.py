@@ -1,4 +1,5 @@
-"""/v1/orgs/{org_id}/projects/{project_id}: the BOQ tree, item quantity and pricing, and markups.
+"""/v1/orgs/{org_id}/projects/{project_id}: the BOQ tree, item quantity and pricing, markups, revisions,
+recalculation and the jobs that run them.
 
 Node routes check BOQ keys on the bill that holds the node, so a BILL grant is enough; a node that
 belongs to another project than the one in the path is 404 (BOLA, C24).
@@ -14,6 +15,7 @@ from fastapi.responses import JSONResponse
 
 from shasmi.adapters.db import boq_repo
 from shasmi.api.routes._http import (
+    ACCEPTED,
     IDEMPOTENT,
     VERSIONED,
     VERSIONED_RESPONSES,
@@ -23,12 +25,15 @@ from shasmi.api.routes._http import (
     dispatch,
     if_match,
     next_cursor,
+    not_built,
     offset_of,
     project_of,
     router,
+    stub,
 )
 from shasmi.core.problems import ProblemType, ShasmiError
 from shasmi.modules import _kit
+from shasmi.modules._jobs import Job
 from shasmi.modules.boq.commands import NODE_FIELDS
 from shasmi.modules.boq.schemas import (
     BillCreate,
@@ -45,6 +50,14 @@ from shasmi.modules.boq.schemas import (
     NodePatch,
     PricingPatch,
     QtyPatch,
+    RecalcCreate,
+)
+from shasmi.modules.revisions.schemas import (
+    DeltaList,
+    Revision,
+    RevisionChange,
+    RevisionCreate,
+    RevisionList,
 )
 from shasmi.platform.http import Authorized, require
 from shasmi.platform.uow import Caller
@@ -55,6 +68,7 @@ routes = router("boq", "project")
 P = "/orgs/{org_id}/projects/{project_id}"
 NODE = P + "/nodes/{node_id}"
 ITEM = P + "/items/{node_id}"
+REV = P + "/revisions/{revision_id}"
 MERGE = "application/merge-patch+json"
 
 
@@ -244,3 +258,70 @@ def delete_markup(
     return dispatch(
         request, caller, "boq.markup.delete", None, On(project_id, {"rule_id": rule_id}, if_match(request))
     )
+
+
+# Sprint 2 S0 contract: S1 builds these handlers (revision snapshot, revision diff, recalculation jobs).
+
+
+@routes.post(
+    P + "/revisions", status_code=201, openapi_extra=stub("S1", IDEMPOTENT), response_model=RevisionChange
+)
+def create_revision(
+    project_id: UUID,
+    body: RevisionCreate,
+    caller: Annotated[Caller, require("estimate.prepare", project="project_id", hold=False)],
+) -> JSONResponse:
+    """Freeze the BOQ as a labelled revision (a snapshot with its tender totals)."""
+    not_built("revision.snapshot.create", "S1")
+
+
+@routes.get(P + "/revisions", openapi_extra=stub("S1"))
+def list_revisions(
+    auth: Annotated[Authorized, require("project.read", project="project_id")],
+    limit: Limit = 50,
+    cursor: Cursor = None,
+) -> RevisionList:
+    """The project's revisions, newest first."""
+    not_built("revision list", "S1")
+
+
+@routes.get(REV, openapi_extra=stub("S1"))
+def get_revision(
+    revision_id: UUID, auth: Annotated[Authorized, require("project.read", project="project_id")]
+) -> Revision:
+    """One revision."""
+    not_built("revision read", "S1")
+
+
+@routes.get(REV + "/diff", openapi_extra=stub("S1"))
+def diff_revision(
+    revision_id: UUID,
+    against: UUID,
+    auth: Annotated[Authorized, require("project.read", project="project_id")],
+    limit: Limit = 200,
+    cursor: Cursor = None,
+) -> DeltaList:
+    """What changed between this revision and `against` (another revision of the same project)."""
+    not_built("revision diff", "S1")
+
+
+@routes.post(
+    P + "/recalculations",
+    status_code=202,
+    openapi_extra=stub("S1", IDEMPOTENT),
+    responses=ACCEPTED,
+    response_model=Job,
+)
+def request_recalculation(
+    project_id: UUID,
+    body: RecalcCreate,
+    caller: Annotated[Caller, require("boq.rate.edit", project="project_id", hold=False)],
+) -> JSONResponse:
+    """Queue a full recalculation of the project (or some bills) on the job worker."""
+    not_built("boq.recalc.request", "S1")
+
+
+@routes.get(P + "/jobs/{job_id}", openapi_extra=stub("S1"))
+def get_job(job_id: UUID, auth: Annotated[Authorized, require("project.read", project="project_id")]) -> Job:
+    """One job of this project (recalculation, import, export, print or template copy)."""
+    not_built("job status", "S1")

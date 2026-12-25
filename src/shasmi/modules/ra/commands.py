@@ -24,7 +24,10 @@ from shasmi.platform.envelope import Command
 from shasmi.platform.ids import new_id
 from shasmi.platform.uow import UnitOfWork
 
-__all__ = ["register", "worksheet_body"]
+__all__ = ["PLANNED_COMMANDS", "register", "worksheet_body"]
+
+# Planned in Sprint 2 S0 (routes answer 501): track S2 registers them.
+PLANNED_COMMANDS = ("ra.worksheet.copy",)
 
 
 def worksheet_body(uow: UnitOfWork, item: UUID) -> list[dict[str, Any]]:

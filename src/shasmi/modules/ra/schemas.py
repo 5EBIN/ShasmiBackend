@@ -1,4 +1,4 @@
-"""Wire models for item worksheet lines (the rate build-up)."""
+"""Wire models for item worksheet lines (the rate build-up), previews, copies and the rate-analysis list."""
 
 from __future__ import annotations
 
@@ -7,11 +7,24 @@ from uuid import UUID
 
 from pydantic import Field
 
-from shasmi.api.types import Coeff, Factor, Pct, Rate, StrictModel
+from shasmi.api.types import Amount, Coeff, Factor, Pct, Rate, StrictModel
 from shasmi.modules.boq.schemas import Changes
 from shasmi.modules.library.schemas import Formula
 
-__all__ = ["Line", "LineChange", "LineCreate", "LinePatch", "Worksheet"]
+__all__ = [
+    "Line",
+    "LineChange",
+    "LineCreate",
+    "LinePatch",
+    "RateAnalysis",
+    "RateAnalysisList",
+    "SimLine",
+    "Simulate",
+    "Simulation",
+    "Worksheet",
+    "WorksheetChange",
+    "WorksheetCopy",
+]
 
 VarName = Annotated[str, Field(min_length=1, max_length=32, pattern=r"^[A-Za-z_][A-Za-z0-9_]*$")]
 Label = Annotated[str, Field(max_length=200)]
@@ -75,3 +88,62 @@ class LineChange(StrictModel):
     line: Line | None
     lines: list[Line]
     changes: Changes
+
+
+class Simulate(StrictModel):
+    """Price a proposed worksheet without saving it (the drawer preview): the whole set of lines as the
+    user has them, in order. Nothing is written; the engine on the server does the maths."""
+
+    lines: Annotated[list[LineCreate], Field(max_length=500)]
+
+
+class SimLine(StrictModel):
+    """A previewed line's computed coefficient and amount, by its position in the request."""
+
+    index: int
+    coefficient: Coeff
+    line_amount: Rate
+
+
+class Simulation(StrictModel):
+    """The preview: each line, the build-up rate and the item's rates and total it would give."""
+
+    lines: list[SimLine]
+    buildup_rate: Rate
+    net_unit_rate: Rate | None = None
+    gross_unit_rate: Rate | None = None
+    gross_total: Amount | None = None
+
+
+class WorksheetCopy(StrictModel):
+    """Copy another item's build-up (in this project or another the caller can read) into this item."""
+
+    from_project_id: UUID | None = None
+    from_node_id: UUID
+    mode: Literal["REPLACE", "APPEND"] = "REPLACE"
+
+
+class WorksheetChange(StrictModel):
+    """Response of a whole-worksheet command: the change log rev, the worksheet, the price changes."""
+
+    rev: int
+    lines: list[Line]
+    changes: Changes
+
+
+class RateAnalysis(StrictModel):
+    """An item that has a build-up: its reference, wording, unit, line count and build-up rate."""
+
+    node_id: UUID
+    ref: str | None
+    description: str
+    unit: str | None
+    line_count: int
+    buildup_rate: Rate
+
+
+class RateAnalysisList(StrictModel):
+    """A page of the project's rate analyses, in tree order."""
+
+    items: list[RateAnalysis]
+    next_cursor: str | None
