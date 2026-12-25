@@ -44,6 +44,17 @@ __all__ = [
     "MemberChanged",
     "MemberList",
     "MemberTier",
+    "MfaException",
+    "MfaExceptionCreate",
+    "MfaExceptionList",
+    "MfaPolicy",
+    "MfaPolicyCreate",
+    "MfaPolicyList",
+    "MfaPolicyPatch",
+    "MfaRecovery",
+    "MfaRecoveryCreate",
+    "MfaRecoveryList",
+    "MfaStatus",
     "Permission",
     "PermissionList",
     "PlanInfo",
@@ -86,6 +97,7 @@ Audience = Literal["INTERNAL", "EXTERNAL"]
 Effect = Literal["DENY_SIGNIN", "DENY_ACCESS", "READ_ONLY", "STEP_UP"]
 AdminScope = Literal["ORG", "UNIT", "PROJECT"]
 Name = Annotated[str, Field(min_length=1, max_length=120)]
+Factor = Literal["totp", "phone", "webauthn"]
 ReasonText = Annotated[str, Field(min_length=3, max_length=500)]
 PermKey = Annotated[str, Field(min_length=3, max_length=64, pattern=r"^[a-z][a-z_]*(\.[a-z_]+)+$")]
 RoleKey = Annotated[str, Field(min_length=2, max_length=40, pattern=r"^[A-Z][A-Z0-9_]*$")]
@@ -604,6 +616,7 @@ class Settings(StrictModel):
     session_idle_minutes: int
     session_absolute_hours: int
     offline_grace_days: int
+    mfa_factors: list[Factor]
     version: int
 
 
@@ -615,6 +628,7 @@ class SettingsPatch(StrictModel):
     session_idle_minutes: Annotated[int, Field(ge=5, le=720)] | None = None
     session_absolute_hours: Annotated[int, Field(ge=1, le=168)] | None = None
     offline_grace_days: Annotated[int, Field(ge=0, le=14)] | None = None
+    mfa_factors: Annotated[list[Factor], Field(max_length=3, default_factory=list)]  # only totp ships now
 
 
 # ---- audit and review -----------------------------------------------------------------------------
@@ -751,3 +765,129 @@ class GrantableRoleList(StrictModel):
     """Roles you may give here (only roles whose keys you hold on this project)."""
 
     roles: list[GrantableRole]
+
+
+# ---- multi-factor sign-in (migration 0014) --------------------------------------------------------
+MfaSetting = Literal["OFF", "ALLOWED", "REQUIRED"]
+GraceDays = Annotated[int, Field(ge=0, le=90)]
+
+
+class MfaPolicy(StrictModel):
+    """An MFA rule for the company, a branch, a role or one person. The most specific one wins."""
+
+    id: UUID
+    target_kind: Literal["ORG", "UNIT", "ROLE", "USER"]
+    target_id: UUID
+    target_name: str | None = None
+    setting: MfaSetting
+    grace_days: int
+    created_by: UUID
+    created_at: datetime
+    version: int
+
+
+class MfaPolicyList(StrictModel):
+    """MFA rules."""
+
+    items: list[MfaPolicy]
+    next_cursor: str | None = None
+
+
+class MfaPolicyCreate(StrictModel):
+    """A new MFA rule. For the whole company leave target_id out. One rule per target."""
+
+    target_kind: Literal["ORG", "UNIT", "ROLE", "USER"]
+    target_id: UUID | None = None
+    setting: MfaSetting
+    grace_days: GraceDays = 7
+
+    @model_validator(mode="after")
+    def _target(self) -> MfaPolicyCreate:
+        if (self.target_kind == "ORG") != (self.target_id is None):
+            raise ValueError("target_id is needed for a branch, role or person, and not for the company")
+        return self
+
+
+class MfaPolicyPatch(StrictModel):
+    """Change an MFA rule's setting or grace days (merge patch)."""
+
+    setting: MfaSetting | None = None
+    grace_days: GraceDays | None = None
+
+
+class MfaException(StrictModel):
+    """One person excused from a Required rule until expires_at."""
+
+    id: UUID
+    user_id: UUID
+    user_name: str | None = None
+    reason: str
+    granted_by: UUID
+    created_at: datetime
+    expires_at: datetime
+    revoked_at: datetime | None = None
+    version: int
+
+
+class MfaExceptionList(StrictModel):
+    """MFA exceptions, live first."""
+
+    items: list[MfaException]
+    next_cursor: str | None = None
+
+
+class MfaExceptionCreate(StrictModel):
+    """Excuse one person for up to 30 days. Never possible for Owners, Admins or approvers."""
+
+    user_id: UUID
+    days: Annotated[int, Field(ge=1, le=30)]
+    reason: ReasonText
+
+
+class MfaRecovery(StrictModel):
+    """A lost-factor reset: approved by a second Owner, or by a support identity check."""
+
+    id: UUID
+    user_id: UUID
+    method: Literal["SECOND_OWNER", "SUPPORT_CHECK"]
+    reason: str
+    evidence_ref: str | None = None
+    status: Literal["PENDING", "APPROVED", "CANCELLED", "DONE"]
+    requested_by: UUID
+    approved_by: UUID | None = None
+    approved_at: datetime | None = None
+    created_at: datetime
+    version: int
+
+
+class MfaRecoveryList(StrictModel):
+    """Lost-factor resets, newest first."""
+
+    items: list[MfaRecovery]
+    next_cursor: str | None = None
+
+
+class MfaRecoveryCreate(StrictModel):
+    """Reset someone's lost factor. Never by email alone: an Owner other than them approves it now
+    (SECOND_OWNER), or support checks their identity first (SUPPORT_CHECK, with the ticket reference)."""
+
+    user_id: UUID
+    method: Literal["SECOND_OWNER", "SUPPORT_CHECK"]
+    reason: ReasonText
+    evidence_ref: Annotated[str, Field(min_length=3, max_length=200)] | None = None
+
+
+class MfaStatus(StrictModel):
+    """What the company's MFA rules mean for one person right now."""
+
+    user_id: UUID
+    setting: MfaSetting
+    source: Literal["floor", "USER", "ROLE", "UNIT", "ORG", "default"]
+    floor: bool  # Owner, Admin or approver: always required, no exceptions
+    enforced: bool  # a second factor is needed now (grace over, no live exception)
+    rule_id: UUID | None = None
+    grace_until: datetime | None = None
+    exception_until: datetime | None = None
+    factors: list[Factor]
+    aal: Literal["aal1", "aal2"] | None = None  # the caller's own session (me/mfa only)
+    recent_proof: bool | None = None  # signed in or verified a factor in the last 15 minutes (me/mfa only)

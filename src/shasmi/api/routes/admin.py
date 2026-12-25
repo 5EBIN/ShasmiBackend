@@ -13,7 +13,7 @@ from uuid import UUID
 from fastapi import Body, Query, Request
 from fastapi.responses import JSONResponse
 
-from shasmi.adapters.db import admin_repo
+from shasmi.adapters.db import admin_repo, mfa_repo
 from shasmi.api.routes._http import (
     IDEMPOTENT,
     VERSIONED,
@@ -33,6 +33,7 @@ from shasmi.core.problems import ProblemType, ShasmiError
 from shasmi.modules import _kit
 from shasmi.modules.admin import schemas as w
 from shasmi.modules.admin.commands import TIER_ONLY_KEYS, ProjectGrant, SupportCommand, grantable_roles
+from shasmi.modules.admin.mfa import status_for, status_out
 from shasmi.modules.admin.review import PLAN_FEATURES, access_review, capabilities, preview
 from shasmi.modules.admin.templates import TEMPLATES
 from shasmi.platform.audit import AuditEntry
@@ -85,6 +86,17 @@ def my_capabilities(
     (with the reason to show, like "Office network only: outside the allowed network")."""
     resource = uow.project(project_id) if project_id else Resource(uow.caller.org_id)
     return w.Capabilities.model_validate(capabilities(uow, resource))
+
+
+@me.get("/orgs/{org_id}/me/mfa")
+@public_route("the caller's own MFA rule; the unit of work checks active membership first")
+def my_mfa(uow: Member) -> w.MfaStatus:
+    """What the company's MFA rules ask of you now: Required, Allowed or Off, why, the enrolment grace
+    and whether this session has a second factor (aal2) proven in the last 15 minutes."""
+    req = uow.mfa()
+    if req is None:
+        raise ShasmiError(ProblemType.NOT_FOUND, "Not found")
+    return status_out(uow, uow.caller.user_id, req, own=True)
 
 
 # ---- members and invitations ----------------------------------------------------------------------
@@ -550,6 +562,130 @@ def delete_policy(
     """Remove an access rule."""
     on = On(ids={"policy_id": policy_id}, expected_version=if_match(request))
     return dispatch(request, caller, "admin.policy.delete", None, on)
+
+
+# ---- multi-factor sign-in rules ---------------------------------------------------------------------
+@routes.get(A + "/mfa/policies")
+def list_mfa_policies(
+    auth: Annotated[Authorized, require("org.policies.manage")], limit: Limit = 100, cursor: Cursor = None
+) -> w.MfaPolicyList:
+    """MFA rules for the company, branches, roles and people. The most specific one wins."""
+    uow, org = _s(auth)
+    offset = offset_of(cursor)
+    rows = mfa_repo.policy_list(uow.session, org, limit=limit, offset=offset)
+    return _sql_page(w.MfaPolicyList, rows, offset, limit)
+
+
+@routes.post(A + "/mfa/policies", status_code=201, openapi_extra=IDEMPOTENT, response_model=w.MfaPolicy)
+def create_mfa_policy(
+    body: w.MfaPolicyCreate,
+    request: Request,
+    caller: Annotated[Caller, require("org.policies.manage", hold=False)],
+) -> JSONResponse:
+    """Add an MFA rule (one per target). Owners, Admins and approvers always need MFA whatever it says."""
+    return dispatch(request, caller, "admin.mfa.policy.create", body, On(etag=_ver))
+
+
+# registry-allow-duplicate: route glue, one per operation; the command it sends differs
+@routes.patch(
+    A + "/mfa/policies/{policy_id}",
+    openapi_extra=VERSIONED,
+    responses=VERSIONED_RESPONSES,
+    response_model=w.MfaPolicy,
+)
+def update_mfa_policy(
+    policy_id: UUID,
+    request: Request,
+    caller: Annotated[Caller, require("org.policies.manage", hold=False)],
+    body: Annotated[w.MfaPolicyPatch, Body(media_type=MERGE)],
+) -> JSONResponse:
+    """Change an MFA rule's setting or grace days (merge patch)."""
+    on = On(ids={"policy_id": policy_id}, expected_version=if_match(request), etag=_ver)
+    return dispatch(request, caller, "admin.mfa.policy.update", body, on)
+
+
+# registry-allow-duplicate: route glue, one per operation; the command it sends differs
+@routes.delete(
+    A + "/mfa/policies/{policy_id}",
+    openapi_extra=VERSIONED,
+    responses=VERSIONED_RESPONSES,
+    response_model=w.Done,
+)
+def delete_mfa_policy(
+    policy_id: UUID, request: Request, caller: Annotated[Caller, require("org.policies.manage", hold=False)]
+) -> JSONResponse:
+    """Remove an MFA rule (the next less specific one applies)."""
+    on = On(ids={"policy_id": policy_id}, expected_version=if_match(request))
+    return dispatch(request, caller, "admin.mfa.policy.delete", None, on)
+
+
+@routes.get(A + "/mfa/status")
+def get_mfa_status(
+    auth: Annotated[Authorized, require("org.policies.manage")], user_id: Annotated[UUID, Query()]
+) -> w.MfaStatus:
+    """What the MFA rules mean for one member now: the setting, the rule that decides it, grace, floor."""
+    return status_out(auth.uow, user_id, status_for(auth.uow, user_id), own=False)
+
+
+@routes.get(A + "/mfa/exceptions")
+def list_mfa_exceptions(
+    auth: Annotated[Authorized, require("org.policies.manage")],
+    limit: Limit = 100,
+    cursor: Cursor = None,
+    live: Annotated[bool, Query(description="Only exceptions in force now")] = False,
+) -> w.MfaExceptionList:
+    """People excused from a Required rule, live first, with the reason and the end date."""
+    uow, org = _s(auth)
+    offset = offset_of(cursor)
+    rows = mfa_repo.exception_list(uow.session, org, live=live, limit=limit, offset=offset)
+    return _sql_page(w.MfaExceptionList, rows, offset, limit)
+
+
+@routes.post(A + "/mfa/exceptions", status_code=201, openapi_extra=IDEMPOTENT, response_model=w.MfaException)
+def create_mfa_exception(
+    body: w.MfaExceptionCreate,
+    request: Request,
+    caller: Annotated[Caller, require("org.policies.manage", hold=False)],
+) -> JSONResponse:
+    """Excuse one person for up to 30 days, with a reason (logged). Refused for Owners, Admins, approvers."""
+    return dispatch(request, caller, "admin.mfa.exception.create", body, On())
+
+
+# registry-allow-duplicate: route glue, one per operation; the command it sends differs
+@routes.post(
+    A + "/mfa/exceptions/{exception_id}/revoke", openapi_extra=IDEMPOTENT, response_model=w.MfaException
+)
+def revoke_mfa_exception(
+    exception_id: UUID,
+    request: Request,
+    caller: Annotated[Caller, require("org.policies.manage", hold=False)],
+) -> JSONResponse:
+    """End an exception now."""
+    return dispatch(
+        request, caller, "admin.mfa.exception.revoke", None, On(ids={"exception_id": exception_id})
+    )
+
+
+@routes.get(A + "/mfa/recoveries")
+def list_mfa_recoveries(
+    auth: Annotated[Authorized, require("org.members.manage")], limit: Limit = 50, cursor: Cursor = None
+) -> w.MfaRecoveryList:
+    """Lost-factor resets, newest first."""
+    uow, org = _s(auth)
+    offset = offset_of(cursor)
+    rows = mfa_repo.recovery_list(uow.session, org, limit=limit, offset=offset)
+    return _sql_page(w.MfaRecoveryList, rows, offset, limit)
+
+
+@routes.post(A + "/mfa/recoveries", status_code=201, openapi_extra=IDEMPOTENT, response_model=w.MfaRecovery)
+def create_mfa_recovery(
+    body: w.MfaRecoveryCreate,
+    request: Request,
+    caller: Annotated[Caller, require("org.members.manage", hold=False)],
+) -> JSONResponse:
+    """Reset someone's lost factor: approved now by an Owner other than them, or recorded for Shasmi
+    support's identity check. Never by email alone. They enrol a new factor at their next sign-in."""
+    return dispatch(request, caller, "admin.mfa.recovery.create", body, On())
 
 
 # ---- devices and support ---------------------------------------------------------------------------

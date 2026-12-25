@@ -30,7 +30,7 @@ from shasmi.platform.http import (
 )
 from shasmi.platform.sessions import SessionInfo, unsign_session_id
 
-__all__ = ["SessionOut", "SignIn", "live_session", "routes"]
+__all__ = ["SessionOut", "SessionRefresh", "SignIn", "live_session", "routes"]
 
 routes = router("session", "none")
 
@@ -47,16 +47,25 @@ CompanyCode = Annotated[
 ]
 
 
+AccessToken = Annotated[
+    str,
+    Field(min_length=20, max_length=8192, pattern=r"^[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+$"),
+]
+
+
 class SignIn(StrictModel):
     """A Supabase access token from the sign-in the client just completed, and the one company to open.
     A person in two companies signs in to each separately; an unknown company and one you're not in get
     the same 403."""
 
     company: CompanyCode
-    access_token: Annotated[
-        str,
-        Field(min_length=20, max_length=8192, pattern=r"^[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+$"),
-    ]
+    access_token: AccessToken
+
+
+class SessionRefresh(StrictModel):
+    """The new Supabase access token right after an MFA verify, enrol or unenrol in this same sign-in."""
+
+    access_token: AccessToken
 
 
 class SessionOut(StrictModel):
@@ -67,6 +76,8 @@ class SessionOut(StrictModel):
     aal: str
     csrf_token: str
     started_at: datetime
+    authenticated_at: datetime | None = None  # last password, TOTP or SSO proof (admin changes: <= 15 min)
+    amr: list[str] = Field(default_factory=list)  # methods proven in this sign-in: ["password", "totp"]
 
 
 def live_session(request: Request) -> SessionInfo:
@@ -83,6 +94,8 @@ def _out(p: Platform, info: SessionInfo, token: str | None = None) -> SessionOut
         aal="aal2" if info.aal == "aal2" else "aal1",
         csrf_token=token or csrf_token(p.settings.session_secret, info.id),
         started_at=info.created_at,
+        authenticated_at=info.authenticated_at,
+        amr=list(info.amr),
     )
 
 
@@ -108,6 +121,25 @@ def current_session(
     """The live session and its CSRF token (401 when signed out or expired)."""
     response.headers["Cache-Control"] = "no-store"
     return _out(_platform(request), info)
+
+
+@routes.post("/session/refresh", openapi_extra=IDEMPOTENT)
+@public_route("updates the caller's own session from a newer token of the same sign-in; no org data")
+def refresh_session(
+    body: SessionRefresh,
+    request: Request,
+    response: Response,
+    info: Annotated[SessionInfo, Depends(live_session)],
+) -> SessionOut:
+    """Take the second factor's new token (aal2 after verify, aal1 after an unenrol). The token must be for
+    the same person and the same Supabase sign-in, or the answer is 401."""
+    if request.headers.get("sec-fetch-site", "same-origin") == "cross-site":
+        raise ShasmiError(ProblemType.AUTHZ_DENIED, "Cross-site request refused")
+    p = _platform(request)
+    check_csrf(request, p.settings.session_secret, info.id)
+    identity = request.app.state.adapters.identity.verify(body.access_token)
+    response.headers["Cache-Control"] = "no-store"
+    return _out(p, p.sessions.refresh(info.id, identity))
 
 
 class SignedOut(StrictModel):

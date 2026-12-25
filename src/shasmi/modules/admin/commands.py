@@ -24,9 +24,10 @@ from shasmi.core.problems import ProblemType, ShasmiError
 from shasmi.modules import _kit
 from shasmi.modules.admin import schemas as w
 from shasmi.platform.authz.admin import SOD_PAIRS, check_grantable, check_sod, scope_resource
-from shasmi.platform.authz.catalogue import PERMISSIONS
+from shasmi.platform.authz.catalogue import APPROVAL_KEYS, PERMISSIONS
 from shasmi.platform.authz.decide import Decision
 from shasmi.platform.authz.grants import Grant, Resource, ScopeKind, effective_keys
+from shasmi.platform.authz.mfa import check_factors
 from shasmi.platform.authz.policies import evaluate
 from shasmi.platform.authz.tiers import TIER_KEYS, can_manage_tier, grants_anything, tier_audience
 from shasmi.platform.bus import CommandBus, CommandResult, expect_version
@@ -45,7 +46,6 @@ __all__ = [
 ]
 
 TIER_ONLY_KEYS = frozenset().union(*TIER_KEYS.values()) - {"org.audit.read"}
-APPROVAL_KEYS = frozenset(k for k in PERMISSIONS if k.endswith((".approve", ".certify", ".lock")))
 _BLOCKING = frozenset({"DENY_SIGNIN", "DENY_ACCESS", "READ_ONLY"})
 
 
@@ -642,6 +642,8 @@ def _settings(uow: UnitOfWork, cmd: Command, d: Decision) -> CommandResult:
     changed = p.model_dump(exclude_unset=True)
     if any(v is None for v in changed.values()):
         raise _bad("Settings can't be cleared")
+    if "mfa_factors" in changed:
+        check_factors(changed["mfa_factors"])
     admin_repo.settings_update(s, org, {k: v for k, v in (row | changed).items() if k != "version"})
     return CommandResult(
         _kit.dump(w.Settings, admin_repo.settings_get(s, org) or {}), 200, "org_settings", org, changed
@@ -682,7 +684,8 @@ _COMMANDS: tuple[tuple[str, str, Any], ...] = (
 )
 
 
-def register(bus: CommandBus) -> None:
-    """Register every admin command (ORG-scoped keys check the org; project.move checks the project)."""
-    for type_, key, handler in _COMMANDS:
+def register(bus: CommandBus, table: Iterable[tuple[str, str, Any]] = _COMMANDS) -> None:
+    """Register admin commands, by default every one here (ORG-scoped keys check the org; project.move
+    checks the project). modules.registry also passes the MFA table (modules.admin.mfa.COMMANDS)."""
+    for type_, key, handler in table:
         bus.register(type_, 1, permission=key, handler=handler)

@@ -30,6 +30,7 @@ class AccessContext:
     local_time: datetime  # now in the org's time zone
     audience: Literal["INTERNAL", "EXTERNAL"] = "INTERNAL"
     signing_in: bool = False
+    authenticated_at: datetime | None = None  # last proof of identity (session amr), for 15-minute checks
 
 
 @dataclass(frozen=True, slots=True)

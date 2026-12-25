@@ -165,6 +165,7 @@ def current_caller(request: Request) -> Caller:
         device_registered=info.device_id is not None,
         client_ip=client_ip(request, p.settings.trusted_proxies),
         request_id=getattr(request.state, "request_id", None),
+        authenticated_at=info.authenticated_at,
     )
 
 

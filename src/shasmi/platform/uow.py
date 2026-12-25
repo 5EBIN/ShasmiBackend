@@ -28,9 +28,10 @@ from shasmi.core.problems import ProblemType, ShasmiError
 from shasmi.platform import audit
 from shasmi.platform.authz.decide import Decision, Principal, decide, require_decision
 from shasmi.platform.authz.grants import Resource
+from shasmi.platform.authz.mfa import MfaRequirement, resolve, subject_from_grants
 from shasmi.platform.authz.policies import AccessContext
 from shasmi.platform.authz.tiers import tier_audience
-from shasmi.platform.db.tenancy import bind_tenant
+from shasmi.platform.db.tenancy import bind_aal, bind_tenant
 from shasmi.platform.envelope import ActorKind, Event
 from shasmi.platform.ids import new_id
 from shasmi.ports.protocols import ClockPort
@@ -59,6 +60,7 @@ class Caller:
     sub: str | None = None
     email: str | None = None
     request_id: str | None = None
+    authenticated_at: datetime | None = None  # last proof of identity (15-minute checks on admin changes)
 
 
 class PrincipalCache:
@@ -120,6 +122,7 @@ class UnitOfWork:
         self._session = s
         c = self.caller
         bind_tenant(s, org_id=c.org_id, user_id=c.user_id, sub=c.sub, email=c.email)
+        bind_aal(s, c.aal)
         if c.kind is ActorKind.SUPPORT:
             self.support_scope = authz_repo.load_support_scope(s)
             if self.support_scope is None:
@@ -190,13 +193,34 @@ class UnitOfWork:
                     support_scope=self.support_scope,  # type: ignore[arg-type]
                     authz_epoch=epoch,
                 )
+                cached = replace(cached, mfa=self._mfa(cached))
                 if self._cache:
                     self._cache.put(cached)
             ctx = AccessContext(
-                c.client_ip, c.aal, self.device_registered(), c.offline, self.now(), cached.context.audience
-            )
+                c.client_ip, c.aal, self.device_registered(), c.offline, self.now(), cached.context.audience,
+                authenticated_at=c.authenticated_at,
+            )  # fmt: skip
             self._principal = replace(cached, context=ctx)  # request facts are never cached
         return self._principal
+
+    def _mfa(self, p: Principal) -> MfaRequirement | None:
+        """The company MFA rule for a person (support staff follow their own grant rules, not these)."""
+        c, s = self.caller, self.session
+        if c.kind is not ActorKind.USER:
+            return None
+        joined, org_required = authz_repo.load_mfa_member(s, c.org_id, c.user_id)
+        subject = subject_from_grants(c.user_id, self.tier, p.grants, joined)
+        return resolve(
+            authz_repo.load_mfa_rules(s, c.org_id),
+            authz_repo.load_mfa_exceptions(s, c.org_id, c.user_id),
+            subject,
+            org_id=c.org_id,
+            org_required=org_required,
+        )
+
+    def mfa(self) -> MfaRequirement | None:
+        """The caller's resolved MFA rule (None for support and AI actors)."""
+        return self.principal().mfa
 
     def project(self, project_id: UUID) -> Resource:
         """Resolve a project the caller can see, or 404 (RLS hides the rest; existence never leaks)."""
@@ -226,10 +250,10 @@ class UnitOfWork:
         local = p.context.local_time.astimezone(ZoneInfo(tz or DEFAULT_TIME_ZONE))
         return replace(p, context=replace(p.context, local_time=local))
 
-    def require(self, key: str, resource: Resource | None = None) -> Decision:
-        """Check one permission on a resource (the org itself when None); raise 403 if denied."""
+    def require(self, key: str, resource: Resource | None = None, *, write: bool = False) -> Decision:
+        """Check one permission on a resource (the org itself when None; `write`: inside a command)."""
         r = resource or Resource(self.caller.org_id)
-        return require_decision(self._local(r), key, r)
+        return require_decision(self._local(r), key, r, write=write)
 
     # registry-allow-duplicate: same resolution as require(), but returns the decision instead of raising
     def decide(self, key: str, resource: Resource | None = None) -> Decision:

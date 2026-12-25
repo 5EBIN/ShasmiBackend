@@ -118,7 +118,8 @@ class World:
             u=uid,
         )
         self.sql(
-            "INSERT INTO org_memberships (org_id, user_id, org_role, status) VALUES (:o, :u, :r, :s)",
+            "INSERT INTO org_memberships (org_id, user_id, org_role, status, joined_at) "
+            "VALUES (:o, :u, :r, :s, now())",  # joined now: inside the MFA enrolment grace (0014)
             o=self.org,
             u=uid,
             r=org_role,

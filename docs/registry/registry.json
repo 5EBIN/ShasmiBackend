@@ -1002,6 +1002,42 @@
    "exported": true
   },
   {
+   "id": "py:shasmi.adapters.db.authz_repo.load_mfa_exceptions",
+   "lang": "py",
+   "kind": "function",
+   "name": "load_mfa_exceptions",
+   "qualname": "shasmi.adapters.db.authz_repo.load_mfa_exceptions",
+   "module": "shasmi.adapters.db.authz_repo",
+   "file": "src/shasmi/adapters/db/authz_repo.py",
+   "signature": "(s: Session, org: UUID, user: UUID) -> tuple[MfaException, ...]",
+   "doc": "The person's live MFA exceptions.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.adapters.db.authz_repo.load_mfa_member",
+   "lang": "py",
+   "kind": "function",
+   "name": "load_mfa_member",
+   "qualname": "shasmi.adapters.db.authz_repo.load_mfa_member",
+   "module": "shasmi.adapters.db.authz_repo",
+   "file": "src/shasmi/adapters/db/authz_repo.py",
+   "signature": "(s: Session, org: UUID, user: UUID) -> tuple[datetime | None, bool]",
+   "doc": "(joined_at, org_settings.mfa_required) for the MFA rules.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.adapters.db.authz_repo.load_mfa_rules",
+   "lang": "py",
+   "kind": "function",
+   "name": "load_mfa_rules",
+   "qualname": "shasmi.adapters.db.authz_repo.load_mfa_rules",
+   "module": "shasmi.adapters.db.authz_repo",
+   "file": "src/shasmi/adapters/db/authz_repo.py",
+   "signature": "(s: Session, org: UUID) -> tuple[MfaRule, ...]",
+   "doc": "The company's live MFA rules (branch rules carry the branch path).",
+   "exported": true
+  },
+  {
    "id": "py:shasmi.adapters.db.authz_repo.load_policies",
    "lang": "py",
    "kind": "function",
@@ -1495,6 +1531,165 @@
    "exported": true
   },
   {
+   "id": "py:shasmi.adapters.db.mfa_repo._page",
+   "lang": "py",
+   "kind": "function",
+   "name": "_page",
+   "qualname": "shasmi.adapters.db.mfa_repo._page",
+   "module": "shasmi.adapters.db.mfa_repo",
+   "file": "src/shasmi/adapters/db/mfa_repo.py",
+   "signature": "(params: dict[str, Any], limit: int, offset: int) -> dict[str, Any]",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.adapters.db.mfa_repo.exception_get",
+   "lang": "py",
+   "kind": "function",
+   "name": "exception_get",
+   "qualname": "shasmi.adapters.db.mfa_repo.exception_get",
+   "module": "shasmi.adapters.db.mfa_repo",
+   "file": "src/shasmi/adapters/db/mfa_repo.py",
+   "signature": "(s: Session, org: UUID, eid: UUID) -> dict[str, Any] | None",
+   "doc": "One MFA exception.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.adapters.db.mfa_repo.exception_insert",
+   "lang": "py",
+   "kind": "function",
+   "name": "exception_insert",
+   "qualname": "shasmi.adapters.db.mfa_repo.exception_insert",
+   "module": "shasmi.adapters.db.mfa_repo",
+   "file": "src/shasmi/adapters/db/mfa_repo.py",
+   "signature": "(s: Session, row: dict[str, Any]) -> None",
+   "doc": "Excuse one person until expires_at.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.adapters.db.mfa_repo.exception_list",
+   "lang": "py",
+   "kind": "function",
+   "name": "exception_list",
+   "qualname": "shasmi.adapters.db.mfa_repo.exception_list",
+   "module": "shasmi.adapters.db.mfa_repo",
+   "file": "src/shasmi/adapters/db/mfa_repo.py",
+   "signature": "(s: Session, org: UUID, *, live: bool=False, limit: int=100, offset: int=0) -> list[dict[str, Any]]",
+   "doc": "MFA exceptions, live first.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.adapters.db.mfa_repo.exception_revoke",
+   "lang": "py",
+   "kind": "function",
+   "name": "exception_revoke",
+   "qualname": "shasmi.adapters.db.mfa_repo.exception_revoke",
+   "module": "shasmi.adapters.db.mfa_repo",
+   "file": "src/shasmi/adapters/db/mfa_repo.py",
+   "signature": "(s: Session, org: UUID, eid: UUID, by: UUID, at: Any) -> bool",
+   "doc": "End an exception early; False when it was already revoked.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.adapters.db.mfa_repo.policy_get",
+   "lang": "py",
+   "kind": "function",
+   "name": "policy_get",
+   "qualname": "shasmi.adapters.db.mfa_repo.policy_get",
+   "module": "shasmi.adapters.db.mfa_repo",
+   "file": "src/shasmi/adapters/db/mfa_repo.py",
+   "signature": "(s: Session, org: UUID, pid: UUID, *, lock: bool=False) -> dict[str, Any] | None",
+   "doc": "One live MFA rule.",
+   "exported": true,
+   "allow_duplicate": "one-line wrapper per table; the statement differs"
+  },
+  {
+   "id": "py:shasmi.adapters.db.mfa_repo.policy_insert",
+   "lang": "py",
+   "kind": "function",
+   "name": "policy_insert",
+   "qualname": "shasmi.adapters.db.mfa_repo.policy_insert",
+   "module": "shasmi.adapters.db.mfa_repo",
+   "file": "src/shasmi/adapters/db/mfa_repo.py",
+   "signature": "(s: Session, row: dict[str, Any]) -> bool",
+   "doc": "Add an MFA rule; False when the target already has one.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.adapters.db.mfa_repo.policy_list",
+   "lang": "py",
+   "kind": "function",
+   "name": "policy_list",
+   "qualname": "shasmi.adapters.db.mfa_repo.policy_list",
+   "module": "shasmi.adapters.db.mfa_repo",
+   "file": "src/shasmi/adapters/db/mfa_repo.py",
+   "signature": "(s: Session, org: UUID, *, limit: int=100, offset: int=0) -> list[dict[str, Any]]",
+   "doc": "MFA rules: company first, then branches, roles and people.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.adapters.db.mfa_repo.policy_tombstone",
+   "lang": "py",
+   "kind": "function",
+   "name": "policy_tombstone",
+   "qualname": "shasmi.adapters.db.mfa_repo.policy_tombstone",
+   "module": "shasmi.adapters.db.mfa_repo",
+   "file": "src/shasmi/adapters/db/mfa_repo.py",
+   "signature": "(s: Session, org: UUID, pid: UUID, at: Any) -> None",
+   "doc": "Remove a rule.",
+   "exported": true,
+   "allow_duplicate": "one-line wrapper per table; the statement differs"
+  },
+  {
+   "id": "py:shasmi.adapters.db.mfa_repo.policy_update",
+   "lang": "py",
+   "kind": "function",
+   "name": "policy_update",
+   "qualname": "shasmi.adapters.db.mfa_repo.policy_update",
+   "module": "shasmi.adapters.db.mfa_repo",
+   "file": "src/shasmi/adapters/db/mfa_repo.py",
+   "signature": "(s: Session, org: UUID, pid: UUID, values: dict[str, Any]) -> None",
+   "doc": "Change a rule's setting and grace days (values: setting, grace_days).",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.adapters.db.mfa_repo.recovery_insert",
+   "lang": "py",
+   "kind": "function",
+   "name": "recovery_insert",
+   "qualname": "shasmi.adapters.db.mfa_repo.recovery_insert",
+   "module": "shasmi.adapters.db.mfa_repo",
+   "file": "src/shasmi/adapters/db/mfa_repo.py",
+   "signature": "(s: Session, row: dict[str, Any]) -> dict[str, Any] | None",
+   "doc": "Record a lost-factor reset and return it.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.adapters.db.mfa_repo.recovery_list",
+   "lang": "py",
+   "kind": "function",
+   "name": "recovery_list",
+   "qualname": "shasmi.adapters.db.mfa_repo.recovery_list",
+   "module": "shasmi.adapters.db.mfa_repo",
+   "file": "src/shasmi/adapters/db/mfa_repo.py",
+   "signature": "(s: Session, org: UUID, *, limit: int=50, offset: int=0) -> list[dict[str, Any]]",
+   "doc": "Lost-factor resets, newest first.",
+   "exported": true,
+   "allow_duplicate": "one-line wrapper per table; the statement differs"
+  },
+  {
+   "id": "py:shasmi.adapters.db.mfa_repo.target_exists",
+   "lang": "py",
+   "kind": "function",
+   "name": "target_exists",
+   "qualname": "shasmi.adapters.db.mfa_repo.target_exists",
+   "module": "shasmi.adapters.db.mfa_repo",
+   "file": "src/shasmi/adapters/db/mfa_repo.py",
+   "signature": "(s: Session, org: UUID, kind: str, tid: UUID) -> bool",
+   "doc": "The branch, role or member a rule names exists in this company (the company itself always does).",
+   "exported": true
+  },
+  {
    "id": "py:shasmi.adapters.db.project_repo.change_insert",
    "lang": "py",
    "kind": "function",
@@ -1977,6 +2172,18 @@
    "exported": true
   },
   {
+   "id": "py:shasmi.adapters.db.session_repo.session_set_auth",
+   "lang": "py",
+   "kind": "function",
+   "name": "session_set_auth",
+   "qualname": "shasmi.adapters.db.session_repo.session_set_auth",
+   "module": "shasmi.adapters.db.session_repo",
+   "file": "src/shasmi/adapters/db/session_repo.py",
+   "signature": "(s: Session, sid: UUID, aal: str, amr: Sequence[str], at: datetime) -> None",
+   "doc": "Take a refreshed token's assurance level, methods and proof time (after MFA verify or unenrol).",
+   "exported": true
+  },
+  {
    "id": "py:shasmi.adapters.db.session_repo.session_touch",
    "lang": "py",
    "kind": "function",
@@ -2035,6 +2242,18 @@
    "signature": "(self, token: str) -> VerifiedIdentity",
    "doc": "Verify signature, issuer, audience and expiry; return what the token proves.",
    "exported": true
+  },
+  {
+   "id": "py:shasmi.adapters.identity.supabase._amr",
+   "lang": "py",
+   "kind": "function",
+   "name": "_amr",
+   "qualname": "shasmi.adapters.identity.supabase._amr",
+   "module": "shasmi.adapters.identity.supabase",
+   "file": "src/shasmi/adapters/identity/supabase.py",
+   "signature": "(raw: object, iat: int) -> tuple[tuple[str, ...], datetime]",
+   "doc": "Supabase `amr`: [{\"method\": \"totp\", \"timestamp\": 1735100000}, ...]. Methods in order, and the newest",
+   "exported": false
   },
   {
    "id": "py:shasmi.adapters.ml.repo.decide",
@@ -2701,6 +2920,42 @@
    "exported": false
   },
   {
+   "id": "py:shasmi.api.routes.admin.create_mfa_exception",
+   "lang": "py",
+   "kind": "function",
+   "name": "create_mfa_exception",
+   "qualname": "shasmi.api.routes.admin.create_mfa_exception",
+   "module": "shasmi.api.routes.admin",
+   "file": "src/shasmi/api/routes/admin.py",
+   "signature": "(body: w.MfaExceptionCreate, request: Request, caller: Annotated[Caller, require('org.policies.manage', hold=False)]) -> JSONResponse",
+   "doc": "Excuse one person for up to 30 days, with a reason (logged). Refused for Owners, Admins, approvers.",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.admin.create_mfa_policy",
+   "lang": "py",
+   "kind": "function",
+   "name": "create_mfa_policy",
+   "qualname": "shasmi.api.routes.admin.create_mfa_policy",
+   "module": "shasmi.api.routes.admin",
+   "file": "src/shasmi/api/routes/admin.py",
+   "signature": "(body: w.MfaPolicyCreate, request: Request, caller: Annotated[Caller, require('org.policies.manage', hold=False)]) -> JSONResponse",
+   "doc": "Add an MFA rule (one per target). Owners, Admins and approvers always need MFA whatever it says.",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.admin.create_mfa_recovery",
+   "lang": "py",
+   "kind": "function",
+   "name": "create_mfa_recovery",
+   "qualname": "shasmi.api.routes.admin.create_mfa_recovery",
+   "module": "shasmi.api.routes.admin",
+   "file": "src/shasmi/api/routes/admin.py",
+   "signature": "(body: w.MfaRecoveryCreate, request: Request, caller: Annotated[Caller, require('org.members.manage', hold=False)]) -> JSONResponse",
+   "doc": "Reset someone's lost factor: approved now by an Owner other than them, or recorded for Shasmi",
+   "exported": false
+  },
+  {
    "id": "py:shasmi.api.routes.admin.create_policy",
    "lang": "py",
    "kind": "function",
@@ -2747,6 +3002,19 @@
    "signature": "(body: w.UnitCreate, request: Request, caller: Annotated[Caller, require('org.units.manage', hold=False)]) -> JSONResponse",
    "doc": "Add a branch, at the top or under another.",
    "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.admin.delete_mfa_policy",
+   "lang": "py",
+   "kind": "function",
+   "name": "delete_mfa_policy",
+   "qualname": "shasmi.api.routes.admin.delete_mfa_policy",
+   "module": "shasmi.api.routes.admin",
+   "file": "src/shasmi/api/routes/admin.py",
+   "signature": "(policy_id: UUID, request: Request, caller: Annotated[Caller, require('org.policies.manage', hold=False)]) -> JSONResponse",
+   "doc": "Remove an MFA rule (the next less specific one applies).",
+   "exported": false,
+   "allow_duplicate": "route glue, one per operation; the command it sends differs"
   },
   {
    "id": "py:shasmi.api.routes.admin.delete_policy",
@@ -2808,6 +3076,18 @@
    "file": "src/shasmi/api/routes/admin.py",
    "signature": "(request: Request, auth: Annotated[Authorized, require('org.billing')]) -> w.BillingInfo",
    "doc": "Seats in use and left.",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.admin.get_mfa_status",
+   "lang": "py",
+   "kind": "function",
+   "name": "get_mfa_status",
+   "qualname": "shasmi.api.routes.admin.get_mfa_status",
+   "module": "shasmi.api.routes.admin",
+   "file": "src/shasmi/api/routes/admin.py",
+   "signature": "(auth: Annotated[Authorized, require('org.policies.manage')], user_id: Annotated[UUID, Query()]) -> w.MfaStatus",
+   "doc": "What the MFA rules mean for one member now: the setting, the rule that decides it, grace, floor.",
    "exported": false
   },
   {
@@ -2943,6 +3223,42 @@
    "exported": false
   },
   {
+   "id": "py:shasmi.api.routes.admin.list_mfa_exceptions",
+   "lang": "py",
+   "kind": "function",
+   "name": "list_mfa_exceptions",
+   "qualname": "shasmi.api.routes.admin.list_mfa_exceptions",
+   "module": "shasmi.api.routes.admin",
+   "file": "src/shasmi/api/routes/admin.py",
+   "signature": "(auth: Annotated[Authorized, require('org.policies.manage')], limit: Limit=100, cursor: Cursor=None, live: Annotated[bool, Query(description='Only exceptions in force now')]=False) -> w.MfaExceptionList",
+   "doc": "People excused from a Required rule, live first, with the reason and the end date.",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.admin.list_mfa_policies",
+   "lang": "py",
+   "kind": "function",
+   "name": "list_mfa_policies",
+   "qualname": "shasmi.api.routes.admin.list_mfa_policies",
+   "module": "shasmi.api.routes.admin",
+   "file": "src/shasmi/api/routes/admin.py",
+   "signature": "(auth: Annotated[Authorized, require('org.policies.manage')], limit: Limit=100, cursor: Cursor=None) -> w.MfaPolicyList",
+   "doc": "MFA rules for the company, branches, roles and people. The most specific one wins.",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.admin.list_mfa_recoveries",
+   "lang": "py",
+   "kind": "function",
+   "name": "list_mfa_recoveries",
+   "qualname": "shasmi.api.routes.admin.list_mfa_recoveries",
+   "module": "shasmi.api.routes.admin",
+   "file": "src/shasmi/api/routes/admin.py",
+   "signature": "(auth: Annotated[Authorized, require('org.members.manage')], limit: Limit=50, cursor: Cursor=None) -> w.MfaRecoveryList",
+   "doc": "Lost-factor resets, newest first.",
+   "exported": false
+  },
+  {
    "id": "py:shasmi.api.routes.admin.list_permission_changes",
    "lang": "py",
    "kind": "function",
@@ -3067,6 +3383,22 @@
    }
   },
   {
+   "id": "py:shasmi.api.routes.admin.my_mfa",
+   "lang": "py",
+   "kind": "route",
+   "name": "my_mfa",
+   "qualname": "shasmi.api.routes.admin.my_mfa",
+   "module": "shasmi.api.routes.admin",
+   "file": "src/shasmi/api/routes/admin.py",
+   "signature": "(uow: Member) -> w.MfaStatus",
+   "doc": "What the company's MFA rules ask of you now: Required, Allowed or Off, why, the enrolment grace",
+   "exported": true,
+   "route": {
+    "method": "GET",
+    "path": "/orgs/{org_id}/me/mfa"
+   }
+  },
+  {
    "id": "py:shasmi.api.routes.admin.preview_policies",
    "lang": "py",
    "kind": "function",
@@ -3141,6 +3473,19 @@
    "exported": false
   },
   {
+   "id": "py:shasmi.api.routes.admin.revoke_mfa_exception",
+   "lang": "py",
+   "kind": "function",
+   "name": "revoke_mfa_exception",
+   "qualname": "shasmi.api.routes.admin.revoke_mfa_exception",
+   "module": "shasmi.api.routes.admin",
+   "file": "src/shasmi/api/routes/admin.py",
+   "signature": "(exception_id: UUID, request: Request, caller: Annotated[Caller, require('org.policies.manage', hold=False)]) -> JSONResponse",
+   "doc": "End an exception now.",
+   "exported": false,
+   "allow_duplicate": "route glue, one per operation; the command it sends differs"
+  },
+  {
    "id": "py:shasmi.api.routes.admin.revoke_project_member",
    "lang": "py",
    "kind": "function",
@@ -3211,6 +3556,19 @@
    "file": "src/shasmi/api/routes/admin.py",
    "signature": "(limit_id: UUID, request: Request, caller: Annotated[Caller, require('org.roles.manage', hold=False)], body: Annotated[w.LimitPatch, Body(media_type=MERGE)]) -> JSONResponse",
    "doc": "Change a limit's amount.",
+   "exported": false,
+   "allow_duplicate": "route glue, one per operation; the command it sends differs"
+  },
+  {
+   "id": "py:shasmi.api.routes.admin.update_mfa_policy",
+   "lang": "py",
+   "kind": "function",
+   "name": "update_mfa_policy",
+   "qualname": "shasmi.api.routes.admin.update_mfa_policy",
+   "module": "shasmi.api.routes.admin",
+   "file": "src/shasmi/api/routes/admin.py",
+   "signature": "(policy_id: UUID, request: Request, caller: Annotated[Caller, require('org.policies.manage', hold=False)], body: Annotated[w.MfaPolicyPatch, Body(media_type=MERGE)]) -> JSONResponse",
+   "doc": "Change an MFA rule's setting or grace days (merge patch).",
    "exported": false,
    "allow_duplicate": "route glue, one per operation; the command it sends differs"
   },
@@ -3903,6 +4261,18 @@
    "exported": true
   },
   {
+   "id": "py:shasmi.api.routes.session.SessionRefresh",
+   "lang": "py",
+   "kind": "class",
+   "name": "SessionRefresh",
+   "qualname": "shasmi.api.routes.session.SessionRefresh",
+   "module": "shasmi.api.routes.session",
+   "file": "src/shasmi/api/routes/session.py",
+   "signature": "(StrictModel)",
+   "doc": "The new Supabase access token right after an MFA verify, enrol or unenrol in this same sign-in.",
+   "exported": true
+  },
+  {
    "id": "py:shasmi.api.routes.session.SignIn",
    "lang": "py",
    "kind": "class",
@@ -3965,6 +4335,22 @@
    "signature": "(request: Request) -> SessionInfo",
    "doc": "Dependency: the caller's live session (401 when signed out or expired); no org, no CSRF.",
    "exported": true
+  },
+  {
+   "id": "py:shasmi.api.routes.session.refresh_session",
+   "lang": "py",
+   "kind": "route",
+   "name": "refresh_session",
+   "qualname": "shasmi.api.routes.session.refresh_session",
+   "module": "shasmi.api.routes.session",
+   "file": "src/shasmi/api/routes/session.py",
+   "signature": "(body: SessionRefresh, request: Request, response: Response, info: Annotated[SessionInfo, Depends(live_session)]) -> SessionOut",
+   "doc": "Take the second factor's new token (aal2 after verify, aal1 after an unenrol). The token must be for",
+   "exported": true,
+   "route": {
+    "method": "POST",
+    "path": "/session/refresh"
+   }
   },
   {
    "id": "py:shasmi.api.routes.session.sign_in",
@@ -7150,8 +7536,8 @@
    "qualname": "shasmi.modules.admin.commands.register",
    "module": "shasmi.modules.admin.commands",
    "file": "src/shasmi/modules/admin/commands.py",
-   "signature": "(bus: CommandBus) -> None",
-   "doc": "Register every admin command (ORG-scoped keys check the org; project.move checks the project).",
+   "signature": "(bus: CommandBus, table: Iterable[tuple[str, str, Any]]=_COMMANDS) -> None",
+   "doc": "Register admin commands, by default every one here (ORG-scoped keys check the org; project.move",
    "exported": true
   },
   {
@@ -7164,6 +7550,128 @@
    "file": "src/shasmi/modules/admin/commands.py",
    "signature": "(uow: UnitOfWork, row: Mapping[str, Any]) -> str | None",
    "doc": "Why this rule would block the caller as they are right now (deny or read-only), or None.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.admin.mfa._exception_create",
+   "lang": "py",
+   "kind": "function",
+   "name": "_exception_create",
+   "qualname": "shasmi.modules.admin.mfa._exception_create",
+   "module": "shasmi.modules.admin.mfa",
+   "file": "src/shasmi/modules/admin/mfa.py",
+   "signature": "(uow: UnitOfWork, cmd: Command, d: Decision) -> CommandResult",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.modules.admin.mfa._exception_revoke",
+   "lang": "py",
+   "kind": "function",
+   "name": "_exception_revoke",
+   "qualname": "shasmi.modules.admin.mfa._exception_revoke",
+   "module": "shasmi.modules.admin.mfa",
+   "file": "src/shasmi/modules/admin/mfa.py",
+   "signature": "(uow: UnitOfWork, cmd: Command, d: Decision) -> CommandResult",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.modules.admin.mfa._factors",
+   "lang": "py",
+   "kind": "function",
+   "name": "_factors",
+   "qualname": "shasmi.modules.admin.mfa._factors",
+   "module": "shasmi.modules.admin.mfa",
+   "file": "src/shasmi/modules/admin/mfa.py",
+   "signature": "(uow: UnitOfWork) -> list[str]",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.modules.admin.mfa._policy",
+   "lang": "py",
+   "kind": "function",
+   "name": "_policy",
+   "qualname": "shasmi.modules.admin.mfa._policy",
+   "module": "shasmi.modules.admin.mfa",
+   "file": "src/shasmi/modules/admin/mfa.py",
+   "signature": "(uow: UnitOfWork, cmd: Command) -> dict[str, Any]",
+   "doc": "",
+   "exported": false,
+   "allow_duplicate": "same lock-and-version step as access rules, on mfa_policies"
+  },
+  {
+   "id": "py:shasmi.modules.admin.mfa._policy_create",
+   "lang": "py",
+   "kind": "function",
+   "name": "_policy_create",
+   "qualname": "shasmi.modules.admin.mfa._policy_create",
+   "module": "shasmi.modules.admin.mfa",
+   "file": "src/shasmi/modules/admin/mfa.py",
+   "signature": "(uow: UnitOfWork, cmd: Command, d: Decision) -> CommandResult",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.modules.admin.mfa._policy_delete",
+   "lang": "py",
+   "kind": "function",
+   "name": "_policy_delete",
+   "qualname": "shasmi.modules.admin.mfa._policy_delete",
+   "module": "shasmi.modules.admin.mfa",
+   "file": "src/shasmi/modules/admin/mfa.py",
+   "signature": "(uow: UnitOfWork, cmd: Command, d: Decision) -> CommandResult",
+   "doc": "",
+   "exported": false,
+   "allow_duplicate": "same tombstone step as access rules, on mfa_policies"
+  },
+  {
+   "id": "py:shasmi.modules.admin.mfa._policy_update",
+   "lang": "py",
+   "kind": "function",
+   "name": "_policy_update",
+   "qualname": "shasmi.modules.admin.mfa._policy_update",
+   "module": "shasmi.modules.admin.mfa",
+   "file": "src/shasmi/modules/admin/mfa.py",
+   "signature": "(uow: UnitOfWork, cmd: Command, d: Decision) -> CommandResult",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.modules.admin.mfa._recovery",
+   "lang": "py",
+   "kind": "function",
+   "name": "_recovery",
+   "qualname": "shasmi.modules.admin.mfa._recovery",
+   "module": "shasmi.modules.admin.mfa",
+   "file": "src/shasmi/modules/admin/mfa.py",
+   "signature": "(uow: UnitOfWork, cmd: Command, d: Decision) -> CommandResult",
+   "doc": "A second Owner approves now (then the ops worker removes the factor from the outbox event), or a",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.modules.admin.mfa.status_for",
+   "lang": "py",
+   "kind": "function",
+   "name": "status_for",
+   "qualname": "shasmi.modules.admin.mfa.status_for",
+   "module": "shasmi.modules.admin.mfa",
+   "file": "src/shasmi/modules/admin/mfa.py",
+   "signature": "(uow: UnitOfWork, user: UUID) -> MfaRequirement",
+   "doc": "The resolved MFA rule for any member (the admin preview).",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.admin.mfa.status_out",
+   "lang": "py",
+   "kind": "function",
+   "name": "status_out",
+   "qualname": "shasmi.modules.admin.mfa.status_out",
+   "module": "shasmi.modules.admin.mfa",
+   "file": "src/shasmi/modules/admin/mfa.py",
+   "signature": "(uow: UnitOfWork, user: UUID, req: MfaRequirement, *, own: bool) -> w.MfaStatus",
+   "doc": "The wire form; `own` adds the caller's session level and whether their last proof is recent.",
    "exported": true
   },
   {
@@ -7620,6 +8128,150 @@
    "file": "src/shasmi/modules/admin/schemas.py",
    "signature": "(StrictModel)",
    "doc": "A member's new tier. Only an Owner makes or changes an Owner; nobody changes their own.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.admin.schemas.MfaException",
+   "lang": "py",
+   "kind": "class",
+   "name": "MfaException",
+   "qualname": "shasmi.modules.admin.schemas.MfaException",
+   "module": "shasmi.modules.admin.schemas",
+   "file": "src/shasmi/modules/admin/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "One person excused from a Required rule until expires_at.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.admin.schemas.MfaExceptionCreate",
+   "lang": "py",
+   "kind": "class",
+   "name": "MfaExceptionCreate",
+   "qualname": "shasmi.modules.admin.schemas.MfaExceptionCreate",
+   "module": "shasmi.modules.admin.schemas",
+   "file": "src/shasmi/modules/admin/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "Excuse one person for up to 30 days. Never possible for Owners, Admins or approvers.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.admin.schemas.MfaExceptionList",
+   "lang": "py",
+   "kind": "class",
+   "name": "MfaExceptionList",
+   "qualname": "shasmi.modules.admin.schemas.MfaExceptionList",
+   "module": "shasmi.modules.admin.schemas",
+   "file": "src/shasmi/modules/admin/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "MFA exceptions, live first.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.admin.schemas.MfaPolicy",
+   "lang": "py",
+   "kind": "class",
+   "name": "MfaPolicy",
+   "qualname": "shasmi.modules.admin.schemas.MfaPolicy",
+   "module": "shasmi.modules.admin.schemas",
+   "file": "src/shasmi/modules/admin/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "An MFA rule for the company, a branch, a role or one person. The most specific one wins.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.admin.schemas.MfaPolicyCreate",
+   "lang": "py",
+   "kind": "class",
+   "name": "MfaPolicyCreate",
+   "qualname": "shasmi.modules.admin.schemas.MfaPolicyCreate",
+   "module": "shasmi.modules.admin.schemas",
+   "file": "src/shasmi/modules/admin/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "A new MFA rule. For the whole company leave target_id out. One rule per target.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.admin.schemas.MfaPolicyCreate._target",
+   "lang": "py",
+   "kind": "method",
+   "name": "_target",
+   "qualname": "shasmi.modules.admin.schemas.MfaPolicyCreate._target",
+   "module": "shasmi.modules.admin.schemas",
+   "file": "src/shasmi/modules/admin/schemas.py",
+   "signature": "(self) -> MfaPolicyCreate",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.modules.admin.schemas.MfaPolicyList",
+   "lang": "py",
+   "kind": "class",
+   "name": "MfaPolicyList",
+   "qualname": "shasmi.modules.admin.schemas.MfaPolicyList",
+   "module": "shasmi.modules.admin.schemas",
+   "file": "src/shasmi/modules/admin/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "MFA rules.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.admin.schemas.MfaPolicyPatch",
+   "lang": "py",
+   "kind": "class",
+   "name": "MfaPolicyPatch",
+   "qualname": "shasmi.modules.admin.schemas.MfaPolicyPatch",
+   "module": "shasmi.modules.admin.schemas",
+   "file": "src/shasmi/modules/admin/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "Change an MFA rule's setting or grace days (merge patch).",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.admin.schemas.MfaRecovery",
+   "lang": "py",
+   "kind": "class",
+   "name": "MfaRecovery",
+   "qualname": "shasmi.modules.admin.schemas.MfaRecovery",
+   "module": "shasmi.modules.admin.schemas",
+   "file": "src/shasmi/modules/admin/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "A lost-factor reset: approved by a second Owner, or by a support identity check.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.admin.schemas.MfaRecoveryCreate",
+   "lang": "py",
+   "kind": "class",
+   "name": "MfaRecoveryCreate",
+   "qualname": "shasmi.modules.admin.schemas.MfaRecoveryCreate",
+   "module": "shasmi.modules.admin.schemas",
+   "file": "src/shasmi/modules/admin/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "Reset someone's lost factor. Never by email alone: an Owner other than them approves it now",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.admin.schemas.MfaRecoveryList",
+   "lang": "py",
+   "kind": "class",
+   "name": "MfaRecoveryList",
+   "qualname": "shasmi.modules.admin.schemas.MfaRecoveryList",
+   "module": "shasmi.modules.admin.schemas",
+   "file": "src/shasmi/modules/admin/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "Lost-factor resets, newest first.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.admin.schemas.MfaStatus",
+   "lang": "py",
+   "kind": "class",
+   "name": "MfaStatus",
+   "qualname": "shasmi.modules.admin.schemas.MfaStatus",
+   "module": "shasmi.modules.admin.schemas",
+   "file": "src/shasmi/modules/admin/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "What the company's MFA rules mean for one person right now.",
    "exported": true
   },
   {
@@ -9939,6 +10591,18 @@
    "exported": false
   },
   {
+   "id": "py:shasmi.platform.authz.decide._mfa_block",
+   "lang": "py",
+   "kind": "function",
+   "name": "_mfa_block",
+   "qualname": "shasmi.platform.authz.decide._mfa_block",
+   "module": "shasmi.platform.authz.decide",
+   "file": "src/shasmi/platform/authz/decide.py",
+   "signature": "(p: Principal, perm: Perm, key: str, write: bool, outcome: Outcome) -> str | None",
+   "doc": "Why this request needs a (fresh) second factor first, or None.",
+   "exported": false
+  },
+  {
    "id": "py:shasmi.platform.authz.decide._shape_error",
    "lang": "py",
    "kind": "function",
@@ -9958,8 +10622,8 @@
    "qualname": "shasmi.platform.authz.decide.decide",
    "module": "shasmi.platform.authz.decide",
    "file": "src/shasmi/platform/authz/decide.py",
-   "signature": "(p: Principal, key: str, resource: Resource) -> Decision",
-   "doc": "Decide one permission on one resource. Unknown keys are denied.",
+   "signature": "(p: Principal, key: str, resource: Resource, *, write: bool=False) -> Decision",
+   "doc": "Decide one permission on one resource (`write`: inside a command). Unknown keys are denied.",
    "exported": true
   },
   {
@@ -9982,7 +10646,7 @@
    "qualname": "shasmi.platform.authz.decide.require_decision",
    "module": "shasmi.platform.authz.decide",
    "file": "src/shasmi/platform/authz/decide.py",
-   "signature": "(p: Principal, key: str, resource: Resource) -> Decision",
+   "signature": "(p: Principal, key: str, resource: Resource, *, write: bool=False) -> Decision",
    "doc": "decide() or raise the problem the API returns (403 authz/denied or authz/step-up).",
    "exported": true
   },
@@ -10080,6 +10744,138 @@
    "file": "src/shasmi/platform/authz/grants.py",
    "signature": "(ancestor: str, path: str | None) -> bool",
    "doc": "True when ltree `path` equals `ancestor` or lies under it ('uae' contains 'uae.dubai').",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.platform.authz.mfa.MfaException",
+   "lang": "py",
+   "kind": "class",
+   "name": "MfaException",
+   "qualname": "shasmi.platform.authz.mfa.MfaException",
+   "module": "shasmi.platform.authz.mfa",
+   "file": "src/shasmi/platform/authz/mfa.py",
+   "signature": "",
+   "doc": "One live mfa_exceptions row.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.platform.authz.mfa.MfaRequirement",
+   "lang": "py",
+   "kind": "class",
+   "name": "MfaRequirement",
+   "qualname": "shasmi.platform.authz.mfa.MfaRequirement",
+   "module": "shasmi.platform.authz.mfa",
+   "file": "src/shasmi/platform/authz/mfa.py",
+   "signature": "",
+   "doc": "The resolved rule for one person. `enforced(now)` says whether aal2 is needed right now.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.platform.authz.mfa.MfaRequirement.enforced",
+   "lang": "py",
+   "kind": "method",
+   "name": "enforced",
+   "qualname": "shasmi.platform.authz.mfa.MfaRequirement.enforced",
+   "module": "shasmi.platform.authz.mfa",
+   "file": "src/shasmi/platform/authz/mfa.py",
+   "signature": "(self, now: datetime) -> bool",
+   "doc": "Required, the enrolment grace is over and no exception is live.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.platform.authz.mfa.MfaRule",
+   "lang": "py",
+   "kind": "class",
+   "name": "MfaRule",
+   "qualname": "shasmi.platform.authz.mfa.MfaRule",
+   "module": "shasmi.platform.authz.mfa",
+   "file": "src/shasmi/platform/authz/mfa.py",
+   "signature": "",
+   "doc": "One mfa_policies row.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.platform.authz.mfa.MfaSubject",
+   "lang": "py",
+   "kind": "class",
+   "name": "MfaSubject",
+   "qualname": "shasmi.platform.authz.mfa.MfaSubject",
+   "module": "shasmi.platform.authz.mfa",
+   "file": "src/shasmi/platform/authz/mfa.py",
+   "signature": "",
+   "doc": "What the rules look at about one person in one company.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.platform.authz.mfa._rank",
+   "lang": "py",
+   "kind": "function",
+   "name": "_rank",
+   "qualname": "shasmi.platform.authz.mfa._rank",
+   "module": "shasmi.platform.authz.mfa",
+   "file": "src/shasmi/platform/authz/mfa.py",
+   "signature": "(rule: MfaRule, s: MfaSubject, org_id: UUID) -> tuple[int, int] | None",
+   "doc": "How specific a matching rule is, or None when it doesn't target this person.",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.platform.authz.mfa.check_factors",
+   "lang": "py",
+   "kind": "function",
+   "name": "check_factors",
+   "qualname": "shasmi.platform.authz.mfa.check_factors",
+   "module": "shasmi.platform.authz.mfa",
+   "file": "src/shasmi/platform/authz/mfa.py",
+   "signature": "(factors: Iterable[str]) -> None",
+   "doc": "Only factor types that ship can be allowed (TOTP now; SMS and passkeys are seams).",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.platform.authz.mfa.is_floor",
+   "lang": "py",
+   "kind": "function",
+   "name": "is_floor",
+   "qualname": "shasmi.platform.authz.mfa.is_floor",
+   "module": "shasmi.platform.authz.mfa",
+   "file": "src/shasmi/platform/authz/mfa.py",
+   "signature": "(s: MfaSubject) -> bool",
+   "doc": "Owners, Admins and approvers always need MFA.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.platform.authz.mfa.proof_is_recent",
+   "lang": "py",
+   "kind": "function",
+   "name": "proof_is_recent",
+   "qualname": "shasmi.platform.authz.mfa.proof_is_recent",
+   "module": "shasmi.platform.authz.mfa",
+   "file": "src/shasmi/platform/authz/mfa.py",
+   "signature": "(authenticated_at: datetime | None, now: datetime) -> bool",
+   "doc": "A password, TOTP or SSO proof in the last 15 minutes (never from a clock ahead of ours).",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.platform.authz.mfa.resolve",
+   "lang": "py",
+   "kind": "function",
+   "name": "resolve",
+   "qualname": "shasmi.platform.authz.mfa.resolve",
+   "module": "shasmi.platform.authz.mfa",
+   "file": "src/shasmi/platform/authz/mfa.py",
+   "signature": "(rules: Iterable[MfaRule], exceptions: Iterable[MfaException], s: MfaSubject, *, org_id: UUID, org_required: bool) -> MfaRequirement",
+   "doc": "The rule that applies to this person, the floor on top, then any exception.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.platform.authz.mfa.subject_from_grants",
+   "lang": "py",
+   "kind": "function",
+   "name": "subject_from_grants",
+   "qualname": "shasmi.platform.authz.mfa.subject_from_grants",
+   "module": "shasmi.platform.authz.mfa",
+   "file": "src/shasmi/platform/authz/mfa.py",
+   "signature": "(user_id: UUID, tier: str | None, grants: Iterable[Grant], joined_at: datetime | None) -> MfaSubject",
+   "doc": "Build the subject from the person's loaded grants (delegations of approval keys count too).",
    "exported": true
   },
   {
@@ -10404,6 +11200,18 @@
    "file": "src/shasmi/platform/db/engine.py",
    "signature": "(engine: Engine) -> sessionmaker[Session]",
    "doc": "Session factory: values stay readable after commit (backend checklist T1); no autoflush surprises.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.platform.db.tenancy.bind_aal",
+   "lang": "py",
+   "kind": "function",
+   "name": "bind_aal",
+   "qualname": "shasmi.platform.db.tenancy.bind_aal",
+   "module": "shasmi.platform.db.tenancy",
+   "file": "src/shasmi/platform/db/tenancy.py",
+   "signature": "(session: Session, aal: str) -> None",
+   "doc": "Set app.aal for this transaction: admin tables refuse writes unless it is aal2 (migration 0014).",
    "exported": true
   },
   {
@@ -10959,6 +11767,18 @@
    "exported": true
   },
   {
+   "id": "py:shasmi.platform.sessions.SessionStore.refresh",
+   "lang": "py",
+   "kind": "method",
+   "name": "refresh",
+   "qualname": "shasmi.platform.sessions.SessionStore.refresh",
+   "module": "shasmi.platform.sessions",
+   "file": "src/shasmi/platform/sessions.py",
+   "signature": "(self, sid: UUID | None, identity: VerifiedIdentity) -> SessionInfo",
+   "doc": "After an MFA verify, enrol or unenrol: take the new token's aal, amr and proof time (auth audit",
+   "exported": true
+  },
+  {
    "id": "py:shasmi.platform.sessions.SessionStore.start",
    "lang": "py",
    "kind": "method",
@@ -10980,6 +11800,18 @@
    "file": "src/shasmi/platform/sessions.py",
    "signature": "() -> UUID",
    "doc": "122 random bits: session ids are bearer secrets, so not time-ordered UUIDv7 (OWASP: >= 64 bits).",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.platform.sessions._proved",
+   "lang": "py",
+   "kind": "function",
+   "name": "_proved",
+   "qualname": "shasmi.platform.sessions._proved",
+   "module": "shasmi.platform.sessions",
+   "file": "src/shasmi/platform/sessions.py",
+   "signature": "(identity: VerifiedIdentity, now: datetime) -> datetime",
+   "doc": "When the token says they last proved who they are; never later than now.",
    "exported": false
   },
   {
@@ -11163,6 +11995,18 @@
    "exported": false
   },
   {
+   "id": "py:shasmi.platform.uow.UnitOfWork._mfa",
+   "lang": "py",
+   "kind": "method",
+   "name": "_mfa",
+   "qualname": "shasmi.platform.uow.UnitOfWork._mfa",
+   "module": "shasmi.platform.uow",
+   "file": "src/shasmi/platform/uow.py",
+   "signature": "(self, p: Principal) -> MfaRequirement | None",
+   "doc": "The company MFA rule for a person (support staff follow their own grant rules, not these).",
+   "exported": false
+  },
+  {
    "id": "py:shasmi.platform.uow.UnitOfWork.audit",
    "lang": "py",
    "kind": "method",
@@ -11248,6 +12092,18 @@
    "exported": true
   },
   {
+   "id": "py:shasmi.platform.uow.UnitOfWork.mfa",
+   "lang": "py",
+   "kind": "method",
+   "name": "mfa",
+   "qualname": "shasmi.platform.uow.UnitOfWork.mfa",
+   "module": "shasmi.platform.uow",
+   "file": "src/shasmi/platform/uow.py",
+   "signature": "(self) -> MfaRequirement | None",
+   "doc": "The caller's resolved MFA rule (None for support and AI actors).",
+   "exported": true
+  },
+  {
    "id": "py:shasmi.platform.uow.UnitOfWork.now",
    "lang": "py",
    "kind": "method",
@@ -11303,8 +12159,8 @@
    "qualname": "shasmi.platform.uow.UnitOfWork.require",
    "module": "shasmi.platform.uow",
    "file": "src/shasmi/platform/uow.py",
-   "signature": "(self, key: str, resource: Resource | None=None) -> Decision",
-   "doc": "Check one permission on a resource (the org itself when None); raise 403 if denied.",
+   "signature": "(self, key: str, resource: Resource | None=None, *, write: bool=False) -> Decision",
+   "doc": "Check one permission on a resource (the org itself when None; `write`: inside a command).",
    "exported": true
   },
   {

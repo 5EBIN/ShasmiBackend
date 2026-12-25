@@ -2,9 +2,9 @@
 
 Pinned: algorithms (ES256, RS256; never HS* or none, never from the token header), issuer
 (https://<ref>.supabase.co/auth/v1) and audience ("authenticated"). Required claims: exp, iat, sub,
-session_id, aal, email. JWKS are cached at most 10 minutes (auth checklist: JWKS cache <= 10 min,
-old keys stay published until every cache has expired). Roles and permissions are never read from
-the token (RB-07): grants load per request.
+session_id, aal, email; amr gives the methods and the time of the last proof. JWKS are cached at
+most 10 minutes (auth checklist: JWKS cache <= 10 min, old keys stay published until every cache has
+expired). Roles and permissions are never read from the token (RB-07): grants load per request.
 """
 
 from __future__ import annotations
@@ -57,10 +57,29 @@ class SupabaseJwtVerifier:
         sub, sid, email = claims.get("sub"), claims.get("session_id"), claims.get("email")
         if aal not in ("aal1", "aal2") or not all(isinstance(v, str) and v for v in (sub, sid, email)):
             raise ShasmiError(ProblemType.AUTHN_REQUIRED, "Sign-in required")
+        methods, proved = _amr(claims.get("amr"), int(claims["iat"]))
         return VerifiedIdentity(
             subject=str(sub),
             email=str(email).lower(),
             session_id=str(sid),
             aal=str(aal),
             expires_at=datetime.fromtimestamp(int(claims["exp"]), UTC),
+            amr=methods,
+            authenticated_at=proved,
         )
+
+
+def _amr(raw: object, iat: int) -> tuple[tuple[str, ...], datetime]:
+    """Supabase `amr`: [{"method": "totp", "timestamp": 1735100000}, ...]. Methods in order, and the newest
+    timestamp (never later than iat, so a forged-looking future stamp can't make a sign-in look fresh)."""
+    methods: list[str] = []
+    newest = 0
+    for item in raw if isinstance(raw, list) else []:
+        if not isinstance(item, dict):
+            continue
+        m, ts = item.get("method"), item.get("timestamp")
+        if isinstance(m, str) and m and len(m) <= 40:
+            methods.append(m)
+        if isinstance(ts, int) and not isinstance(ts, bool):
+            newest = max(newest, min(ts, iat))
+    return tuple(methods), datetime.fromtimestamp(newest or iat, UTC)

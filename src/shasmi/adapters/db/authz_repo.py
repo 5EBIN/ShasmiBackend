@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from datetime import time
+from datetime import datetime, time
 from ipaddress import ip_network
 from typing import Any
 from uuid import UUID
@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from shasmi.platform.authz.admin import scope_resource
 from shasmi.platform.authz.grants import Grant, Resource, effective_keys
+from shasmi.platform.authz.mfa import MfaException, MfaRule
 from shasmi.platform.authz.policies import Policy
 from shasmi.platform.authz.tiers import tier_grant
 
@@ -21,6 +22,9 @@ __all__ = [
     "load_epoch",
     "load_grants",
     "load_membership",
+    "load_mfa_exceptions",
+    "load_mfa_member",
+    "load_mfa_rules",
     "load_policies",
     "load_support_scope",
     "policy_from_row",
@@ -64,6 +68,22 @@ SELECT id, name, effect, applies_role_id, applies_audience, allowed_cidrs::text[
 _MEMBERSHIP = text(
     "SELECT org_role, status FROM shasmi.org_memberships WHERE org_id = :org AND user_id = :user"
 )
+_MFA_RULES = text("""
+SELECT p.id, p.target_kind, p.target_id, p.setting, p.grace_days, u.path::text AS unit_path
+  FROM shasmi.mfa_policies p
+  LEFT JOIN shasmi.org_units u ON p.target_kind = 'UNIT' AND u.id = p.target_id AND u.org_id = p.org_id
+ WHERE p.org_id = :org AND p.deleted_at IS NULL
+""")
+_MFA_EXCEPTIONS = text("""
+SELECT id, user_id, expires_at, reason FROM shasmi.mfa_exceptions
+ WHERE org_id = :org AND user_id = :user AND revoked_at IS NULL AND deleted_at IS NULL
+   AND expires_at > now()
+""")
+_MFA_MEMBER = text("""
+SELECT m.joined_at, coalesce(st.mfa_required, false) AS mfa_required
+  FROM shasmi.org_memberships m LEFT JOIN shasmi.org_settings st ON st.org_id = m.org_id
+ WHERE m.org_id = :org AND m.user_id = :user
+""")
 _DEVICE = text("""
 SELECT 1 FROM shasmi.devices
  WHERE org_id = :org AND id = :device AND user_id = :user AND approved_at IS NOT NULL AND revoked_at IS NULL
@@ -149,6 +169,26 @@ def load_membership(s: Session, org: UUID, user: UUID) -> tuple[str, str] | None
     """(org_role, status) or None."""
     row = s.execute(_MEMBERSHIP, {"org": org, "user": user}).first()
     return (row.org_role, row.status) if row else None
+
+
+def load_mfa_rules(s: Session, org: UUID) -> tuple[MfaRule, ...]:
+    """The company's live MFA rules (branch rules carry the branch path)."""
+    return tuple(
+        MfaRule(r.id, r.target_kind, r.target_id, r.setting, int(r.grace_days), r.unit_path)
+        for r in s.execute(_MFA_RULES, {"org": org}).all()
+    )
+
+
+def load_mfa_exceptions(s: Session, org: UUID, user: UUID) -> tuple[MfaException, ...]:
+    """The person's live MFA exceptions."""
+    rows = s.execute(_MFA_EXCEPTIONS, {"org": org, "user": user}).all()
+    return tuple(MfaException(r.id, r.user_id, r.expires_at, r.reason) for r in rows)
+
+
+def load_mfa_member(s: Session, org: UUID, user: UUID) -> tuple[datetime | None, bool]:
+    """(joined_at, org_settings.mfa_required) for the MFA rules."""
+    row = s.execute(_MFA_MEMBER, {"org": org, "user": user}).first()
+    return (row.joined_at, bool(row.mfa_required)) if row else (None, False)
 
 
 def device_approved(s: Session, org: UUID, user: UUID, device: UUID) -> bool:

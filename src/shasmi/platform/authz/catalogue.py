@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal
 
-__all__ = ["PERMISSIONS", "Perm"]
+__all__ = ["APPROVAL_KEYS", "PERMISSIONS", "STEP_UP_WRITE_KEYS", "Perm"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -65,4 +65,13 @@ PERMISSIONS = {  # plain assignment: the RBAC gate reads it with ast
     "finance.read": Perm(scope="PROJECT", tier="HIGH", external_ok=False, module="post_contract"),
     "payment.record": Perm(scope="PROJECT", tier="HIGH", external_ok=False, module="post_contract"),
     "tender.docs.issue": Perm(scope="PROJECT", tier="HIGH", external_ok=False, module="procurement"),
+}
+
+# Approval keys: whoever holds one is on the MFA floor (platform/authz/mfa.py).
+APPROVAL_KEYS = frozenset(k for k in PERMISSIONS if k.endswith((".approve", ".certify", ".lock")))
+# Changes under these keys need aal2 and a sign-in in the last 15 minutes (auth audit item 10): every
+# CRITICAL key (members, roles, branches, rules, SSO, support, billing, approvals), plus project role
+# changes, which give roles like an org admin does.
+STEP_UP_WRITE_KEYS = frozenset(k for k, p in PERMISSIONS.items() if p.tier == "CRITICAL") | {
+    "project.members.manage"
 }

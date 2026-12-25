@@ -27,14 +27,12 @@ def make_app(rt: Runtime) -> FastAPI:
 class Api:
     """One user's session against the app; writes carry CSRF and a fresh Idempotency-Key."""
 
-    def __init__(self, app: FastAPI, world: World, name: str, aal: str = "aal1") -> None:
-        self.org = world.org
+    def __init__(
+        self, app: FastAPI, world: World, name: str, aal: str = "aal1", proved: datetime | None = None
+    ) -> None:
+        self.org, self.app, self.world, self.name = world.org, app, world, name
         self.client = TestClient(app, base_url="https://testserver")
-        token = f"tok.{uuid.uuid4().hex}.{name}"
-        ident = VerifiedIdentity(
-            f"sub-{world.users[name]}", f"{name}@it.test", "idp", aal, datetime.now(UTC) + timedelta(hours=1)
-        )
-        app.state.adapters.identity.issue(token, ident)
+        token = self.token(aal, proved)
         r = self.client.post(
             "/v1/session",
             json={"access_token": token, "company": world.slug},
@@ -42,6 +40,24 @@ class Api:
         )
         assert r.status_code == 201, r.text
         self.csrf = r.json()["csrf_token"]
+
+    def token(
+        self, aal: str, proved: datetime | None = None, *, idp: str = "idp", sub: str | None = None
+    ) -> str:
+        """A fake Supabase token for this person (amr: password, plus totp at aal2)."""
+        token = f"tok.{uuid.uuid4().hex}.{self.name}"
+        amr = ("password", "totp") if aal == "aal2" else ("password",)
+        ident = VerifiedIdentity(
+            sub or f"sub-{self.world.users[self.name]}", f"{self.name}@it.test", idp, aal,
+            datetime.now(UTC) + timedelta(hours=1), amr, proved or datetime.now(UTC),
+        )  # fmt: skip
+        self.app.state.adapters.identity.issue(token, ident)
+        return token
+
+    def refresh(self, token: str) -> Any:
+        """POST /v1/session/refresh with a newer token of this sign-in."""
+        h = {"X-CSRF-Token": self.csrf, "Idempotency-Key": uuid.uuid4().hex}
+        return self.client.post("/v1/session/refresh", json={"access_token": token}, headers=h)
 
     def url(self, path: str) -> str:
         return f"/v1/orgs/{self.org}{path}"

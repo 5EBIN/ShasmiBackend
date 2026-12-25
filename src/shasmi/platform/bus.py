@@ -145,7 +145,7 @@ class CommandBus:
             raise ShasmiError(ProblemType.AUTHZ_DENIED, "Command for another organisation")
 
         def run(uow: UnitOfWork) -> Outcome:
-            decision = uow.require(reg.permission, reg.resource(uow, cmd))
+            decision = uow.require(reg.permission, reg.resource(uow, cmd), write=True)
             if idem is not None:
                 replay = idempotency.begin(uow, idem.key, idem.request_hash)
                 if replay is not None:

@@ -46,6 +46,8 @@ class VerifiedIdentity:
     session_id: str
     aal: str  # "aal1" | "aal2"
     expires_at: datetime
+    amr: tuple[str, ...] = ()  # methods proven in this Supabase session: "password", "totp", "sso/saml"
+    authenticated_at: datetime | None = None  # the newest amr timestamp: when they last proved who they are
 
 
 @dataclass(frozen=True, slots=True)

@@ -3,7 +3,9 @@
 effective = union of live grants covering the resource
             - context removals (READ_ONLY strips writes, DENY_* strips all, STEP_UP blocks until aal2)
             - actor caps (AI never CRITICAL; SUPPORT READ grants read only, READ_WRITE never CRITICAL).
-CRITICAL keys always need aal2. Postgres RLS and triggers stay the floor underneath.
+CRITICAL keys always need aal2. The company's MFA rules (platform.authz.mfa) can require aal2 for every
+key once the enrolment grace is over; changes under STEP_UP_WRITE_KEYS also need a proof in the last
+15 minutes. Postgres RLS and triggers stay the floor underneath (0014: admin tables refuse aal1 writes).
 """
 
 from __future__ import annotations
@@ -13,12 +15,21 @@ from typing import Literal
 from uuid import UUID
 
 from shasmi.core.problems import ProblemType, ShasmiError
-from shasmi.platform.authz.catalogue import PERMISSIONS, Perm
+from shasmi.platform.authz.catalogue import PERMISSIONS, STEP_UP_WRITE_KEYS, Perm
 from shasmi.platform.authz.grants import Grant, Resource, effective_keys
+from shasmi.platform.authz.mfa import MfaRequirement, proof_is_recent
 from shasmi.platform.authz.policies import AccessContext, Outcome, Policy, evaluate
 from shasmi.platform.envelope import ActorKind
 
-__all__ = ["Decision", "Principal", "decide", "is_read_key", "require_decision"]
+__all__ = [
+    "MFA_REQUIRED",
+    "RECENT_NEEDED",
+    "Decision",
+    "Principal",
+    "decide",
+    "is_read_key",
+    "require_decision",
+]
 
 
 def is_read_key(key: str) -> bool:
@@ -38,6 +49,7 @@ class Principal:
     policies: tuple[Policy, ...] = ()
     support_scope: Literal["READ", "READ_WRITE"] | None = None
     authz_epoch: int = 0
+    mfa: MfaRequirement | None = None
 
     @property
     def role_ids(self) -> frozenset[UUID]:
@@ -92,8 +104,27 @@ def _shape_error(p: Principal, perm: Perm | None, resource: Resource) -> str:
     return ""
 
 
-def decide(p: Principal, key: str, resource: Resource) -> Decision:
-    """Decide one permission on one resource. Unknown keys are denied."""
+MFA_REQUIRED = "Your company needs you to sign in with a second factor (set one up in your account)"
+RECENT_NEEDED = "Confirm it's you: this change needs a second-factor sign-in in the last 15 minutes"
+
+
+def _mfa_block(p: Principal, perm: Perm, key: str, write: bool, outcome: Outcome) -> str | None:
+    """Why this request needs a (fresh) second factor first, or None."""
+    ctx = p.context
+    if p.mfa is not None and p.mfa.enforced(ctx.local_time) and ctx.aal != "aal2":
+        return MFA_REQUIRED
+    if (perm.tier == "CRITICAL" or outcome.effect == "STEP_UP") and ctx.aal != "aal2":
+        return (outcome.reason if outcome.effect == "STEP_UP" else "") or "needs multi-factor sign-in"
+    if write and key in STEP_UP_WRITE_KEYS:
+        if ctx.aal != "aal2":
+            return "needs multi-factor sign-in"
+        if not proof_is_recent(ctx.authenticated_at, ctx.local_time):
+            return RECENT_NEEDED
+    return None
+
+
+def decide(p: Principal, key: str, resource: Resource, *, write: bool = False) -> Decision:
+    """Decide one permission on one resource (`write`: inside a command). Unknown keys are denied."""
     perm = PERMISSIONS.get(key)
     shape = _shape_error(p, perm, resource)
     if perm is None or shape:
@@ -107,16 +138,15 @@ def decide(p: Principal, key: str, resource: Resource) -> Decision:
         if outcome.effect in ("DENY_ACCESS", "DENY_SIGNIN", "READ_ONLY") and key in _keys(p, resource):
             return Decision(False, key, outcome.reason or "", policy_id=outcome.policy_id)
         return Decision(False, key, "you don't have this permission here")
-    needs_aal2 = perm.tier == "CRITICAL" or outcome.effect == "STEP_UP"
-    if needs_aal2 and p.context.aal != "aal2":
-        why = outcome.reason if outcome.effect == "STEP_UP" else "needs multi-factor sign-in"
-        return Decision(False, key, why or "", step_up=True, policy_id=outcome.policy_id)
+    why = _mfa_block(p, perm, key, write, outcome)
+    if why is not None:
+        return Decision(False, key, why, step_up=True, policy_id=outcome.policy_id)
     return Decision(True, key, field_classes=classes)
 
 
-def require_decision(p: Principal, key: str, resource: Resource) -> Decision:
+def require_decision(p: Principal, key: str, resource: Resource, *, write: bool = False) -> Decision:
     """decide() or raise the problem the API returns (403 authz/denied or authz/step-up)."""
-    d = decide(p, key, resource)
+    d = decide(p, key, resource, write=write)
     if not d.allowed:
         kind = ProblemType.AUTHZ_STEP_UP if d.step_up else ProblemType.AUTHZ_DENIED
         raise ShasmiError(

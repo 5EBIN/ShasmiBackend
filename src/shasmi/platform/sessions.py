@@ -10,7 +10,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import secrets
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from uuid import UUID
 
@@ -43,6 +43,8 @@ class SessionInfo:
     device_id: UUID | None
     created_at: datetime
     org_id: UUID | None = None  # the one org this session opens (None: org-less, e.g. sign-up)
+    authenticated_at: datetime | None = None  # last proof of identity (password, TOTP, SSO): amr's newest
+    amr: tuple[str, ...] = ()
 
 
 def sign_session_id(secret: bytes, sid: UUID) -> str:
@@ -97,13 +99,34 @@ class SessionStore:
                     raise ShasmiError(ProblemType.AUTHZ_DENIED, "You can't sign in to this company")
             sid = UUIDv4()
             absolute = now + self._policy.absolute
+            proved = _proved(identity, now)
             session_repo.session_insert(
                 s,
                 {"id": sid, "user_id": user, "org_id": org, "idp_session_id": identity.session_id,
                  "aal": identity.aal, "device_id": device_id, "now": now, "idle": now + self._policy.idle,
-                 "absolute": absolute},
+                 "absolute": absolute, "amr": list(identity.amr), "authenticated_at": proved},
             )  # fmt: skip
-        return SessionInfo(sid, user, identity.aal, device_id, now, org)
+        return SessionInfo(sid, user, identity.aal, device_id, now, org, proved, identity.amr)
+
+    def refresh(self, sid: UUID | None, identity: VerifiedIdentity) -> SessionInfo:
+        """After an MFA verify, enrol or unenrol: take the new token's aal, amr and proof time (auth audit
+        item 10: the BFF refreshes right after factor changes, so aal drops at once after an unenrol).
+        The token must be for the same person and the same Supabase session; otherwise 401."""
+        info = self.check(sid)
+        now = self._clock.now()
+        with self._sessions.begin() as s:
+            bind_identity(s, sub=identity.subject, email=identity.email)
+            row = session_repo.session_get(s, info.id)
+            same = (
+                row is not None
+                and session_repo.user_by_sub(s, identity.subject) == info.user_id
+                and row["idp_session_id"] == identity.session_id
+            )
+            if not same:
+                raise _unauthenticated()
+            proved = _proved(identity, now)
+            session_repo.session_set_auth(s, info.id, identity.aal, list(identity.amr), proved)
+        return replace(info, aal=identity.aal, authenticated_at=proved, amr=identity.amr)
 
     def check(self, sid: UUID | None) -> SessionInfo:
         """The live session, sliding its idle expiry; 401 if missing, revoked or expired."""
@@ -127,8 +150,9 @@ class SessionStore:
         if row is None or not live or expired:
             raise _unauthenticated()
         return SessionInfo(
-            row["id"], row["user_id"], row["aal"], row["device_id"], row["created_at"], row["org_id"]
-        )
+            row["id"], row["user_id"], row["aal"], row["device_id"], row["created_at"], row["org_id"],
+            row["authenticated_at"], tuple(row["amr"] or ()),
+        )  # fmt: skip
 
     def end(self, sid: UUID) -> None:
         """Sign out this session."""
@@ -139,6 +163,12 @@ class SessionStore:
         """Sign out everywhere; returns how many sessions ended."""
         with self._sessions.begin() as s:
             return session_repo.session_revoke_user(s, user_id, self._clock.now())
+
+
+def _proved(identity: VerifiedIdentity, now: datetime) -> datetime:
+    """When the token says they last proved who they are; never later than now."""
+    at = identity.authenticated_at or now
+    return min(at, now)
 
 
 def UUIDv4() -> UUID:

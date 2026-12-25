@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from shasmi.modules.admin import commands as admin_commands
+from shasmi.modules.admin import mfa as admin_mfa
 from shasmi.modules.approvals import commands as approval_commands
 from shasmi.modules.boq import commands as boq_commands
 from shasmi.modules.boq import markups
@@ -24,6 +25,7 @@ def build_bus() -> CommandBus:
     ra_commands.register(bus)
     approval_commands.register(bus)
     admin_commands.register(bus)
+    admin_commands.register(bus, admin_mfa.COMMANDS)
     return bus
 
 

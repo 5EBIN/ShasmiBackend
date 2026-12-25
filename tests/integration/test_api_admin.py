@@ -129,7 +129,16 @@ def test_project_administrator_grants_only_what_they_hold_there(world: World, ap
     owner = Api(app, world, "owner", "aal2")
     qty = _role(owner, "QTY", "project.read", "boq.qty.edit")["id"]
     rates = _role(owner, "RATES", "project.read", "boq.rate.edit")["id"]
-    pa = Api(app, world, "pa")
+    assert (
+        Api(app, world, "pa")
+        .post(  # project role changes need a second factor (0014)
+            f"/projects/{p1}/members",
+            {"user_id": str(world.users["qs"]), "role_id": qty, "reason": "joins the job"},
+        )
+        .json()["type"]
+        .endswith("/authz/step-up")
+    )
+    pa = Api(app, world, "pa", "aal2")
     body = {"user_id": str(world.users["qs"]), "role_id": qty, "reason": "joins the job"}
     added = _ok(pa.post(f"/projects/{p1}/members", body), 201)
     assert added["scope_kind"] == "PROJECT" and added["scope_id"] == str(p1)
