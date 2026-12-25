@@ -28,7 +28,7 @@ from shasmi.core.problems import ProblemType, ShasmiError
 from shasmi.platform import audit
 from shasmi.platform.authz.decide import Decision, Principal, decide, require_decision
 from shasmi.platform.authz.grants import Resource
-from shasmi.platform.authz.mfa import MfaRequirement, resolve, subject_from_grants
+from shasmi.platform.authz.mfa import MfaOrg, MfaRequirement, resolve, subject_from_grants
 from shasmi.platform.authz.policies import AccessContext
 from shasmi.platform.authz.tiers import tier_audience
 from shasmi.platform.db.tenancy import bind_aal, bind_tenant
@@ -60,7 +60,8 @@ class Caller:
     sub: str | None = None
     email: str | None = None
     request_id: str | None = None
-    authenticated_at: datetime | None = None  # last proof of identity (15-minute checks on admin changes)
+    factor_verified_at: datetime | None = None  # last second-factor code (the recent check on admin changes)
+    mfa_trusted: bool = False  # signed in on a device trusted for the company MFA rule
 
 
 class PrincipalCache:
@@ -198,7 +199,8 @@ class UnitOfWork:
                     self._cache.put(cached)
             ctx = AccessContext(
                 c.client_ip, c.aal, self.device_registered(), c.offline, self.now(), cached.context.audience,
-                authenticated_at=c.authenticated_at,
+                factor_verified_at=c.factor_verified_at,
+                mfa_trusted=c.mfa_trusted,
             )  # fmt: skip
             self._principal = replace(cached, context=ctx)  # request facts are never cached
         return self._principal
@@ -208,14 +210,13 @@ class UnitOfWork:
         c, s = self.caller, self.session
         if c.kind is not ActorKind.USER:
             return None
-        joined, org_required = authz_repo.load_mfa_member(s, c.org_id, c.user_id)
+        joined, org_required, minutes = authz_repo.load_mfa_member(s, c.org_id, c.user_id)
         subject = subject_from_grants(c.user_id, self.tier, p.grants, joined)
         return resolve(
             authz_repo.load_mfa_rules(s, c.org_id),
             authz_repo.load_mfa_exceptions(s, c.org_id, c.user_id),
             subject,
-            org_id=c.org_id,
-            org_required=org_required,
+            MfaOrg(c.org_id, org_required, minutes),
         )
 
     def mfa(self) -> MfaRequirement | None:

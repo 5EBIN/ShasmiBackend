@@ -617,6 +617,8 @@ class Settings(StrictModel):
     session_absolute_hours: int
     offline_grace_days: int
     mfa_factors: list[Factor]
+    step_up_minutes: int
+    mfa_trusted_device_days: int
     version: int
 
 
@@ -629,6 +631,8 @@ class SettingsPatch(StrictModel):
     session_absolute_hours: Annotated[int, Field(ge=1, le=168)] | None = None
     offline_grace_days: Annotated[int, Field(ge=0, le=14)] | None = None
     mfa_factors: Annotated[list[Factor], Field(max_length=3, default_factory=list)]  # only totp ships now
+    step_up_minutes: Annotated[int, Field(ge=5, le=60)] | None = None  # re-check window; can't be off
+    mfa_trusted_device_days: Annotated[int, Field(ge=0, le=30)] | None = None  # 0 = ask at every sign-in
 
 
 # ---- audit and review -----------------------------------------------------------------------------
@@ -890,4 +894,6 @@ class MfaStatus(StrictModel):
     exception_until: datetime | None = None
     factors: list[Factor]
     aal: Literal["aal1", "aal2"] | None = None  # the caller's own session (me/mfa only)
-    recent_proof: bool | None = None  # signed in or verified a factor in the last 15 minutes (me/mfa only)
+    recent_proof: bool | None = None  # entered a code inside the re-check window (me/mfa only)
+    step_up_minutes: int = 15  # the company's re-check window for admin and approval changes
+    trusted_device: bool | None = None  # this sign-in is on a trusted device (me/mfa only)

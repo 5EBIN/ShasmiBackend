@@ -11,7 +11,7 @@ import hashlib
 import hmac
 import secrets
 from dataclasses import dataclass, replace
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 from sqlalchemy.orm import Session, sessionmaker
@@ -22,7 +22,16 @@ from shasmi.platform.db.tenancy import bind_identity, bind_tenant
 from shasmi.platform.ids import new_id
 from shasmi.ports.protocols import ClockPort, VerifiedIdentity
 
-__all__ = ["SessionInfo", "SessionPolicy", "SessionStore", "sign_session_id", "unsign_session_id"]
+__all__ = [
+    "SessionInfo",
+    "SessionPolicy",
+    "SessionStore",
+    "TrustClaim",
+    "read_trust",
+    "sign_session_id",
+    "sign_trust",
+    "unsign_session_id",
+]
 
 
 @dataclass(frozen=True, slots=True)
@@ -45,6 +54,40 @@ class SessionInfo:
     org_id: UUID | None = None  # the one org this session opens (None: org-less, e.g. sign-up)
     authenticated_at: datetime | None = None  # last proof of identity (password, TOTP, SSO): amr's newest
     amr: tuple[str, ...] = ()
+    factor_verified_at: datetime | None = None  # last second-factor code: the recent check uses only this
+    mfa_trusted_until: datetime | None = None  # signed in on a device trusted for the company MFA rule
+    trust_days: int = 0  # the company's trusted-device days (start/refresh only; 0 = off)
+
+
+@dataclass(frozen=True, slots=True)
+class TrustClaim:
+    """A verified trust cookie: this person verified a code on this device for this company at `issued`."""
+
+    user_id: UUID
+    org_id: UUID
+    issued: datetime
+
+
+def sign_trust(secret: bytes, user: UUID, org: UUID, issued: datetime) -> str:
+    """Trust cookie value: user, org and issue time with an HMAC (holds no secret)."""
+    body = f"{user}.{org}.{int(issued.timestamp())}"
+    mac = hmac.new(secret, b"mfa-trust:" + body.encode(), hashlib.sha256).hexdigest()
+    return f"{body}.{mac}"
+
+
+def read_trust(secret: bytes, value: str | None) -> TrustClaim | None:
+    """The claim if the cookie's HMAC is valid, else None."""
+    parts = (value or "").split(".")
+    if len(parts) != 4:
+        return None
+    body = ".".join(parts[:3])
+    good = hmac.new(secret, b"mfa-trust:" + body.encode(), hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(good, parts[3]):
+        return None
+    try:
+        return TrustClaim(UUID(parts[0]), UUID(parts[1]), datetime.fromtimestamp(int(parts[2]), UTC))
+    except ValueError:
+        return None
 
 
 def sign_session_id(secret: bytes, sid: UUID) -> str:
@@ -78,8 +121,17 @@ class SessionStore:
     ) -> None:
         self._sessions, self._clock, self._policy = sessions, clock, policy or SessionPolicy()
 
+    def now(self) -> datetime:
+        """The session clock (trust windows are compared with it)."""
+        return self._clock.now()
+
     def start(
-        self, identity: VerifiedIdentity, *, company: str | None = None, device_id: UUID | None = None
+        self,
+        identity: VerifiedIdentity,
+        *,
+        company: str | None = None,
+        device_id: UUID | None = None,
+        trust: TrustClaim | None = None,
     ) -> SessionInfo:
         """After the BFF verified the Supabase token: find or provision the user by `sub`, open a session
         for the one company named by its code (0011). Not a member of it, or no such company: 403, the
@@ -97,16 +149,28 @@ class SessionStore:
                 org = session_repo.member_org(s, company)
                 if org is None:
                     raise ShasmiError(ProblemType.AUTHZ_DENIED, "You can't sign in to this company")
+            days = self._trust_days(s, identity, user, org)
+            trusted = _trusted_until(trust, user, org, days, now)
             sid = UUIDv4()
             absolute = now + self._policy.absolute
-            proved = _proved(identity, now)
+            proved, factor = _proved(identity, now), _factor(identity, now)
             session_repo.session_insert(
                 s,
                 {"id": sid, "user_id": user, "org_id": org, "idp_session_id": identity.session_id,
                  "aal": identity.aal, "device_id": device_id, "now": now, "idle": now + self._policy.idle,
-                 "absolute": absolute, "amr": list(identity.amr), "authenticated_at": proved},
+                 "absolute": absolute, "amr": list(identity.amr), "authenticated_at": proved,
+                 "factor_verified_at": factor, "mfa_trusted_until": trusted},
             )  # fmt: skip
-        return SessionInfo(sid, user, identity.aal, device_id, now, org, proved, identity.amr)
+        return SessionInfo(
+            sid, user, identity.aal, device_id, now, org, proved, identity.amr, factor, trusted, days
+        )
+
+    def _trust_days(self, s: Session, identity: VerifiedIdentity, user: UUID, org: UUID | None) -> int:
+        """The company's trusted-device days (bound as the member to read its settings under RLS)."""
+        if org is None:
+            return 0
+        bind_tenant(s, org_id=org, user_id=user, sub=identity.subject, email=identity.email)
+        return session_repo.step_up_settings(s, org)[1]
 
     def refresh(self, sid: UUID | None, identity: VerifiedIdentity) -> SessionInfo:
         """After an MFA verify, enrol or unenrol, or a fresh sign-in to confirm it's you: take the new
@@ -119,9 +183,17 @@ class SessionStore:
             bind_identity(s, sub=identity.subject, email=identity.email)
             if session_repo.user_by_sub(s, identity.subject) != info.user_id:
                 raise _unauthenticated()
-            proved = _proved(identity, now)
+            proved, factor = _proved(identity, now), _factor(identity, now)
             session_repo.session_set_auth(s, info.id, identity, proved)
-        return replace(info, aal=identity.aal, authenticated_at=proved, amr=identity.amr)
+            days = self._trust_days(s, identity, info.user_id, info.org_id)
+        return replace(
+            info,
+            aal=identity.aal,
+            authenticated_at=proved,
+            amr=identity.amr,
+            factor_verified_at=factor or info.factor_verified_at,
+            trust_days=days,
+        )
 
     def check(self, sid: UUID | None) -> SessionInfo:
         """The live session, sliding its idle expiry; 401 if missing, revoked or expired."""
@@ -146,7 +218,8 @@ class SessionStore:
             raise _unauthenticated()
         return SessionInfo(
             row["id"], row["user_id"], row["aal"], row["device_id"], row["created_at"], row["org_id"],
-            row["authenticated_at"], tuple(row["amr"] or ()),
+            row["authenticated_at"], tuple(row["amr"] or ()), row["factor_verified_at"],
+            row["mfa_trusted_until"],
         )  # fmt: skip
 
     def end(self, sid: UUID) -> None:
@@ -164,6 +237,22 @@ def _proved(identity: VerifiedIdentity, now: datetime) -> datetime:
     """When the token says they last proved who they are; never later than now."""
     at = identity.authenticated_at or now
     return min(at, now)
+
+
+def _factor(identity: VerifiedIdentity, now: datetime) -> datetime | None:
+    """When the token says they last entered a second-factor code; never later than now."""
+    return min(identity.factor_at, now) if identity.factor_at else None
+
+
+def _trusted_until(
+    trust: TrustClaim | None, user: UUID, org: UUID | None, days: int, now: datetime
+) -> datetime | None:
+    """Until when this device counts as trusted: the cookie is this person's for this company and the
+    company's current days (it may have lowered them) haven't run out since the code was entered."""
+    if trust is None or org is None or days <= 0 or (trust.user_id, trust.org_id) != (user, org):
+        return None
+    until = trust.issued + timedelta(days=days)
+    return until if trust.issued <= now < until else None
 
 
 def UUIDv4() -> UUID:

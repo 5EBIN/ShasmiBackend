@@ -12,6 +12,7 @@ import hashlib
 import hmac
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field
+from datetime import datetime
 from ipaddress import IPv4Address, IPv4Network, IPv6Address, IPv6Network, ip_address
 from typing import Annotated, Any
 from uuid import UUID
@@ -22,11 +23,12 @@ from shasmi.core.problems import ProblemType, ShasmiError
 from shasmi.platform.authz.decide import Decision
 from shasmi.platform.authz.grants import Resource
 from shasmi.platform.envelope import ActorKind
-from shasmi.platform.sessions import SessionInfo, SessionStore, sign_session_id, unsign_session_id
+from shasmi.platform.sessions import SessionInfo, SessionStore, sign_session_id, sign_trust, unsign_session_id
 from shasmi.platform.uow import Caller, Runtime, UnitOfWork
 
 __all__ = [
     "CSRF_HEADER",
+    "MFA_TRUST_COOKIE",
     "SESSION_COOKIE",
     "Authorized",
     "HttpSettings",
@@ -39,6 +41,7 @@ __all__ = [
     "install",
     "require",
     "set_session_cookie",
+    "set_trust_cookie",
 ]
 
 SESSION_COOKIE = "__Host-shasmi_session"  # __Host-: Secure, Path=/, no Domain (RFC 6265bis)
@@ -130,6 +133,24 @@ def set_session_cookie(response: Response, settings: HttpSettings, info: Session
     return csrf_token(settings.session_secret, info.id)
 
 
+MFA_TRUST_COOKIE = "__Host-shasmi_mfa_trust"  # a device where this person entered a code (0015)
+
+
+def set_trust_cookie(response: Response, settings: HttpSettings, info: SessionInfo, issued: datetime) -> None:
+    """After a code on a company that trusts devices: remember this device for its days (HttpOnly, signed)."""
+    if info.org_id is None or info.trust_days <= 0 or info.aal != "aal2":
+        return
+    response.set_cookie(
+        key="__Host-shasmi_mfa_trust",  # literal, like the session cookie (equals MFA_TRUST_COOKIE)
+        value=sign_trust(settings.session_secret, info.user_id, info.org_id, issued),
+        max_age=info.trust_days * 86400,
+        path="/",
+        httponly=True,
+        secure=True,
+        samesite="lax",
+    )
+
+
 def clear_session_cookie(response: Response) -> None:
     """Remove the session cookie on sign-out."""
     response.delete_cookie(SESSION_COOKIE, path="/", httponly=True, secure=True, samesite="lax")
@@ -165,7 +186,8 @@ def current_caller(request: Request) -> Caller:
         device_registered=info.device_id is not None,
         client_ip=client_ip(request, p.settings.trusted_proxies),
         request_id=getattr(request.state, "request_id", None),
-        authenticated_at=info.authenticated_at,
+        factor_verified_at=info.factor_verified_at,
+        mfa_trusted=info.mfa_trusted_until is not None and p.sessions.now() < info.mfa_trusted_until,
     )
 
 

@@ -48,6 +48,7 @@ class VerifiedIdentity:
     expires_at: datetime
     amr: tuple[str, ...] = ()  # methods proven in this Supabase session: "password", "totp", "sso/saml"
     authenticated_at: datetime | None = None  # the newest amr timestamp: when they last proved who they are
+    factor_at: datetime | None = None  # the newest amr timestamp of a second factor (totp, phone, webauthn)
 
 
 @dataclass(frozen=True, slots=True)

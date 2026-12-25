@@ -80,7 +80,8 @@ SELECT id, user_id, expires_at, reason FROM shasmi.mfa_exceptions
    AND expires_at > now()
 """)
 _MFA_MEMBER = text("""
-SELECT m.joined_at, coalesce(st.mfa_required, false) AS mfa_required
+SELECT m.joined_at, coalesce(st.mfa_required, false) AS mfa_required,
+       coalesce(st.step_up_minutes, 15) AS step_up_minutes
   FROM shasmi.org_memberships m LEFT JOIN shasmi.org_settings st ON st.org_id = m.org_id
  WHERE m.org_id = :org AND m.user_id = :user
 """)
@@ -185,10 +186,10 @@ def load_mfa_exceptions(s: Session, org: UUID, user: UUID) -> tuple[MfaException
     return tuple(MfaException(r.id, r.user_id, r.expires_at, r.reason) for r in rows)
 
 
-def load_mfa_member(s: Session, org: UUID, user: UUID) -> tuple[datetime | None, bool]:
-    """(joined_at, org_settings.mfa_required) for the MFA rules."""
+def load_mfa_member(s: Session, org: UUID, user: UUID) -> tuple[datetime | None, bool, int]:
+    """(joined_at, org_settings.mfa_required, step_up_minutes) for the MFA rules."""
     row = s.execute(_MFA_MEMBER, {"org": org, "user": user}).first()
-    return (row.joined_at, bool(row.mfa_required)) if row else (None, False)
+    return (row.joined_at, bool(row.mfa_required), int(row.step_up_minutes)) if row else (None, False, 15)
 
 
 def device_approved(s: Session, org: UUID, user: UUID, device: UUID) -> bool:

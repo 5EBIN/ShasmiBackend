@@ -673,7 +673,7 @@ UPDATE shasmi.approval_limits SET max_amount = :amount, currency = :currency, ve
 """)
 _SETTINGS = text("""
 SELECT sod_mode, mfa_required, session_idle_minutes, session_absolute_hours, offline_grace_days,
-       mfa_factors, version
+       mfa_factors, step_up_minutes, mfa_trusted_device_days, version
   FROM shasmi.org_settings WHERE org_id = :org
 """)
 _SETTINGS_LOCK = text("SELECT version FROM shasmi.org_settings WHERE org_id = :org FOR UPDATE")
@@ -681,6 +681,7 @@ _SETTINGS_UPDATE = text("""
 UPDATE shasmi.org_settings SET sod_mode = :sod_mode, mfa_required = :mfa_required,
        session_idle_minutes = :session_idle_minutes, session_absolute_hours = :session_absolute_hours,
        offline_grace_days = :offline_grace_days, mfa_factors = CAST(:mfa_factors AS text[]),
+       step_up_minutes = :step_up_minutes, mfa_trusted_device_days = :mfa_trusted_device_days,
        version = version + 1
  WHERE org_id = :org
 """)

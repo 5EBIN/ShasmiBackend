@@ -4062,6 +4062,22 @@
             "title": "Source",
             "type": "string"
           },
+          "step_up_minutes": {
+            "default": 15,
+            "title": "Step Up Minutes",
+            "type": "integer"
+          },
+          "trusted_device": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trusted Device"
+          },
           "user_id": {
             "format": "uuid",
             "title": "User Id",
@@ -7844,6 +7860,23 @@
             "title": "Csrf Token",
             "type": "string"
           },
+          "factor_verified_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Factor Verified At"
+          },
+          "mfa_trusted": {
+            "default": false,
+            "title": "Mfa Trusted",
+            "type": "boolean"
+          },
           "org_id": {
             "anyOf": [
               {
@@ -7914,6 +7947,10 @@
             "title": "Mfa Required",
             "type": "boolean"
           },
+          "mfa_trusted_device_days": {
+            "title": "Mfa Trusted Device Days",
+            "type": "integer"
+          },
           "offline_grace_days": {
             "title": "Offline Grace Days",
             "type": "integer"
@@ -7934,6 +7971,10 @@
             "title": "Sod Mode",
             "type": "string"
           },
+          "step_up_minutes": {
+            "title": "Step Up Minutes",
+            "type": "integer"
+          },
           "version": {
             "title": "Version",
             "type": "integer"
@@ -7946,6 +7987,8 @@
           "session_absolute_hours",
           "offline_grace_days",
           "mfa_factors",
+          "step_up_minutes",
+          "mfa_trusted_device_days",
           "version"
         ],
         "title": "Settings",
@@ -7978,6 +8021,19 @@
               }
             ],
             "title": "Mfa Required"
+          },
+          "mfa_trusted_device_days": {
+            "anyOf": [
+              {
+                "maximum": 30.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mfa Trusted Device Days"
           },
           "offline_grace_days": {
             "anyOf": [
@@ -8032,6 +8088,19 @@
               }
             ],
             "title": "Sod Mode"
+          },
+          "step_up_minutes": {
+            "anyOf": [
+              {
+                "maximum": 60.0,
+                "minimum": 5.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Step Up Minutes"
           }
         },
         "title": "SettingsPatch",

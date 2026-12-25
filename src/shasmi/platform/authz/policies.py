@@ -30,7 +30,8 @@ class AccessContext:
     local_time: datetime  # now in the org's time zone
     audience: Literal["INTERNAL", "EXTERNAL"] = "INTERNAL"
     signing_in: bool = False
-    authenticated_at: datetime | None = None  # last proof of identity (session amr), for 15-minute checks
+    factor_verified_at: datetime | None = None  # last second-factor code (session amr), for the recent check
+    mfa_trusted: bool = False  # signed in on a device trusted for the company MFA rule (not for admin)
 
 
 @dataclass(frozen=True, slots=True)

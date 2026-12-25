@@ -17,7 +17,7 @@ from jwt import PyJWKClient
 from shasmi.core.problems import ProblemType, ShasmiError
 from shasmi.ports.protocols import VerifiedIdentity
 
-__all__ = ["ALLOWED_ALGORITHMS", "SupabaseJwtVerifier"]
+__all__ = ["ALLOWED_ALGORITHMS", "FACTOR_METHODS", "SupabaseJwtVerifier"]
 
 ALLOWED_ALGORITHMS = ["ES256", "RS256"]
 REQUIRED_CLAIMS = ["exp", "iat", "sub", "aud", "iss", "session_id", "aal", "email"]
@@ -57,7 +57,7 @@ class SupabaseJwtVerifier:
         sub, sid, email = claims.get("sub"), claims.get("session_id"), claims.get("email")
         if aal not in ("aal1", "aal2") or not all(isinstance(v, str) and v for v in (sub, sid, email)):
             raise ShasmiError(ProblemType.AUTHN_REQUIRED, "Sign-in required")
-        methods, proved = _amr(claims.get("amr"), int(claims["iat"]))
+        methods, proved, factor = _amr(claims.get("amr"), int(claims["iat"]))
         return VerifiedIdentity(
             subject=str(sub),
             email=str(email).lower(),
@@ -66,14 +66,19 @@ class SupabaseJwtVerifier:
             expires_at=datetime.fromtimestamp(int(claims["exp"]), UTC),
             amr=methods,
             authenticated_at=proved,
+            factor_at=factor,
         )
 
 
-def _amr(raw: object, iat: int) -> tuple[tuple[str, ...], datetime]:
-    """Supabase `amr`: [{"method": "totp", "timestamp": 1735100000}, ...]. Methods in order, and the newest
-    timestamp (never later than iat, so a forged-looking future stamp can't make a sign-in look fresh)."""
+FACTOR_METHODS = frozenset({"totp", "mfa/totp", "phone", "mfa/phone", "webauthn", "mfa/webauthn"})
+
+
+def _amr(raw: object, iat: int) -> tuple[tuple[str, ...], datetime, datetime | None]:
+    """Supabase `amr`: [{"method": "totp", "timestamp": 1735100000}, ...]. Methods in order, the newest
+    timestamp, and the newest second-factor timestamp (each capped at iat, so a future stamp can't make a
+    proof look fresh). A password or SSO entry never counts as a second factor."""
     methods: list[str] = []
-    newest = 0
+    newest = factor = 0
     for item in raw if isinstance(raw, list) else []:
         if not isinstance(item, dict):
             continue
@@ -82,4 +87,7 @@ def _amr(raw: object, iat: int) -> tuple[tuple[str, ...], datetime]:
             methods.append(m)
         if isinstance(ts, int) and not isinstance(ts, bool):
             newest = max(newest, min(ts, iat))
-    return tuple(methods), datetime.fromtimestamp(newest or iat, UTC)
+            if m in FACTOR_METHODS:
+                factor = max(factor, min(ts, iat))
+    at = datetime.fromtimestamp(newest or iat, UTC)
+    return tuple(methods), at, datetime.fromtimestamp(factor, UTC) if factor else None

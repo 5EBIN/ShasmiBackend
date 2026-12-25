@@ -21,6 +21,7 @@ __all__ = [
     "session_revoke_user",
     "session_set_auth",
     "session_touch",
+    "step_up_settings",
     "user_by_sub",
 ]  # fmt: skip
 
@@ -30,20 +31,25 @@ _MEMBER_ORG = text("SELECT shasmi_priv.member_org(:code)")
 _INSERT = text("""
 INSERT INTO shasmi_priv.auth_sessions
        (id, user_id, org_id, idp_session_id, aal, device_id, created_at, last_seen_at, idle_expires_at,
-        absolute_expires_at, amr, authenticated_at)
+        absolute_expires_at, amr, authenticated_at, factor_verified_at, mfa_trusted_until)
 VALUES (:id, :user_id, :org_id, :idp_session_id, :aal, :device_id, :now, :now, :idle, :absolute,
-        CAST(:amr AS text[]), :authenticated_at)
+        CAST(:amr AS text[]), :authenticated_at, :factor_verified_at, :mfa_trusted_until)
 """)
 _GET = text("""
 SELECT id, user_id, org_id, idp_session_id, aal, device_id, created_at, last_seen_at, idle_expires_at,
-       absolute_expires_at, revoked_at, amr, authenticated_at FROM shasmi_priv.auth_sessions WHERE id = :id
+       absolute_expires_at, revoked_at, amr, authenticated_at, factor_verified_at, mfa_trusted_until
+  FROM shasmi_priv.auth_sessions WHERE id = :id
 """)
 _TOUCH = text(
     "UPDATE shasmi_priv.auth_sessions SET last_seen_at = :now, idle_expires_at = :idle WHERE id = :id"
 )
 _SET_AUTH = text(
     "UPDATE shasmi_priv.auth_sessions SET aal = :aal, amr = CAST(:amr AS text[]), "
-    "authenticated_at = :at, idp_session_id = :idp WHERE id = :id AND revoked_at IS NULL"
+    "authenticated_at = :at, idp_session_id = :idp, "
+    "factor_verified_at = coalesce(:factor, factor_verified_at) WHERE id = :id AND revoked_at IS NULL"
+)
+_ORG_MFA = text(
+    "SELECT step_up_minutes, mfa_trusted_device_days FROM shasmi.org_settings WHERE org_id = :org"
 )
 _REVOKE = text("UPDATE shasmi_priv.auth_sessions SET revoked_at = :now WHERE id = :id AND revoked_at IS NULL")
 _REVOKE_USER = text(
@@ -99,5 +105,12 @@ def session_revoke_user(s: Session, user: UUID, now: datetime) -> int:
 
 def session_set_auth(s: Session, sid: UUID, identity: VerifiedIdentity, at: datetime) -> None:
     """Take a refreshed token's level, methods, proof time and Supabase session (MFA verify, unenrol)."""
-    params = {"aal": identity.aal, "amr": list(identity.amr), "idp": identity.session_id}
+    params = {"aal": identity.aal, "amr": list(identity.amr), "idp": identity.session_id,
+              "factor": min(identity.factor_at, at) if identity.factor_at else None}  # fmt: skip
     s.execute(_SET_AUTH, params | {"id": sid, "at": at})
+
+
+def step_up_settings(s: Session, org: UUID) -> tuple[int, int]:
+    """(step_up_minutes, mfa_trusted_device_days) of the bound org; defaults when unreadable."""
+    row = s.execute(_ORG_MFA, {"org": org}).first()
+    return (int(row.step_up_minutes), int(row.mfa_trusted_device_days)) if row else (15, 0)

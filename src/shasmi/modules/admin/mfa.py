@@ -18,6 +18,7 @@ from shasmi.modules.admin import schemas as w
 from shasmi.modules.admin.commands import _bad, _missing, _no, _online
 from shasmi.platform.authz.decide import Decision
 from shasmi.platform.authz.mfa import (
+    MfaOrg,
     MfaRequirement,
     is_floor,
     proof_is_recent,
@@ -44,14 +45,13 @@ def status_for(uow: UnitOfWork, user: UUID) -> MfaRequirement:
     m = authz_repo.load_membership(s, org, user)
     if m is None:
         raise _missing()
-    joined, required = authz_repo.load_mfa_member(s, org, user)
+    joined, required, minutes = authz_repo.load_mfa_member(s, org, user)
     subject = subject_from_grants(user, m[0], authz_repo.load_grants(s, org, user), joined)
     return resolve(
         authz_repo.load_mfa_rules(s, org),
         authz_repo.load_mfa_exceptions(s, org, user),
         subject,
-        org_id=org,
-        org_required=required,
+        MfaOrg(org, required, minutes),
     )
 
 
@@ -69,7 +69,9 @@ def status_out(uow: UnitOfWork, user: UUID, req: MfaRequirement, *, own: bool) -
         exception_until=req.exception_until if req.exception_until and req.exception_until > now else None,
         factors=_factors(uow),
         aal=c.aal if own else None,
-        recent_proof=proof_is_recent(c.authenticated_at, now) if own else None,
+        recent_proof=proof_is_recent(c.factor_verified_at, now, req.step_up_window) if own else None,
+        step_up_minutes=int(req.step_up_window.total_seconds() // 60),
+        trusted_device=c.mfa_trusted if own else None,
     )
 
 
@@ -133,7 +135,7 @@ def _exception_create(uow: UnitOfWork, cmd: Command, d: Decision) -> CommandResu
     m = authz_repo.load_membership(s, org, p.user_id)
     if m is None:
         raise _missing()
-    joined, _ = authz_repo.load_mfa_member(s, org, p.user_id)
+    joined = authz_repo.load_mfa_member(s, org, p.user_id)[0]
     if is_floor(subject_from_grants(p.user_id, m[0], authz_repo.load_grants(s, org, p.user_id), joined)):
         raise _no("Owners, Admins and approvers always need MFA", "no exception can lower that")
     eid, now = new_id(), uow.now()

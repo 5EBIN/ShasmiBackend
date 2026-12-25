@@ -20,6 +20,7 @@ from shasmi.api.types import StrictModel
 from shasmi.core.problems import ProblemType, ShasmiError
 from shasmi.platform.authz import public_route
 from shasmi.platform.http import (
+    MFA_TRUST_COOKIE,
     SESSION_COOKIE,
     Platform,
     _platform,
@@ -27,8 +28,9 @@ from shasmi.platform.http import (
     clear_session_cookie,
     csrf_token,
     set_session_cookie,
+    set_trust_cookie,
 )
-from shasmi.platform.sessions import SessionInfo, unsign_session_id
+from shasmi.platform.sessions import SessionInfo, read_trust, unsign_session_id
 
 __all__ = ["SessionOut", "SessionRefresh", "SignIn", "live_session", "routes"]
 
@@ -78,6 +80,8 @@ class SessionOut(StrictModel):
     started_at: datetime
     authenticated_at: datetime | None = None  # last password, TOTP or SSO proof (admin changes: <= 15 min)
     amr: list[str] = Field(default_factory=list)  # methods proven in this sign-in: ["password", "totp"]
+    factor_verified_at: datetime | None = None  # last authenticator code (admin changes need one recently)
+    mfa_trusted: bool = False  # this device is trusted for the company MFA rule, so no code at sign-in
 
 
 def live_session(request: Request) -> SessionInfo:
@@ -96,6 +100,8 @@ def _out(p: Platform, info: SessionInfo, token: str | None = None) -> SessionOut
         started_at=info.created_at,
         authenticated_at=info.authenticated_at,
         amr=list(info.amr),
+        factor_verified_at=info.factor_verified_at,
+        mfa_trusted=info.mfa_trusted_until is not None and p.sessions.now() < info.mfa_trusted_until,
     )
 
 
@@ -107,8 +113,10 @@ def sign_in(body: SignIn, request: Request, response: Response) -> SessionOut:
         raise ShasmiError(ProblemType.AUTHZ_DENIED, "Cross-site request refused")
     p = _platform(request)
     identity = request.app.state.adapters.identity.verify(body.access_token)
-    info = p.sessions.start(identity, company=body.company)
+    trust = read_trust(p.settings.session_secret, request.cookies.get(MFA_TRUST_COOKIE))
+    info = p.sessions.start(identity, company=body.company, trust=trust)
     token = set_session_cookie(response, p.settings, info)
+    set_trust_cookie(response, p.settings, info, p.sessions.now())
     response.headers["Cache-Control"] = "no-store"
     return _out(p, info, token)
 
@@ -139,7 +147,10 @@ def refresh_session(
     check_csrf(request, p.settings.session_secret, info.id)
     identity = request.app.state.adapters.identity.verify(body.access_token)
     response.headers["Cache-Control"] = "no-store"
-    return _out(p, p.sessions.refresh(info.id, identity))
+    fresh = p.sessions.refresh(info.id, identity)
+    if identity.factor_at is not None:  # a code was just entered on this device
+        set_trust_cookie(response, p.settings, fresh, p.sessions.now())
+    return _out(p, fresh)
 
 
 class SignedOut(StrictModel):

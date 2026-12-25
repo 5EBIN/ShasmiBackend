@@ -47,9 +47,10 @@ class Api:
         """A fake Supabase token for this person (amr: password, plus totp at aal2)."""
         token = f"tok.{uuid.uuid4().hex}.{self.name}"
         amr = ("password", "totp") if aal == "aal2" else ("password",)
+        at = proved or datetime.now(UTC)
         ident = VerifiedIdentity(
             sub or f"sub-{self.world.users[self.name]}", f"{self.name}@it.test", idp, aal,
-            datetime.now(UTC) + timedelta(hours=1), amr, proved or datetime.now(UTC),
+            datetime.now(UTC) + timedelta(hours=1), amr, at, at if aal == "aal2" else None,
         )  # fmt: skip
         self.app.state.adapters.identity.issue(token, ident)
         return token

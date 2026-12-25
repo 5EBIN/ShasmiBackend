@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import uuid
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from ipaddress import ip_address
 
@@ -14,6 +15,7 @@ from shasmi.platform.authz.decide import MFA_REQUIRED, RECENT_NEEDED, Principal,
 from shasmi.platform.authz.grants import Grant, Resource
 from shasmi.platform.authz.mfa import (
     MfaException,
+    MfaOrg,
     MfaRule,
     MfaSubject,
     check_factors,
@@ -46,7 +48,7 @@ def rule(kind: str, target: uuid.UUID, setting: str, grace: int = 7, path: str |
 
 
 def res(rules: list[MfaRule], s: MfaSubject | None = None, exc: tuple[MfaException, ...] = (), **kw: bool):  # type: ignore[no-untyped-def]
-    return resolve(rules, exc, s or subject(), org_id=ORG, org_required=kw.get("org_required", False))
+    return resolve(rules, exc, s or subject(), MfaOrg(ORG, kw.get("org_required", False)))
 
 
 def test_default_follows_the_company_switch() -> None:
@@ -131,7 +133,7 @@ def principal(
     aal: str, proved: datetime | None = NOW, *keys: str, mfa_rules: list[MfaRule] | None = None
 ) -> Principal:
     g = Grant(ORG, "ORG", ORG, frozenset(keys or ("project.read", "org.members.manage")), role_id=ROLE)
-    ctx = AccessContext(ip_address("10.0.0.5"), aal, True, False, NOW, authenticated_at=proved)
+    ctx = AccessContext(ip_address("10.0.0.5"), aal, True, False, NOW, factor_verified_at=proved)
     req = res(mfa_rules or []) if mfa_rules is not None else None
     return Principal(ORG, USER, ActorKind.USER, (g,), ctx, mfa=req)
 
@@ -164,9 +166,33 @@ def test_project_role_changes_need_a_second_factor() -> None:
 # ---- Supabase amr claim ----------------------------------------------------------------------------
 def test_amr_methods_and_newest_timestamp_capped_at_iat() -> None:
     iat = int(NOW.timestamp())
-    methods, at = _amr(
-        [{"method": "password", "timestamp": iat - 3600}, {"method": "totp", "timestamp": iat - 60}], iat
+    methods, at, factor = _amr(
+        [{"method": "totp", "timestamp": iat - 3600}, {"method": "password", "timestamp": iat - 60}], iat
     )
-    assert methods == ("password", "totp") and at == NOW - timedelta(seconds=60)
-    assert _amr([{"method": "totp", "timestamp": iat + 999}], iat)[1] == NOW  # future stamp: capped
-    assert _amr("junk", iat) == ((), NOW)
+    assert methods == ("totp", "password") and at == NOW - timedelta(seconds=60)
+    assert factor == NOW - timedelta(seconds=3600)  # the code's time, not the newer password's
+    assert _amr([{"method": "totp", "timestamp": iat + 999}], iat)[2] == NOW  # future stamp: capped
+    assert _amr([{"method": "password", "timestamp": iat}], iat)[2] is None  # a password is no factor
+    assert _amr("junk", iat) == ((), NOW, None)
+
+
+def test_password_alone_never_counts_and_the_window_is_the_companys() -> None:
+    key, org = "org.members.manage", Resource(ORG)
+    no_code = decide(principal("aal2", None), key, org, write=True)  # aal2 but no code entered
+    assert no_code.step_up and no_code.reason == RECENT_NEEDED
+    p = principal("aal2", NOW - timedelta(minutes=20))
+    thirty = replace(p, mfa=resolve([], (), subject(), MfaOrg(ORG, step_up_minutes=30)))
+    assert decide(thirty, key, org, write=True).allowed
+    five = replace(p, mfa=resolve([], (), subject(), MfaOrg(ORG, step_up_minutes=1)))  # clamped to 5
+    assert five.mfa is not None and five.mfa.step_up_window == timedelta(minutes=5)
+    assert decide(five, key, org, write=True).step_up
+
+
+def test_trusted_device_lifts_the_company_rule_but_not_admin_or_approvals() -> None:
+    required = [rule("ORG", ORG, "REQUIRED", grace=0)]
+    p = principal("aal1", None, "project.read", "org.members.manage", mfa_rules=required)
+    trusted = replace(p, context=replace(p.context, mfa_trusted=True))
+    proj = Resource(ORG, uuid.uuid4())
+    assert not decide(p, "project.read", proj).allowed
+    assert decide(trusted, "project.read", proj).allowed
+    assert decide(trusted, "org.members.manage", Resource(ORG)).step_up

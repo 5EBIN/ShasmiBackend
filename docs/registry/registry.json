@@ -1021,8 +1021,8 @@
    "qualname": "shasmi.adapters.db.authz_repo.load_mfa_member",
    "module": "shasmi.adapters.db.authz_repo",
    "file": "src/shasmi/adapters/db/authz_repo.py",
-   "signature": "(s: Session, org: UUID, user: UUID) -> tuple[datetime | None, bool]",
-   "doc": "(joined_at, org_settings.mfa_required) for the MFA rules.",
+   "signature": "(s: Session, org: UUID, user: UUID) -> tuple[datetime | None, bool, int]",
+   "doc": "(joined_at, org_settings.mfa_required, step_up_minutes) for the MFA rules.",
    "exported": true
   },
   {
@@ -2196,6 +2196,18 @@
    "exported": true
   },
   {
+   "id": "py:shasmi.adapters.db.session_repo.step_up_settings",
+   "lang": "py",
+   "kind": "function",
+   "name": "step_up_settings",
+   "qualname": "shasmi.adapters.db.session_repo.step_up_settings",
+   "module": "shasmi.adapters.db.session_repo",
+   "file": "src/shasmi/adapters/db/session_repo.py",
+   "signature": "(s: Session, org: UUID) -> tuple[int, int]",
+   "doc": "(step_up_minutes, mfa_trusted_device_days) of the bound org; defaults when unreadable.",
+   "exported": true
+  },
+  {
    "id": "py:shasmi.adapters.db.session_repo.user_by_sub",
    "lang": "py",
    "kind": "function",
@@ -2251,8 +2263,8 @@
    "qualname": "shasmi.adapters.identity.supabase._amr",
    "module": "shasmi.adapters.identity.supabase",
    "file": "src/shasmi/adapters/identity/supabase.py",
-   "signature": "(raw: object, iat: int) -> tuple[tuple[str, ...], datetime]",
-   "doc": "Supabase `amr`: [{\"method\": \"totp\", \"timestamp\": 1735100000}, ...]. Methods in order, and the newest",
+   "signature": "(raw: object, iat: int) -> tuple[tuple[str, ...], datetime, datetime | None]",
+   "doc": "Supabase `amr`: [{\"method\": \"totp\", \"timestamp\": 1735100000}, ...]. Methods in order, the newest",
    "exported": false
   },
   {
@@ -11383,6 +11395,18 @@
    "exported": true
   },
   {
+   "id": "py:shasmi.platform.authz.mfa.MfaOrg",
+   "lang": "py",
+   "kind": "class",
+   "name": "MfaOrg",
+   "qualname": "shasmi.platform.authz.mfa.MfaOrg",
+   "module": "shasmi.platform.authz.mfa",
+   "file": "src/shasmi/platform/authz/mfa.py",
+   "signature": "",
+   "doc": "The company's MFA settings: its id, the default switch and the re-check window.",
+   "exported": true
+  },
+  {
    "id": "py:shasmi.platform.authz.mfa.MfaRequirement",
    "lang": "py",
    "kind": "class",
@@ -11474,8 +11498,8 @@
    "qualname": "shasmi.platform.authz.mfa.proof_is_recent",
    "module": "shasmi.platform.authz.mfa",
    "file": "src/shasmi/platform/authz/mfa.py",
-   "signature": "(authenticated_at: datetime | None, now: datetime) -> bool",
-   "doc": "A password, TOTP or SSO proof in the last 15 minutes (never from a clock ahead of ours).",
+   "signature": "(factor_verified_at: datetime | None, now: datetime, window: timedelta=RECENT_PROOF) -> bool",
+   "doc": "A second-factor code inside the window (never from a clock ahead of ours). A password or SSO",
    "exported": true
   },
   {
@@ -11486,7 +11510,7 @@
    "qualname": "shasmi.platform.authz.mfa.resolve",
    "module": "shasmi.platform.authz.mfa",
    "file": "src/shasmi/platform/authz/mfa.py",
-   "signature": "(rules: Iterable[MfaRule], exceptions: Iterable[MfaException], s: MfaSubject, *, org_id: UUID, org_required: bool) -> MfaRequirement",
+   "signature": "(rules: Iterable[MfaRule], exceptions: Iterable[MfaException], s: MfaSubject, org: MfaOrg) -> MfaRequirement",
    "doc": "The rule that applies to this person, the floor on top, then any exception.",
    "exported": true
   },
@@ -12127,6 +12151,18 @@
    "exported": true
   },
   {
+   "id": "py:shasmi.platform.http.set_trust_cookie",
+   "lang": "py",
+   "kind": "function",
+   "name": "set_trust_cookie",
+   "qualname": "shasmi.platform.http.set_trust_cookie",
+   "module": "shasmi.platform.http",
+   "file": "src/shasmi/platform/http.py",
+   "signature": "(response: Response, settings: HttpSettings, info: SessionInfo, issued: datetime) -> None",
+   "doc": "After a code on a company that trusts devices: remember this device for its days (HttpOnly, signed).",
+   "exported": true
+  },
+  {
    "id": "py:shasmi.platform.idempotency.Replay",
    "lang": "py",
    "kind": "class",
@@ -12355,6 +12391,18 @@
    "exported": true
   },
   {
+   "id": "py:shasmi.platform.sessions.SessionStore._trust_days",
+   "lang": "py",
+   "kind": "method",
+   "name": "_trust_days",
+   "qualname": "shasmi.platform.sessions.SessionStore._trust_days",
+   "module": "shasmi.platform.sessions",
+   "file": "src/shasmi/platform/sessions.py",
+   "signature": "(self, s: Session, identity: VerifiedIdentity, user: UUID, org: UUID | None) -> int",
+   "doc": "The company's trusted-device days (bound as the member to read its settings under RLS).",
+   "exported": false
+  },
+  {
    "id": "py:shasmi.platform.sessions.SessionStore.check",
    "lang": "py",
    "kind": "method",
@@ -12391,6 +12439,18 @@
    "exported": true
   },
   {
+   "id": "py:shasmi.platform.sessions.SessionStore.now",
+   "lang": "py",
+   "kind": "method",
+   "name": "now",
+   "qualname": "shasmi.platform.sessions.SessionStore.now",
+   "module": "shasmi.platform.sessions",
+   "file": "src/shasmi/platform/sessions.py",
+   "signature": "(self) -> datetime",
+   "doc": "The session clock (trust windows are compared with it).",
+   "exported": true
+  },
+  {
    "id": "py:shasmi.platform.sessions.SessionStore.refresh",
    "lang": "py",
    "kind": "method",
@@ -12410,8 +12470,20 @@
    "qualname": "shasmi.platform.sessions.SessionStore.start",
    "module": "shasmi.platform.sessions",
    "file": "src/shasmi/platform/sessions.py",
-   "signature": "(self, identity: VerifiedIdentity, *, company: str | None=None, device_id: UUID | None=None) -> SessionInfo",
+   "signature": "(self, identity: VerifiedIdentity, *, company: str | None=None, device_id: UUID | None=None, trust: TrustClaim | None=None) -> SessionInfo",
    "doc": "After the BFF verified the Supabase token: find or provision the user by `sub`, open a session",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.platform.sessions.TrustClaim",
+   "lang": "py",
+   "kind": "class",
+   "name": "TrustClaim",
+   "qualname": "shasmi.platform.sessions.TrustClaim",
+   "module": "shasmi.platform.sessions",
+   "file": "src/shasmi/platform/sessions.py",
+   "signature": "",
+   "doc": "A verified trust cookie: this person verified a code on this device for this company at `issued`.",
    "exported": true
   },
   {
@@ -12427,6 +12499,18 @@
    "exported": false
   },
   {
+   "id": "py:shasmi.platform.sessions._factor",
+   "lang": "py",
+   "kind": "function",
+   "name": "_factor",
+   "qualname": "shasmi.platform.sessions._factor",
+   "module": "shasmi.platform.sessions",
+   "file": "src/shasmi/platform/sessions.py",
+   "signature": "(identity: VerifiedIdentity, now: datetime) -> datetime | None",
+   "doc": "When the token says they last entered a second-factor code; never later than now.",
+   "exported": false
+  },
+  {
    "id": "py:shasmi.platform.sessions._proved",
    "lang": "py",
    "kind": "function",
@@ -12436,6 +12520,18 @@
    "file": "src/shasmi/platform/sessions.py",
    "signature": "(identity: VerifiedIdentity, now: datetime) -> datetime",
    "doc": "When the token says they last proved who they are; never later than now.",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.platform.sessions._trusted_until",
+   "lang": "py",
+   "kind": "function",
+   "name": "_trusted_until",
+   "qualname": "shasmi.platform.sessions._trusted_until",
+   "module": "shasmi.platform.sessions",
+   "file": "src/shasmi/platform/sessions.py",
+   "signature": "(trust: TrustClaim | None, user: UUID, org: UUID | None, days: int, now: datetime) -> datetime | None",
+   "doc": "Until when this device counts as trusted: the cookie is this person's for this company and the",
    "exported": false
   },
   {
@@ -12451,6 +12547,18 @@
    "exported": false
   },
   {
+   "id": "py:shasmi.platform.sessions.read_trust",
+   "lang": "py",
+   "kind": "function",
+   "name": "read_trust",
+   "qualname": "shasmi.platform.sessions.read_trust",
+   "module": "shasmi.platform.sessions",
+   "file": "src/shasmi/platform/sessions.py",
+   "signature": "(secret: bytes, value: str | None) -> TrustClaim | None",
+   "doc": "The claim if the cookie's HMAC is valid, else None.",
+   "exported": true
+  },
+  {
    "id": "py:shasmi.platform.sessions.sign_session_id",
    "lang": "py",
    "kind": "function",
@@ -12460,6 +12568,18 @@
    "file": "src/shasmi/platform/sessions.py",
    "signature": "(secret: bytes, sid: UUID) -> str",
    "doc": "Cookie value: the id plus an HMAC, so a database read alone can't forge a cookie.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.platform.sessions.sign_trust",
+   "lang": "py",
+   "kind": "function",
+   "name": "sign_trust",
+   "qualname": "shasmi.platform.sessions.sign_trust",
+   "module": "shasmi.platform.sessions",
+   "file": "src/shasmi/platform/sessions.py",
+   "signature": "(secret: bytes, user: UUID, org: UUID, issued: datetime) -> str",
+   "doc": "Trust cookie value: user, org and issue time with an HMAC (holds no secret).",
    "exported": true
   },
   {

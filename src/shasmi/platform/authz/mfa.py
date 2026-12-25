@@ -29,8 +29,11 @@ __all__ = [
     "FACTOR_TYPES",
     "FLOOR_TIERS",
     "MAX_EXCEPTION_DAYS",
+    "MAX_STEP_UP_MINUTES",
+    "MIN_STEP_UP_MINUTES",
     "RECENT_PROOF",
     "MfaException",
+    "MfaOrg",
     "MfaRequirement",
     "MfaRule",
     "MfaSubject",
@@ -53,7 +56,8 @@ AVAILABLE_FACTORS: frozenset[str] = frozenset(
 FLOOR_TIERS = frozenset({"OWNER", "ADMIN"})
 DEFAULT_GRACE_DAYS = 7
 MAX_EXCEPTION_DAYS = 30
-RECENT_PROOF = timedelta(minutes=15)
+RECENT_PROOF = timedelta(minutes=15)  # default re-check window; companies pick 5..60 minutes
+MIN_STEP_UP_MINUTES, MAX_STEP_UP_MINUTES = 5, 60
 _STRICT: dict[str, int] = {"OFF": 0, "ALLOWED": 1, "REQUIRED": 2}
 _LEVEL: dict[str, int] = {"ORG": 0, "UNIT": 1, "ROLE": 2, "USER": 3}
 
@@ -103,6 +107,7 @@ class MfaRequirement:
     grace_until: datetime | None = None
     exception_id: UUID | None = None
     exception_until: datetime | None = None
+    step_up_window: timedelta = timedelta(minutes=15)  # org_settings.step_up_minutes (5..60)
 
     def enforced(self, now: datetime) -> bool:
         """Required, the enrolment grace is over and no exception is live."""
@@ -147,18 +152,22 @@ def _rank(rule: MfaRule, s: MfaSubject, org_id: UUID) -> tuple[int, int] | None:
     return (0, 0) if rule.target_id == org_id else None
 
 
+@dataclass(frozen=True, slots=True)
+class MfaOrg:
+    """The company's MFA settings: its id, the default switch and the re-check window."""
+
+    org_id: UUID
+    required: bool = False  # org_settings.mfa_required: the default with no rule
+    step_up_minutes: int = 15
+
+
 def resolve(
-    rules: Iterable[MfaRule],
-    exceptions: Iterable[MfaException],
-    s: MfaSubject,
-    *,
-    org_id: UUID,
-    org_required: bool,
+    rules: Iterable[MfaRule], exceptions: Iterable[MfaException], s: MfaSubject, org: MfaOrg
 ) -> MfaRequirement:
     """The rule that applies to this person, the floor on top, then any exception."""
     best: tuple[tuple[int, int], MfaRule] | None = None
     for r in rules:
-        rank = _rank(r, s, org_id)
+        rank = _rank(r, s, org.org_id)
         if rank is None:
             continue
         if (
@@ -168,7 +177,7 @@ def resolve(
         ):
             best = (rank, r)
     rule = best[1] if best else None
-    setting: Setting = rule.setting if rule else ("REQUIRED" if org_required else "ALLOWED")
+    setting: Setting = rule.setting if rule else ("REQUIRED" if org.required else "ALLOWED")
     source: Literal["floor", "USER", "ROLE", "UNIT", "ORG", "default"] = (
         rule.target_kind if rule else "default"
     )
@@ -187,12 +196,18 @@ def resolve(
         grace_until=grace_until,
         exception_id=exc.id if exc else None,
         exception_until=exc.expires_at if exc else None,
+        step_up_window=timedelta(
+            minutes=min(MAX_STEP_UP_MINUTES, max(MIN_STEP_UP_MINUTES, org.step_up_minutes))
+        ),
     )
 
 
-def proof_is_recent(authenticated_at: datetime | None, now: datetime) -> bool:
-    """A password, TOTP or SSO proof in the last 15 minutes (never from a clock ahead of ours)."""
-    return authenticated_at is not None and timedelta(0) <= now - authenticated_at <= RECENT_PROOF
+def proof_is_recent(
+    factor_verified_at: datetime | None, now: datetime, window: timedelta = RECENT_PROOF
+) -> bool:
+    """A second-factor code inside the window (never from a clock ahead of ours). A password or SSO
+    sign-in alone never counts (Sebin, Dec 25: "require the code too")."""
+    return factor_verified_at is not None and timedelta(0) <= now - factor_verified_at <= window
 
 
 def check_factors(factors: Iterable[str]) -> None:

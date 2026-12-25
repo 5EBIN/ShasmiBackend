@@ -222,3 +222,52 @@ def test_admin_tables_refuse_aal1_writes_in_the_database(world: World, app_engin
         as_app(c, world.org, owner)
         c.execute(text("SELECT set_config('app.aal', 'aal2', true)"))
         c.execute(insert, args)
+
+
+def test_password_again_without_the_code_never_passes_the_recent_check(
+    world: World, app: FastAPI, clock: FakeClock
+) -> None:
+    _org(world)
+    owner = Api(app, world, "owner", "aal2", proved=clock.now() - timedelta(minutes=20))
+    _ok(owner.refresh(owner.token("aal1", clock.now(), idp="password-only")))  # signed in again, no code
+    assert _ok(owner.client.get("/v1/session"))["aal"] == "aal1"
+    _step_up(owner.post(f"/admin/members/{world.users['est']}/suspend"))
+
+
+def test_company_sets_the_window_and_trusted_device_days(
+    world: World, app: FastAPI, clock: FakeClock
+) -> None:
+    _org(world)
+    p1 = world.project("P-1")
+    world.role("EST", "project.read")
+    world.grant("est", "EST", "ORG", world.org)
+    owner = Api(app, world, "owner", "aal2", proved=clock.now())
+    settings = _ok(owner.get("/admin/settings"))
+    assert (settings["step_up_minutes"], settings["mfa_trusted_device_days"]) == (15, 0)
+    assert owner.patch("/admin/settings", {"step_up_minutes": 0}, settings["version"]).status_code == 422
+    changed = _ok(
+        owner.patch(
+            "/admin/settings", {"step_up_minutes": 30, "mfa_trusted_device_days": 7}, settings["version"]
+        )
+    )
+    assert changed["step_up_minutes"] == 30
+    late = Api(app, world, "owner", "aal2", proved=clock.now() - timedelta(minutes=20))
+    _ok(late.post(f"/admin/members/{world.users['est']}/suspend"))  # 20 minutes is inside 30
+    _ok(late.post(f"/admin/members/{world.users['est']}/reactivate"))
+    _ok(
+        owner.post("/admin/mfa/policies", {"target_kind": "ORG", "setting": "REQUIRED", "grace_days": 0}), 201
+    )
+    world.sql("UPDATE org_memberships SET joined_at = :t", t=clock.now() - timedelta(days=1))
+    est = Api(app, world, "est", "aal2", proved=clock.now())  # code on this device: trust cookie set
+    assert est.client.cookies.get("__Host-shasmi_mfa_trust")
+    est.client.cookies.delete("__Host-shasmi_session")
+    again = est.client.post(
+        "/v1/session",
+        json={"access_token": est.token("aal1"), "company": world.slug},
+        headers={"Idempotency-Key": "t"},
+    )
+    assert _ok(again, 201)["mfa_trusted"] is True and again.json()["aal"] == "aal1"
+    est.csrf = again.json()["csrf_token"]
+    assert _ok(est.get(f"/projects/{p1}"))  # the rule is met by the trusted device
+    stranger = Api(app, world, "est")  # another device: no cookie
+    assert _step_up(stranger.get(f"/projects/{p1}")) == MFA_REQUIRED

@@ -4,8 +4,10 @@ effective = union of live grants covering the resource
             - context removals (READ_ONLY strips writes, DENY_* strips all, STEP_UP blocks until aal2)
             - actor caps (AI never CRITICAL; SUPPORT READ grants read only, READ_WRITE never CRITICAL).
 CRITICAL keys always need aal2. The company's MFA rules (platform.authz.mfa) can require aal2 for every
-key once the enrolment grace is over; changes under STEP_UP_WRITE_KEYS also need a proof in the last
-15 minutes. Postgres RLS and triggers stay the floor underneath (0014: admin tables refuse aal1 writes).
+key once the enrolment grace is over (a trusted device lifts only that). Changes under
+STEP_UP_WRITE_KEYS also need an authenticator code inside the company's window (5 to 60 minutes; a
+password alone never counts). Postgres RLS and triggers stay the floor underneath (0014: admin tables
+refuse aal1 writes).
 """
 
 from __future__ import annotations
@@ -17,7 +19,7 @@ from uuid import UUID
 from shasmi.core.problems import ProblemType, ShasmiError
 from shasmi.platform.authz.catalogue import PERMISSIONS, STEP_UP_WRITE_KEYS, Perm
 from shasmi.platform.authz.grants import Grant, Resource, effective_keys
-from shasmi.platform.authz.mfa import MfaRequirement, proof_is_recent
+from shasmi.platform.authz.mfa import RECENT_PROOF, MfaRequirement, proof_is_recent
 from shasmi.platform.authz.policies import AccessContext, Outcome, Policy, evaluate
 from shasmi.platform.envelope import ActorKind
 
@@ -105,20 +107,21 @@ def _shape_error(p: Principal, perm: Perm | None, resource: Resource) -> str:
 
 
 MFA_REQUIRED = "Your company needs you to sign in with a second factor (set one up in your account)"
-RECENT_NEEDED = "Confirm it's you: this change needs a second-factor sign-in in the last 15 minutes"
+RECENT_NEEDED = "Confirm it's you: this change needs your authenticator code again"
 
 
 def _mfa_block(p: Principal, perm: Perm, key: str, write: bool, outcome: Outcome) -> str | None:
     """Why this request needs a (fresh) second factor first, or None."""
     ctx = p.context
-    if p.mfa is not None and p.mfa.enforced(ctx.local_time) and ctx.aal != "aal2":
+    if p.mfa is not None and p.mfa.enforced(ctx.local_time) and ctx.aal != "aal2" and not ctx.mfa_trusted:
         return MFA_REQUIRED
     if (perm.tier == "CRITICAL" or outcome.effect == "STEP_UP") and ctx.aal != "aal2":
         return (outcome.reason if outcome.effect == "STEP_UP" else "") or "needs multi-factor sign-in"
     if write and key in STEP_UP_WRITE_KEYS:
         if ctx.aal != "aal2":
             return "needs multi-factor sign-in"
-        if not proof_is_recent(ctx.authenticated_at, ctx.local_time):
+        window = p.mfa.step_up_window if p.mfa is not None else RECENT_PROOF
+        if not proof_is_recent(ctx.factor_verified_at, ctx.local_time, window):
             return RECENT_NEEDED
     return None
 
