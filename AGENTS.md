@@ -41,7 +41,9 @@ the API contract: `openapi.json` is committed here, and the frontend generates i
 ## Commands
 - Set up: `uv sync` then `make install-hooks`
 - Everything before you push: `make check` (ruff, format, mypy --strict, pytest, openapi.json
-  staleness, API/stack/backend/auth/RBAC/ops/CI gates)
+  staleness and breaking-change diff against origin/main, API/stack/backend/auth/RBAC/ops/CI gates)
+- Once per clone: `make oasdiff` (pinned oasdiff into .venv/bin, needs Go) for the full breaking-change
+  diff; without it the gate runs a smaller built-in diff and says so
 - Database gates on a throwaway Postgres 16 + pgvector: `make gates-db SHASMI_TEST_DSN=...`
 - One test: `.venv/bin/python -m pytest tests/unit/test_money.py -k bounds`
 - After an API change: `PYTHONPATH=src .venv/bin/python tools/export_openapi.py` and commit

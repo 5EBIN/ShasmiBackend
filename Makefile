@@ -4,7 +4,7 @@ PY := .venv/bin/python
 GATES := tools/gates
 ALLOW := tools/gate-allow.txt
 
-.PHONY: check lint types test contract gates gates-db install-hooks registry registry-check registry-find
+.PHONY: check lint types test contract oasdiff gates gates-db install-hooks registry registry-check registry-find
 
 check: lint types test contract registry-check gates
 
@@ -18,9 +18,20 @@ types:
 test:
 	$(PY) -m pytest
 
+# Breaking-change check (C22): openapi.json against the spec committed on API_BASE and every released spec
+# in specs/released/ (one per desktop build still supported). oasdiff is pinned: `make oasdiff` installs it
+# into .venv/bin (needs Go). Without it api_gate runs its smaller built-in diff and says so.
+API_BASE ?= origin/main
+OASDIFF_VERSION := v1.46.0
+OASDIFF := $(firstword $(wildcard .venv/bin/oasdiff) $(shell command -v oasdiff 2>/dev/null))
+
 contract:
 	PYTHONPATH=src $(PY) tools/export_openapi.py --check
-	python3 -I $(GATES)/api_gate.py openapi.json --allow $(ALLOW)
+	python3 -I $(GATES)/api_gate.py openapi.json --allow $(ALLOW) --baseline specs/released \
+		--baseline-ref $(API_BASE) $(if $(OASDIFF),--oasdiff $(OASDIFF),)
+
+oasdiff:
+	GOBIN=$(CURDIR)/.venv/bin go install github.com/oasdiff/oasdiff@$(OASDIFF_VERSION)
 
 REGISTRY := python3 -I tools/registry/gen_registry.py
 
