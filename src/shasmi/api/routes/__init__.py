@@ -4,12 +4,15 @@ from __future__ import annotations
 
 from fastapi import FastAPI
 
-from shasmi.api.routes import approvals, boq, library, projects, session
+from shasmi.api.routes import approvals, boq, library, projects, session, suggestions, sync
 
 __all__ = ["include_routes"]
 
 
 def include_routes(app: FastAPI) -> None:
     """Mount every /v1 router."""
-    for r in (session.routes, projects.routes, projects.one, boq.routes, library.routes, approvals.routes):
+    for r in (
+        session.routes, projects.routes, projects.one, boq.routes, library.routes, approvals.routes,
+        sync.projects, sync.routes, suggestions.projects, suggestions.routes,
+    ):  # fmt: skip
         app.include_router(r)

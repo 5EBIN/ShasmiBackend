@@ -1679,6 +1679,18 @@
    "exported": false
   },
   {
+   "id": "py:shasmi.api.routes._http._reply",
+   "lang": "py",
+   "kind": "function",
+   "name": "_reply",
+   "qualname": "shasmi.api.routes._http._reply",
+   "module": "shasmi.api.routes._http",
+   "file": "src/shasmi/api/routes/_http.py",
+   "signature": "(status: int, body: Any, replayed: bool) -> JSONResponse",
+   "doc": "",
+   "exported": false
+  },
+  {
    "id": "py:shasmi.api.routes._http.dispatch",
    "lang": "py",
    "kind": "function",
@@ -1724,6 +1736,18 @@
    "file": "src/shasmi/api/routes/_http.py",
    "signature": "(cursor: str | None) -> int",
    "doc": "Decode an opaque cursor (today an offset; clients must not rely on that).",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.api.routes._http.once",
+   "lang": "py",
+   "kind": "function",
+   "name": "once",
+   "qualname": "shasmi.api.routes._http.once",
+   "module": "shasmi.api.routes._http",
+   "file": "src/shasmi/api/routes/_http.py",
+   "signature": "(request: Request, caller: Caller, payload: Mapping[str, Any], work: Callable[[], tuple[int, Any]]) -> JSONResponse",
+   "doc": "Idempotency-Key for a write that runs its own transaction rather than a bus command (sync leases,",
    "exported": true
   },
   {
@@ -2482,6 +2506,270 @@
    "route": {
     "method": "POST",
     "path": "/session/sign-out"
+   }
+  },
+  {
+   "id": "py:shasmi.api.routes.suggestions.Decided",
+   "lang": "py",
+   "kind": "class",
+   "name": "Decided",
+   "qualname": "shasmi.api.routes.suggestions.Decided",
+   "module": "shasmi.api.routes.suggestions",
+   "file": "src/shasmi/api/routes/suggestions.py",
+   "signature": "(StrictModel)",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.suggestions.SuggestionList",
+   "lang": "py",
+   "kind": "class",
+   "name": "SuggestionList",
+   "qualname": "shasmi.api.routes.suggestions.SuggestionList",
+   "module": "shasmi.api.routes.suggestions",
+   "file": "src/shasmi/api/routes/suggestions.py",
+   "signature": "(StrictModel)",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.suggestions.accept_suggestion",
+   "lang": "py",
+   "kind": "function",
+   "name": "accept_suggestion",
+   "qualname": "shasmi.api.routes.suggestions.accept_suggestion",
+   "module": "shasmi.api.routes.suggestions",
+   "file": "src/shasmi/api/routes/suggestions.py",
+   "signature": "(suggestion_id: UUID, request: Request, caller: Annotated[Caller, Depends(current_caller)]) -> JSONResponse",
+   "doc": "Accept: the proposed command runs as you and the suggestion is marked accepted with it.",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.suggestions.dismiss_suggestion",
+   "lang": "py",
+   "kind": "function",
+   "name": "dismiss_suggestion",
+   "qualname": "shasmi.api.routes.suggestions.dismiss_suggestion",
+   "module": "shasmi.api.routes.suggestions",
+   "file": "src/shasmi/api/routes/suggestions.py",
+   "signature": "(suggestion_id: UUID, request: Request, caller: Annotated[Caller, Depends(current_caller)]) -> JSONResponse",
+   "doc": "Dismiss: nothing changes in the project.",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.suggestions.list_suggestions",
+   "lang": "py",
+   "kind": "route",
+   "name": "list_suggestions",
+   "qualname": "shasmi.api.routes.suggestions.list_suggestions",
+   "module": "shasmi.api.routes.suggestions",
+   "file": "src/shasmi/api/routes/suggestions.py",
+   "signature": "(project_id: UUID, request: Request, caller: Annotated[Caller, require('project.read', project='project_id', hold=False)], subject_id: Annotated[UUID | None, Query()]=None) -> SuggestionList",
+   "doc": "Open suggestions for the project, or for one item, best first.",
+   "exported": true,
+   "route": {
+    "method": "GET",
+    "path": "/orgs/{org_id}/projects/{project_id}/suggestions"
+   }
+  },
+  {
+   "id": "py:shasmi.api.routes.sync.CheckoutCreate",
+   "lang": "py",
+   "kind": "class",
+   "name": "CheckoutCreate",
+   "qualname": "shasmi.api.routes.sync.CheckoutCreate",
+   "module": "shasmi.api.routes.sync",
+   "file": "src/shasmi/api/routes/sync.py",
+   "signature": "(StrictModel)",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.sync.DeviceRef",
+   "lang": "py",
+   "kind": "class",
+   "name": "DeviceRef",
+   "qualname": "shasmi.api.routes.sync.DeviceRef",
+   "module": "shasmi.api.routes.sync",
+   "file": "src/shasmi/api/routes/sync.py",
+   "signature": "(StrictModel)",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.sync.Lease",
+   "lang": "py",
+   "kind": "class",
+   "name": "Lease",
+   "qualname": "shasmi.api.routes.sync.Lease",
+   "module": "shasmi.api.routes.sync",
+   "file": "src/shasmi/api/routes/sync.py",
+   "signature": "(StrictModel)",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.sync.Quarantine",
+   "lang": "py",
+   "kind": "class",
+   "name": "Quarantine",
+   "qualname": "shasmi.api.routes.sync.Quarantine",
+   "module": "shasmi.api.routes.sync",
+   "file": "src/shasmi/api/routes/sync.py",
+   "signature": "(StrictModel)",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.sync.QuarantineEntry",
+   "lang": "py",
+   "kind": "class",
+   "name": "QuarantineEntry",
+   "qualname": "shasmi.api.routes.sync.QuarantineEntry",
+   "module": "shasmi.api.routes.sync",
+   "file": "src/shasmi/api/routes/sync.py",
+   "signature": "(StrictModel)",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.sync.Receipt",
+   "lang": "py",
+   "kind": "class",
+   "name": "Receipt",
+   "qualname": "shasmi.api.routes.sync.Receipt",
+   "module": "shasmi.api.routes.sync",
+   "file": "src/shasmi/api/routes/sync.py",
+   "signature": "(StrictModel)",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.sync.Released",
+   "lang": "py",
+   "kind": "class",
+   "name": "Released",
+   "qualname": "shasmi.api.routes.sync.Released",
+   "module": "shasmi.api.routes.sync",
+   "file": "src/shasmi/api/routes/sync.py",
+   "signature": "(StrictModel)",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.sync.Renewed",
+   "lang": "py",
+   "kind": "class",
+   "name": "Renewed",
+   "qualname": "shasmi.api.routes.sync.Renewed",
+   "module": "shasmi.api.routes.sync",
+   "file": "src/shasmi/api/routes/sync.py",
+   "signature": "(StrictModel)",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.sync.UploadResult",
+   "lang": "py",
+   "kind": "class",
+   "name": "UploadResult",
+   "qualname": "shasmi.api.routes.sync.UploadResult",
+   "module": "shasmi.api.routes.sync",
+   "file": "src/shasmi/api/routes/sync.py",
+   "signature": "(StrictModel)",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.sync._json",
+   "lang": "py",
+   "kind": "function",
+   "name": "_json",
+   "qualname": "shasmi.api.routes.sync._json",
+   "module": "shasmi.api.routes.sync",
+   "file": "src/shasmi/api/routes/sync.py",
+   "signature": "(model: type[StrictModel], value: Any) -> Any",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.sync._own_lease",
+   "lang": "py",
+   "kind": "function",
+   "name": "_own_lease",
+   "qualname": "shasmi.api.routes.sync._own_lease",
+   "module": "shasmi.api.routes.sync",
+   "file": "src/shasmi/api/routes/sync.py",
+   "signature": "(auth: Authorized, checkout_id: UUID, device_id: UUID) -> None",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.sync.check_out",
+   "lang": "py",
+   "kind": "function",
+   "name": "check_out",
+   "qualname": "shasmi.api.routes.sync.check_out",
+   "module": "shasmi.api.routes.sync",
+   "file": "src/shasmi/api/routes/sync.py",
+   "signature": "(project_id: UUID, body: CheckoutCreate, request: Request, caller: Annotated[Caller, require('sync.checkout', project='project_id', hold=False)]) -> JSONResponse",
+   "doc": "Take the offline-editing lease on the project (or a BOQ subtree) for one of your devices.",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.sync.get_quarantine",
+   "lang": "py",
+   "kind": "route",
+   "name": "get_quarantine",
+   "qualname": "shasmi.api.routes.sync.get_quarantine",
+   "module": "shasmi.api.routes.sync",
+   "file": "src/shasmi/api/routes/sync.py",
+   "signature": "(device_id: UUID, uow: Member) -> Quarantine",
+   "doc": "Commands from your device the cloud could not apply, oldest first (Unsynced changes).",
+   "exported": true,
+   "route": {
+    "method": "GET",
+    "path": "/orgs/{org_id}/devices/{device_id}/quarantine"
+   }
+  },
+  {
+   "id": "py:shasmi.api.routes.sync.release_checkout",
+   "lang": "py",
+   "kind": "function",
+   "name": "release_checkout",
+   "qualname": "shasmi.api.routes.sync.release_checkout",
+   "module": "shasmi.api.routes.sync",
+   "file": "src/shasmi/api/routes/sync.py",
+   "signature": "(checkout_id: UUID, body: DeviceRef, request: Request, auth: Annotated[Authorized, require('sync.checkout', project='project_id')]) -> JSONResponse",
+   "doc": "Give the lease back after the last upload (releasing twice is fine).",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.sync.renew_checkout",
+   "lang": "py",
+   "kind": "function",
+   "name": "renew_checkout",
+   "qualname": "shasmi.api.routes.sync.renew_checkout",
+   "module": "shasmi.api.routes.sync",
+   "file": "src/shasmi/api/routes/sync.py",
+   "signature": "(checkout_id: UUID, body: DeviceRef, request: Request, auth: Annotated[Authorized, require('sync.checkout', project='project_id')]) -> JSONResponse",
+   "doc": "Extend a live lease your device holds (capped by its offline grace).",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.sync.upload_package",
+   "lang": "py",
+   "kind": "route",
+   "name": "upload_package",
+   "qualname": "shasmi.api.routes.sync.upload_package",
+   "module": "shasmi.api.routes.sync",
+   "file": "src/shasmi/api/routes/sync.py",
+   "signature": "(package: Annotated[bytes, Body(media_type='application/octet-stream')], request: Request, caller: Annotated[Caller, Depends(current_caller)]) -> JSONResponse",
+   "doc": "Upload a signed `.shasmi` package; returns one receipt per command, in local_seq order.",
+   "exported": true,
+   "route": {
+    "method": "POST",
+    "path": "/orgs/{org_id}/sync/packages"
    }
   },
   {

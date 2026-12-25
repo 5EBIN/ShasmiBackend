@@ -24,13 +24,14 @@ from shasmi.api.contract import PROBLEM_SCHEMA
 from shasmi.core.problems import ProblemType, ShasmiError
 from shasmi.modules._kit import TARGET
 from shasmi.modules.registry import BUS
+from shasmi.platform import idempotency
 from shasmi.platform.bus import IdempotentRequest
 from shasmi.platform.envelope import Command
 from shasmi.platform.errors import PROBLEM_JSON
 from shasmi.platform.http import SESSION_COOKIE, Authorized, current_caller
 from shasmi.platform.idempotency import request_hash
 from shasmi.platform.ids import new_id
-from shasmi.platform.uow import Caller, UnitOfWork
+from shasmi.platform.uow import Caller, UnitOfWork, transaction
 
 __all__ = [
     "IDEMPOTENT",
@@ -45,6 +46,7 @@ __all__ = [
     "if_match",
     "next_cursor",
     "offset_of",
+    "once",
     "project_of",
     "requires",
     "router",
@@ -185,14 +187,39 @@ def dispatch(
         if expected_version is not None and exc.problem_type is ProblemType.CONFLICT_STALE_VERSION:
             raise ShasmiError(ProblemType.PRECONDITION_FAILED, exc.title, exc.detail) from None
         raise
-    headers = {"Cache-Control": "no-store"}
-    if out.replayed:
-        headers["Idempotent-Replayed"] = "true"
+    reply = _reply(out.status_code, out.body, out.replayed)
     if etag is not None and out.status_code < 300:
         version = etag(out.body)
         if version is not None:
-            headers["ETag"] = f'"{version}"'
-    return JSONResponse(out.body, status_code=out.status_code, headers=headers)
+            reply.headers["ETag"] = f'"{version}"'
+    return reply
+
+
+def _reply(status: int, body: Any, replayed: bool) -> JSONResponse:
+    headers = {"Cache-Control": "no-store"} | ({"Idempotent-Replayed": "true"} if replayed else {})
+    return JSONResponse(body, status_code=status, headers=headers)
+
+
+def once(
+    request: Request, caller: Caller, payload: Mapping[str, Any], work: Callable[[], tuple[int, Any]]
+) -> JSONResponse:
+    """Idempotency-Key for a write that runs its own transaction rather than a bus command (sync leases,
+    package upload, suggestion decisions). The key is claimed in an outer transaction that holds it while
+    `work` runs and stores the response after it, so a retry replays and a concurrent duplicate gets 409.
+    If the outer commit fails after `work` committed, a retry runs `work` again: each of these is safe
+    to repeat (a lease the device already holds is 409, uploads dedupe by receipt, a decided suggestion
+    is 409)."""
+    idem = _idempotency(request, payload)
+
+    def run(uow: UnitOfWork) -> tuple[int, Any, bool]:
+        replay = idempotency.begin(uow, idem.key, idem.request_hash)
+        if replay is not None:
+            return replay.status_code, replay.body, True
+        status, body = work()
+        return status, idempotency.finish(uow, idem.key, status, body), False
+
+    rt = request.app.state.platform.runtime
+    return _reply(*transaction(rt, caller, run, commit=True, attempts=1))
 
 
 def project_of(auth: Authorized) -> UUID:
