@@ -60,6 +60,7 @@ def admin_engine() -> Iterator[Engine]:
         c.execute(text(f"ALTER ROLE {APP_ROLE} PASSWORD '{APP_PASSWORD}'"))
         if not c.execute(text("SELECT 1 FROM pg_roles WHERE rolname = :r"), {"r": WORKER_ROLE}).first():
             c.execute(text(f"CREATE ROLE {WORKER_ROLE} LOGIN IN ROLE shasmi_worker"))
+        c.execute(text(f"ALTER ROLE {WORKER_ROLE} PASSWORD '{APP_PASSWORD}'"))  # servers without trust auth
     yield eng
     eng.dispose()
     with root.connect() as c:
@@ -77,7 +78,7 @@ def app_engine(admin_engine: Engine) -> Iterator[Engine]:
 
 @pytest.fixture(scope="session")
 def worker_engine(admin_engine: Engine) -> Iterator[Engine]:
-    url = admin_engine.url.set(username=WORKER_ROLE)
+    url = admin_engine.url.set(username=WORKER_ROLE, password=APP_PASSWORD)
     eng = make_engine(DbConfig(url.render_as_string(hide_password=False), pool_size=2, max_overflow=1))
     yield eng
     eng.dispose()

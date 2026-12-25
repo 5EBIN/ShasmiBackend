@@ -14,6 +14,7 @@ from shasmi.core.problems import ProblemType, ShasmiError
 from shasmi.ports.documents import Report
 from shasmi.ports.protocols import TenantRoute, VerifiedIdentity
 from shasmi.ports.safe_cell import safe_cell
+from shasmi.ports.storage_keys import org_key
 
 __all__ = [
     "FakeBilling",
@@ -79,9 +80,7 @@ class FakeStorage:
         self.objects: dict[str, bytes] = {}
 
     def _key(self, org_id: UUID, key: str) -> str:
-        if ".." in key or key.startswith("/"):
-            raise ShasmiError(ProblemType.VALIDATION, "Bad storage key")
-        return f"org/{org_id}/{key}"
+        return org_key(org_id, key)
 
     def put(self, org_id: UUID, key: str, data: bytes, content_type: str) -> str:
         """Store bytes."""

@@ -9,6 +9,8 @@ the key after queueing gets a failed job, not a result), then finishes or schedu
 from __future__ import annotations
 
 import json
+import logging
+import threading
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import timedelta
@@ -21,7 +23,16 @@ from shasmi.platform.authz.grants import Resource
 from shasmi.platform.envelope import ActorKind
 from shasmi.platform.uow import Caller, Runtime, UnitOfWork, transaction
 
-__all__ = ["Job", "JobHandler", "claim", "publish_outbox", "run_claimed", "run_due"]
+__all__ = [
+    "Job",
+    "JobHandler",
+    "TransactionalJobQueue",
+    "claim",
+    "publish_outbox",
+    "run_claimed",
+    "run_due",
+    "run_worker",
+]
 
 LEASE = timedelta(minutes=10)  # matches shasmi_worker's statement_timeout
 
@@ -146,3 +157,44 @@ def run_due(rt: Runtime, handlers: Mapping[str, JobHandler], limit: int = 100) -
         if status is not None:
             counts[status] = counts.get(status, 0) + 1
     return counts
+
+
+_log = logging.getLogger("shasmi.worker")
+
+
+def run_worker(
+    rt: Runtime, handlers: Mapping[str, JobHandler], stop: threading.Event, *, idle: float = 2.0,
+    max_backoff: float = 30.0,
+) -> dict[str, int]:  # fmt: skip
+    """The worker process loop: passes of `run_due` until `stop` is set (SIGTERM sets it, so ECS's stop
+    grace period lets the running job finish). Sleeps `idle` seconds when nothing ran; after a database
+    error it backs off exponentially up to `max_backoff` and tries again. Returns the totals."""
+    totals: dict[str, int] = {}
+    delay = idle
+    while not stop.is_set():
+        try:
+            counts = run_due(rt, handlers)
+        except Exception as exc:  # outage or failover: log the type only, keep the process alive
+            _log.warning("worker pass failed: %s", type(exc).__name__)
+            stop.wait(delay)
+            delay = min(delay * 2, max_backoff)
+            continue
+        delay = idle
+        for k, v in counts.items():
+            totals[k] = totals.get(k, 0) + v
+        if not counts:
+            stop.wait(idle)
+    return totals
+
+
+class TransactionalJobQueue:
+    """JobQueuePort for code outside a command: queues in its own committed transaction, bound to the org
+    and the requester (RLS and the membership check apply). Inside a command use `UnitOfWork.enqueue`."""
+
+    def __init__(self, rt: Runtime) -> None:
+        self._rt = rt
+
+    def enqueue(self, org_id: UUID, kind: str, payload: Mapping[str, object], requested_by: UUID) -> UUID:
+        """Queue a job and return its id."""
+        caller = Caller(org_id, requested_by, kind=ActorKind.WORKER)
+        return transaction(self._rt, caller, lambda u: u.enqueue(kind, dict(payload)), commit=True)

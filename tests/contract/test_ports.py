@@ -42,10 +42,27 @@ def test_every_port_has_a_fake() -> None:
     assert ports == {p.__name__ for p, _ in PAIRS}
 
 
+CLOUD_ENV = {
+    "SHASMI_DB_DSN": "postgresql+psycopg://shasmi_api@db.example.com:6543/postgres",
+    "SHASMI_SUPABASE_URL": "https://abc.supabase.co",
+    "SHASMI_STORAGE_BUCKET": "shasmi",
+    "SHASMI_SMTP_HOST": "smtp.example.com",
+    "SHASMI_SMTP_FROM": "no-reply@shasmi.example",
+}
+
+
 @pytest.mark.parametrize("profile", list(Profile))
 def test_profiles_wire_all_ports(profile: Profile) -> None:
-    adapters = build(profile)
+    if profile is Profile.CLOUD:
+        from shasmi.profiles.cloud import cloud  # noqa: PLC0415
+
+        adapters = cloud(CLOUD_ENV).adapters  # real adapters only; nothing connects until first use
+        assert not any(type(getattr(adapters, f)).__module__ == fakes.__name__ for f in adapters.__slots__)
+    else:
+        adapters = build(profile)
     assert all(getattr(adapters, f) is not None for f in adapters.__slots__)
+    for port, _ in PAIRS:
+        assert any(isinstance(getattr(adapters, f), port) for f in adapters.__slots__), port.__name__
 
 
 def test_storage_is_org_scoped() -> None:

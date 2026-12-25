@@ -15,6 +15,7 @@ dependencies = [
   "openpyxl>=3.1.5",          # xlsx import and export (MIT)
   "reportlab>=5.1.3",         # PDF prints behind RenderPort (BSD-3-Clause; pillow is MIT-CMU)
   "defusedxml>=0.7.1",        # openpyxl reads xlsx XML through it: no entity expansion (PSF-2.0)
+  "boto3>=1.35",              # S3 API for object storage: AWS S3 and Supabase Storage (Apache-2.0)
 ]
 
 [tool.uv]
@@ -33,6 +34,7 @@ dev = [
     "types-openpyxl>=3.1.5.20261216",
     "types-reportlab>=5.1.0.20261217",
     "types-defusedxml>=0.7.0.20260504",
+    "types-boto3[s3]>=1.44.23",
 ]
 
 [tool.pytest.ini_options]

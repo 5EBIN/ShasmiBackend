@@ -27,11 +27,14 @@ class DbConfig:
     pool_timeout: float = 5.0
     statement_timeout_ms: int = 15_000
     application_name: str = "shasmi-api"
+    password: str | None = None  # from SecretsPort; the DSN itself never carries one (ops README)
 
 
 def make_engine(cfg: DbConfig) -> Engine:
     """Create the engine for the app login (a member of shasmi_app; never the owner or service_role)."""
     connect_args: dict[str, object] = {"application_name": cfg.application_name}
+    if cfg.password:
+        connect_args["password"] = cfg.password
     if cfg.pooler == "transaction":
         connect_args["prepare_threshold"] = None  # Supavisor transaction mode: no server-side prepares
     return create_engine(

@@ -8,3 +8,8 @@ node_modules/
 dist/
 .claude/worktrees/
 .claude/settings.local.json
+
+# Local Supabase stack: CLI state and the local-only JWT signing key
+supabase/.temp/
+supabase/.branches/
+supabase/signing_keys.json

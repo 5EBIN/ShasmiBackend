@@ -46,11 +46,12 @@ class Adapters:
 
 
 def build(profile: Profile) -> Adapters:
-    """Wire adapters for a profile. Real adapters replace fakes track by track (T2, T5)."""
-    if profile is not Profile.TEST:
-        # Branch by abstraction: until T2 lands real adapters, CLOUD and DESKTOP_LITE run on fakes
-        # and say so on /health, so nothing half-built can be mistaken for production.
-        pass
+    """Wire adapters for TEST and DESKTOP_LITE. CLOUD runs on real services: `shasmi.profiles.cloud`.
+
+    DESKTOP_LITE still runs on fakes until its sidecar track (S5) and says so on /health.
+    """
+    if profile is Profile.CLOUD:
+        raise ValueError("the CLOUD profile is built from settings by shasmi.profiles.cloud.cloud(env)")
     return Adapters(
         identity=fakes.FakeIdentity(),
         tenants=fakes.FakeTenantRouter(),

@@ -1,0 +1,50 @@
+# CLOUD profile: settings and the local Supabase stack
+
+The CLOUD profile runs on real services; fakes are for tests only (`shasmi.profiles.cloud`). Everything
+is read from the environment at start-up and checked by `shasmi.profiles.settings` (twelve-factor
+config, https://12factor.net/config). No hosted Supabase project is needed until the first deploy:
+development and tests run on the local stack from `supabase/config.jsonc`.
+
+| Port | CLOUD adapter | Supabase now | AWS later (same code) |
+|---|---|---|---|
+| Database | DSN only (`platform/db/engine.py`) | Supavisor, `SHASMI_DB_POOLER=transaction` on 6543 | RDS, `direct` |
+| Identity | `SupabaseJwtVerifier` (JWKS, ES256/RS256) | `<url>/auth/v1/.well-known/jwks.json` | Supabase Auth stays |
+| Storage | `S3Storage` (S3 API, keys under `org/{id}/`) | Storage's S3 endpoint | S3, task role, no keys |
+| Email | `SmtpNotify` | any SMTP relay | SES SMTP interface |
+| Secrets | `EnvSecrets` (`NAME` or `NAME_FILE`) | Docker/K8s secret files | ECS task `secrets` from Secrets Manager |
+| Jobs | `jobs` table, `shasmi worker` | same | same (ECS service) |
+| Off for now | LLM, embeddings, rerank, SSO, billing limits | | |
+
+## Variables
+
+Required: `SHASMI_DB_DSN` (app login, a member of `shasmi_app`, no password in the DSN),
+`SHASMI_SUPABASE_URL`, `SHASMI_STORAGE_BUCKET`, `SHASMI_SMTP_HOST`, `SHASMI_SMTP_FROM`,
+`SHASMI_SESSION_SECRET` (secret, at least 32 bytes). Worker: `SHASMI_WORKER_DB_DSN` (a member of
+`shasmi_worker`). Optional: `SHASMI_DB_POOLER`, `SHASMI_DB_POOL_SIZE`, `SHASMI_STORAGE_ENDPOINT`,
+`SHASMI_STORAGE_REGION` (default me-central-1), `SHASMI_STORAGE_ACCESS_KEY_ID`, `SHASMI_SMTP_PORT`,
+`SHASMI_SMTP_TLS` (`ssl`, `starttls`, `none` on loopback only), `SHASMI_SMTP_USER`,
+`SHASMI_TRUSTED_PROXIES`, `SHASMI_FLAGS`. Secrets (each also as `NAME_FILE`): `SHASMI_SESSION_SECRET`,
+`SHASMI_DB_PASSWORD`, `SHASMI_WORKER_DB_PASSWORD`, `SHASMI_STORAGE_SECRET_ACCESS_KEY`,
+`SHASMI_SMTP_PASSWORD`. Plain http and SMTP without TLS are refused except on a loopback host.
+
+## Local stack
+
+1. Install the Supabase CLI and Docker. Once per clone: `cd supabase && supabase gen signing-key
+   --algorithm ES256` (writes the gitignored `supabase/signing_keys.json`, so Auth signs with ES256
+   and publishes a JWKS, as hosted projects do).
+2. `supabase start -x vector,logflare,imgproxy,postgres-meta,supavisor,realtime,studio,edge-runtime`
+   (database, Auth, Storage with the private `shasmi` bucket, Mailpit on 54324, SMTP on 54325).
+3. Migrate a database on it. Supabase's `postgres` login has CREATEROLE but is not a superuser, so on
+   Postgres 16+ it needs `createrole_self_grant` to use the roles migration 0001 creates:
+   `PGOPTIONS="-c createrole_self_grant=set,inherit" SHASMI_MIGRATE_DSN=... alembic upgrade head`.
+4. Create login roles in `shasmi_app` and `shasmi_worker`, export the variables above with the values
+   `supabase status -o env` prints (API_URL, STORAGE_S3_URL, S3_PROTOCOL_*), then
+   `shasmi serve --profile cloud` (`/health` says `"adapters": "real"`) and `shasmi worker`.
+
+Tests: `tests/integration/test_local_supabase.py` (JWKS, storage, mail) and `test_cloud_jobs.py` (an
+export through the worker into Storage) skip unless the stack is running. The whole integration suite
+also runs on the stack's Postgres 17: `PGOPTIONS="-c createrole_self_grant=set,inherit"
+SHASMI_TEST_DSN=postgres:postgres@127.0.0.1:54322/postgres`.
+
+Not built yet: the outbox relay process (it needs a read path on `outbox` for the worker login; see the
+S4 report) and which events send email.
