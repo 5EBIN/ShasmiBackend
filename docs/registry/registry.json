@@ -46,8 +46,8 @@
    "qualname": "shasmi.adapters.db.approval_repo.approval_decide",
    "module": "shasmi.adapters.db.approval_repo",
    "file": "src/shasmi/adapters/db/approval_repo.py",
-   "signature": "(s: Session, org: UUID, approval: UUID, v: Mapping[str, Any]) -> None",
-   "doc": "Approve or reject (the DB guard trigger checks the decider).",
+   "signature": "(s: Session, org: UUID, approval: UUID, v: Mapping[str, Any]) -> str | None",
+   "doc": "Approve or reject in a savepoint; the DB guard trigger checks the decider. Returns the guard's",
    "exported": true
   },
   {
@@ -58,9 +58,10 @@
    "qualname": "shasmi.adapters.db.approval_repo.approval_get",
    "module": "shasmi.adapters.db.approval_repo",
    "file": "src/shasmi/adapters/db/approval_repo.py",
-   "signature": "(s: Session, org: UUID, project: UUID, approval: UUID) -> dict[str, Any] | None",
-   "doc": "One approval request of the project, locked.",
-   "exported": true
+   "signature": "(s: Session, org: UUID, project: UUID, approval: UUID, *, lock: bool=True) -> dict[str, Any] | None",
+   "doc": "One approval request of the project (locked FOR UPDATE unless `lock` is False).",
+   "exported": true,
+   "allow_duplicate": "thin read wrapper like resource_get, different table and default lock"
   },
   {
    "id": "py:shasmi.adapters.db.approval_repo.approval_insert",
@@ -96,6 +97,18 @@
    "file": "src/shasmi/adapters/db/approval_repo.py",
    "signature": "(s: Session, org: UUID, project: UUID, kind: str) -> UUID | None",
    "doc": "The submitted request of a kind, if one is waiting.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.adapters.db.approval_repo.contributors",
+   "lang": "py",
+   "kind": "function",
+   "name": "contributors",
+   "qualname": "shasmi.adapters.db.approval_repo.contributors",
+   "module": "shasmi.adapters.db.approval_repo",
+   "file": "src/shasmi/adapters/db/approval_repo.py",
+   "signature": "(s: Session, org: UUID, approval: UUID) -> set[UUID]",
+   "doc": "Who changed the subject before the request (they can't approve it without self-approval).",
    "exported": true
   },
   {
@@ -1070,7 +1083,8 @@
    "file": "src/shasmi/adapters/db/resource_repo.py",
    "signature": "(s: Session, org: UUID, project: UUID, rid: UUID, *, lock: bool=False) -> dict[str, Any] | None",
    "doc": "A live resource of the project (locked for update when asked).",
-   "exported": true
+   "exported": true,
+   "allow_duplicate": "thin read wrapper like approval_get, different table"
   },
   {
    "id": "py:shasmi.adapters.db.resource_repo.resource_insert",
@@ -1747,6 +1761,79 @@
    "signature": "(tag: str, scope: Literal['none', 'org', 'project']='org') -> APIRouter",
    "doc": "A /v1 router: operations declare the session cookie as their security scheme and, for `org` and",
    "exported": true
+  },
+  {
+   "id": "py:shasmi.api.routes.approvals.approve_request",
+   "lang": "py",
+   "kind": "function",
+   "name": "approve_request",
+   "qualname": "shasmi.api.routes.approvals.approve_request",
+   "module": "shasmi.api.routes.approvals",
+   "file": "src/shasmi/api/routes/approvals.py",
+   "signature": "(project_id: UUID, approval_id: UUID, body: Decide, request: Request, caller: Annotated[Caller, require('estimate.lock', project='project_id', hold=False)]) -> JSONResponse",
+   "doc": "Approve the lock request; the estimate is locked.",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.approvals.get_approval",
+   "lang": "py",
+   "kind": "function",
+   "name": "get_approval",
+   "qualname": "shasmi.api.routes.approvals.get_approval",
+   "module": "shasmi.api.routes.approvals",
+   "file": "src/shasmi/api/routes/approvals.py",
+   "signature": "(approval_id: UUID, auth: Annotated[Authorized, require('project.read', project='project_id')]) -> Approval",
+   "doc": "One approval request.",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.approvals.list_approvals",
+   "lang": "py",
+   "kind": "function",
+   "name": "list_approvals",
+   "qualname": "shasmi.api.routes.approvals.list_approvals",
+   "module": "shasmi.api.routes.approvals",
+   "file": "src/shasmi/api/routes/approvals.py",
+   "signature": "(auth: Annotated[Authorized, require('project.read', project='project_id')], limit: Limit=50, cursor: Cursor=None) -> ApprovalList",
+   "doc": "The project's approval requests, newest first.",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.approvals.reject_request",
+   "lang": "py",
+   "kind": "function",
+   "name": "reject_request",
+   "qualname": "shasmi.api.routes.approvals.reject_request",
+   "module": "shasmi.api.routes.approvals",
+   "file": "src/shasmi/api/routes/approvals.py",
+   "signature": "(project_id: UUID, approval_id: UUID, body: Reason, request: Request, caller: Annotated[Caller, require('estimate.lock', project='project_id', hold=False)]) -> JSONResponse",
+   "doc": "Reject the lock request, with a reason.",
+   "exported": false,
+   "allow_duplicate": "route glue, one per operation; the command it sends differs"
+  },
+  {
+   "id": "py:shasmi.api.routes.approvals.release_estimate_lock",
+   "lang": "py",
+   "kind": "function",
+   "name": "release_estimate_lock",
+   "qualname": "shasmi.api.routes.approvals.release_estimate_lock",
+   "module": "shasmi.api.routes.approvals",
+   "file": "src/shasmi/api/routes/approvals.py",
+   "signature": "(project_id: UUID, body: Reason, request: Request, caller: Annotated[Caller, require('estimate.lock', project='project_id', hold=False)]) -> JSONResponse",
+   "doc": "Unlock the estimate for changes, with a reason (audited).",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.approvals.request_estimate_lock",
+   "lang": "py",
+   "kind": "function",
+   "name": "request_estimate_lock",
+   "qualname": "shasmi.api.routes.approvals.request_estimate_lock",
+   "module": "shasmi.api.routes.approvals",
+   "file": "src/shasmi/api/routes/approvals.py",
+   "signature": "(project_id: UUID, request: Request, caller: Annotated[Caller, require('estimate.prepare', project='project_id', hold=False)]) -> JSONResponse",
+   "doc": "Ask for the estimate to be locked at its current revision and gross total.",
+   "exported": false
   },
   {
    "id": "py:shasmi.api.routes.boq._node_version",
@@ -4615,6 +4702,198 @@
    "file": "src/shasmi/modules/_kit.py",
    "signature": "(cmd: Command, key: str) -> UUID",
    "doc": "An id the command targets (the route copies path ids into payload[\"target\"]).",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.approvals.commands._approve",
+   "lang": "py",
+   "kind": "function",
+   "name": "_approve",
+   "qualname": "shasmi.modules.approvals.commands._approve",
+   "module": "shasmi.modules.approvals.commands",
+   "file": "src/shasmi/modules/approvals/commands.py",
+   "signature": "(uow: UnitOfWork, cmd: Command, d: Decision) -> CommandResult",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.modules.approvals.commands._decide",
+   "lang": "py",
+   "kind": "function",
+   "name": "_decide",
+   "qualname": "shasmi.modules.approvals.commands._decide",
+   "module": "shasmi.modules.approvals.commands",
+   "file": "src/shasmi/modules/approvals/commands.py",
+   "signature": "(uow: UnitOfWork, cmd: Command, approve: bool) -> CommandResult",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.modules.approvals.commands._open_request",
+   "lang": "py",
+   "kind": "function",
+   "name": "_open_request",
+   "qualname": "shasmi.modules.approvals.commands._open_request",
+   "module": "shasmi.modules.approvals.commands",
+   "file": "src/shasmi/modules/approvals/commands.py",
+   "signature": "(uow: UnitOfWork, cmd: Command) -> tuple[dict[str, Any], dict[str, Any]]",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.modules.approvals.commands._pin",
+   "lang": "py",
+   "kind": "function",
+   "name": "_pin",
+   "qualname": "shasmi.modules.approvals.commands._pin",
+   "module": "shasmi.modules.approvals.commands",
+   "file": "src/shasmi/modules/approvals/commands.py",
+   "signature": "(uow: UnitOfWork, project: dict[str, Any]) -> str",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.modules.approvals.commands._reject",
+   "lang": "py",
+   "kind": "function",
+   "name": "_reject",
+   "qualname": "shasmi.modules.approvals.commands._reject",
+   "module": "shasmi.modules.approvals.commands",
+   "file": "src/shasmi/modules/approvals/commands.py",
+   "signature": "(uow: UnitOfWork, cmd: Command, d: Decision) -> CommandResult",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.modules.approvals.commands._release",
+   "lang": "py",
+   "kind": "function",
+   "name": "_release",
+   "qualname": "shasmi.modules.approvals.commands._release",
+   "module": "shasmi.modules.approvals.commands",
+   "file": "src/shasmi/modules/approvals/commands.py",
+   "signature": "(uow: UnitOfWork, cmd: Command, d: Decision) -> CommandResult",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.modules.approvals.commands._request",
+   "lang": "py",
+   "kind": "function",
+   "name": "_request",
+   "qualname": "shasmi.modules.approvals.commands._request",
+   "module": "shasmi.modules.approvals.commands",
+   "file": "src/shasmi/modules/approvals/commands.py",
+   "signature": "(uow: UnitOfWork, cmd: Command, d: Decision) -> CommandResult",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.modules.approvals.commands.approval_body",
+   "lang": "py",
+   "kind": "function",
+   "name": "approval_body",
+   "qualname": "shasmi.modules.approvals.commands.approval_body",
+   "module": "shasmi.modules.approvals.commands",
+   "file": "src/shasmi/modules/approvals/commands.py",
+   "signature": "(uow: UnitOfWork, project: UUID, approval: UUID, *, lock: bool=False) -> dict[str, Any]",
+   "doc": "An approval request as the API returns it (404 when not in this project).",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.approvals.commands.register",
+   "lang": "py",
+   "kind": "function",
+   "name": "register",
+   "qualname": "shasmi.modules.approvals.commands.register",
+   "module": "shasmi.modules.approvals.commands",
+   "file": "src/shasmi/modules/approvals/commands.py",
+   "signature": "(bus: CommandBus) -> None",
+   "doc": "Approval and lock commands.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.approvals.schemas.Approval",
+   "lang": "py",
+   "kind": "class",
+   "name": "Approval",
+   "qualname": "shasmi.modules.approvals.schemas.Approval",
+   "module": "shasmi.modules.approvals.schemas",
+   "file": "src/shasmi/modules/approvals/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "One approval request. `subject_amount` is the gross tender total the approver saw.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.approvals.schemas.ApprovalChange",
+   "lang": "py",
+   "kind": "class",
+   "name": "ApprovalChange",
+   "qualname": "shasmi.modules.approvals.schemas.ApprovalChange",
+   "module": "shasmi.modules.approvals.schemas",
+   "file": "src/shasmi/modules/approvals/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.approvals.schemas.ApprovalList",
+   "lang": "py",
+   "kind": "class",
+   "name": "ApprovalList",
+   "qualname": "shasmi.modules.approvals.schemas.ApprovalList",
+   "module": "shasmi.modules.approvals.schemas",
+   "file": "src/shasmi/modules/approvals/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.approvals.schemas.ApprovalRequested",
+   "lang": "py",
+   "kind": "class",
+   "name": "ApprovalRequested",
+   "qualname": "shasmi.modules.approvals.schemas.ApprovalRequested",
+   "module": "shasmi.modules.approvals.schemas",
+   "file": "src/shasmi/modules/approvals/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.approvals.schemas.Decide",
+   "lang": "py",
+   "kind": "class",
+   "name": "Decide",
+   "qualname": "shasmi.modules.approvals.schemas.Decide",
+   "module": "shasmi.modules.approvals.schemas",
+   "file": "src/shasmi/modules/approvals/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "Approve. `self_approve` with a reason is needed when you changed the estimate yourself and the",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.approvals.schemas.LockChange",
+   "lang": "py",
+   "kind": "class",
+   "name": "LockChange",
+   "qualname": "shasmi.modules.approvals.schemas.LockChange",
+   "module": "shasmi.modules.approvals.schemas",
+   "file": "src/shasmi/modules/approvals/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.approvals.schemas.Reason",
+   "lang": "py",
+   "kind": "class",
+   "name": "Reason",
+   "qualname": "shasmi.modules.approvals.schemas.Reason",
+   "module": "shasmi.modules.approvals.schemas",
+   "file": "src/shasmi/modules/approvals/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "",
    "exported": true
   },
   {

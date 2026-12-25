@@ -8,9 +8,12 @@ from typing import Any
 from uuid import UUID
 
 from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
 from shasmi.adapters.db._sql import all_rows, first_row
+
+INSUFFICIENT_PRIVILEGE = "42501"
 
 __all__ = [
     "approval_decide",
@@ -18,6 +21,7 @@ __all__ = [
     "approval_insert",
     "approval_list",
     "approval_pending",
+    "contributors",
     "contributors_insert",
     "mark_pending_stale",
     "project_contributors",
@@ -28,8 +32,15 @@ _GET = text("""
 SELECT id, project_id, subject_type, subject_id, subject_hash, subject_amount, required_permission, state,
        requested_by, requested_at, decided_by, decided_at, reason, self_approved, version
   FROM shasmi.approval_requests
+ WHERE id = :id AND org_id = :org AND project_id = :project AND deleted_at IS NULL
+""")
+_GET_LOCKED = text("""
+SELECT id, project_id, subject_type, subject_id, subject_hash, subject_amount, required_permission, state,
+       requested_by, requested_at, decided_by, decided_at, reason, self_approved, version
+  FROM shasmi.approval_requests
  WHERE id = :id AND org_id = :org AND project_id = :project AND deleted_at IS NULL FOR UPDATE
 """)
+_WHO = text("SELECT user_id FROM shasmi.approval_contributors WHERE approval_id = :id AND org_id = :org")
 _LIST = text("""
 SELECT id, project_id, subject_type, subject_id, subject_hash, subject_amount, required_permission, state,
        requested_by, requested_at, decided_by, decided_at, reason, self_approved, version
@@ -63,14 +74,22 @@ UPDATE shasmi.approval_requests SET state = 'STALE', version = version + 1
 """)
 _PEOPLE = text("""
 SELECT DISTINCT user_id FROM shasmi.change_events WHERE org_id = :org AND project_id = :project
-   AND user_id IS NOT NULL
+   AND user_id IS NOT NULL AND command->>'type' NOT LIKE 'approval.%'
 """)
 _SOD = text("SELECT sod_mode FROM shasmi.org_settings WHERE org_id = :org")
 
 
-def approval_get(s: Session, org: UUID, project: UUID, approval: UUID) -> dict[str, Any] | None:
-    """One approval request of the project, locked."""
-    return first_row(s, _GET, {"id": approval, "org": org, "project": project})
+# registry-allow-duplicate: thin read wrapper like resource_get, different table and default lock
+def approval_get(
+    s: Session, org: UUID, project: UUID, approval: UUID, *, lock: bool = True
+) -> dict[str, Any] | None:
+    """One approval request of the project (locked FOR UPDATE unless `lock` is False)."""
+    return first_row(s, _GET_LOCKED if lock else _GET, {"id": approval, "org": org, "project": project})
+
+
+def contributors(s: Session, org: UUID, approval: UUID) -> set[UUID]:
+    """Who changed the subject before the request (they can't approve it without self-approval)."""
+    return {r.user_id for r in s.execute(_WHO, {"id": approval, "org": org}).all()}
 
 
 def approval_list(s: Session, org: UUID, project: UUID, *, limit: int, offset: int) -> list[dict[str, Any]]:
@@ -95,9 +114,18 @@ def contributors_insert(s: Session, org: UUID, approval: UUID, users: Sequence[U
         s.execute(_CONTRIB, {"id": approval, "user": u, "org": org})
 
 
-def approval_decide(s: Session, org: UUID, approval: UUID, v: Mapping[str, Any]) -> None:
-    """Approve or reject (the DB guard trigger checks the decider)."""
-    s.execute(_DECIDE, dict(v) | {"id": approval, "org": org})
+def approval_decide(s: Session, org: UUID, approval: UUID, v: Mapping[str, Any]) -> str | None:
+    """Approve or reject in a savepoint; the DB guard trigger checks the decider. Returns the guard's
+    reason when it refuses (SQLSTATE 42501), else None."""
+    try:
+        with s.begin_nested():
+            s.execute(_DECIDE, dict(v) | {"id": approval, "org": org})
+    except DBAPIError as exc:
+        if getattr(exc.orig, "sqlstate", None) != INSUFFICIENT_PRIVILEGE:
+            raise
+        diag = getattr(exc.orig, "diag", None)
+        return str(getattr(diag, "message_primary", None) or "refused")
+    return None
 
 
 def mark_pending_stale(s: Session, org: UUID, project: UUID) -> None:

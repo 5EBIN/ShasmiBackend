@@ -146,6 +146,7 @@ UPDATE shasmi.boq_worksheet_lines SET deleted_at = :at, version = version + 1 WH
 """)
 
 
+# registry-allow-duplicate: thin read wrapper like approval_get, different table
 def resource_get(
     s: Session, org: UUID, project: UUID, rid: UUID, *, lock: bool = False
 ) -> dict[str, Any] | None:
