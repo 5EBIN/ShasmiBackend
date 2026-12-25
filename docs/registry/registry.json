@@ -5881,6 +5881,18 @@
    "exported": true
   },
   {
+   "id": "py:shasmi.modules.facade.Facade",
+   "lang": "py",
+   "kind": "class",
+   "name": "Facade",
+   "qualname": "shasmi.modules.facade.Facade",
+   "module": "shasmi.modules.facade",
+   "file": "src/shasmi/modules/facade.py",
+   "signature": "",
+   "doc": "A module not built yet: its job in a line and the catalogue keys it will check.",
+   "exported": true
+  },
+  {
    "id": "py:shasmi.modules.library.commands._answer",
    "lang": "py",
    "kind": "function",
