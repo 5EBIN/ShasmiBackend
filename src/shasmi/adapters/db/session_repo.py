@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
 from datetime import datetime
 from typing import Any
 from uuid import UUID
@@ -11,6 +10,7 @@ from sqlalchemy import TextClause, text
 from sqlalchemy.orm import Session
 
 from shasmi.adapters.db._sql import first_row
+from shasmi.ports.protocols import VerifiedIdentity
 
 __all__ = [
     "member_org",
@@ -43,7 +43,7 @@ _TOUCH = text(
 )
 _SET_AUTH = text(
     "UPDATE shasmi_priv.auth_sessions SET aal = :aal, amr = CAST(:amr AS text[]), "
-    "authenticated_at = :at WHERE id = :id AND revoked_at IS NULL"
+    "authenticated_at = :at, idp_session_id = :idp WHERE id = :id AND revoked_at IS NULL"
 )
 _REVOKE = text("UPDATE shasmi_priv.auth_sessions SET revoked_at = :now WHERE id = :id AND revoked_at IS NULL")
 _REVOKE_USER = text(
@@ -97,6 +97,7 @@ def session_revoke_user(s: Session, user: UUID, now: datetime) -> int:
     return len(s.execute(_REVOKE_USER, {"user": user, "now": now}).all())
 
 
-def session_set_auth(s: Session, sid: UUID, aal: str, amr: Sequence[str], at: datetime) -> None:
-    """Take a refreshed token's assurance level, methods and proof time (after MFA verify or unenrol)."""
-    s.execute(_SET_AUTH, {"id": sid, "aal": aal, "amr": list(amr), "at": at})
+def session_set_auth(s: Session, sid: UUID, identity: VerifiedIdentity, at: datetime) -> None:
+    """Take a refreshed token's level, methods, proof time and Supabase session (MFA verify, unenrol)."""
+    params = {"aal": identity.aal, "amr": list(identity.amr), "idp": identity.session_id}
+    s.execute(_SET_AUTH, params | {"id": sid, "at": at})

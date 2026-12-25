@@ -265,7 +265,7 @@ a function. `python3 -I tools/registry/gen_registry.py who-calls <name>` lists c
 | `session_insert` | src/shasmi/adapters/db/session_repo.py | `(s: Session, row: dict[str, Any]) -> None` | Insert a session row. |
 | `session_revoke` | src/shasmi/adapters/db/session_repo.py | `(s: Session, sid: UUID, now: datetime) -> None` | Sign out one session. |
 | `session_revoke_user` | src/shasmi/adapters/db/session_repo.py | `(s: Session, user: UUID, now: datetime) -> int` | Sign out everywhere (also after a password change or member removal). |
-| `session_set_auth` | src/shasmi/adapters/db/session_repo.py | `(s: Session, sid: UUID, aal: str, amr: Sequence[str], at: datetime) -> None` | Take a refreshed token's assurance level, methods and proof time (after MFA verify or une… |
+| `session_set_auth` | src/shasmi/adapters/db/session_repo.py | `(s: Session, sid: UUID, identity: VerifiedIdentity, at: datetime) -> None` | Take a refreshed token's level, methods, proof time and Supabase session (MFA verify, une… |
 | `session_touch` | src/shasmi/adapters/db/session_repo.py | `(s: Session, sid: UUID, now: datetime, idle: datetime) -> None` | Slide the idle expiry. |
 | `user_by_sub` | src/shasmi/adapters/db/session_repo.py | `(s: Session, sub: str) -> UUID \| None` | The user linked to a verified token subject (RLS: only the caller's own identity is visib… |
 
@@ -1419,7 +1419,7 @@ a function. `python3 -I tools/registry/gen_registry.py who-calls <name>` lists c
 | `SessionStore.check` | src/shasmi/platform/sessions.py | `(self, sid: UUID \| None) -> SessionInfo` | The live session, sliding its idle expiry; 401 if missing, revoked or expired. |
 | `SessionStore.end` | src/shasmi/platform/sessions.py | `(self, sid: UUID) -> None` | Sign out this session. |
 | `SessionStore.end_all` | src/shasmi/platform/sessions.py | `(self, user_id: UUID) -> int` | Sign out everywhere; returns how many sessions ended. |
-| `SessionStore.refresh` | src/shasmi/platform/sessions.py | `(self, sid: UUID \| None, identity: VerifiedIdentity) -> SessionInfo` | After an MFA verify, enrol or unenrol: take the new token's aal, amr and proof time (auth… |
+| `SessionStore.refresh` | src/shasmi/platform/sessions.py | `(self, sid: UUID \| None, identity: VerifiedIdentity) -> SessionInfo` | After an MFA verify, enrol or unenrol, or a fresh sign-in to confirm it's you: take the n… |
 | `SessionStore.start` | src/shasmi/platform/sessions.py | `(self, identity: VerifiedIdentity, *, company: str \| None=None, device_id: UUID \| None=…` | After the BFF verified the Supabase token: find or provision the user by `sub`, open a se… |
 | `UUIDv4 (private)` | src/shasmi/platform/sessions.py | `() -> UUID` | 122 random bits: session ids are bearer secrets, so not time-ordered UUIDv7 (OWASP: >= 64… |
 | `_proved (private)` | src/shasmi/platform/sessions.py | `(identity: VerifiedIdentity, now: datetime) -> datetime` | When the token says they last proved who they are; never later than now. |

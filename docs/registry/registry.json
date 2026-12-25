@@ -2179,8 +2179,8 @@
    "qualname": "shasmi.adapters.db.session_repo.session_set_auth",
    "module": "shasmi.adapters.db.session_repo",
    "file": "src/shasmi/adapters/db/session_repo.py",
-   "signature": "(s: Session, sid: UUID, aal: str, amr: Sequence[str], at: datetime) -> None",
-   "doc": "Take a refreshed token's assurance level, methods and proof time (after MFA verify or unenrol).",
+   "signature": "(s: Session, sid: UUID, identity: VerifiedIdentity, at: datetime) -> None",
+   "doc": "Take a refreshed token's level, methods, proof time and Supabase session (MFA verify, unenrol).",
    "exported": true
   },
   {
@@ -11775,7 +11775,7 @@
    "module": "shasmi.platform.sessions",
    "file": "src/shasmi/platform/sessions.py",
    "signature": "(self, sid: UUID | None, identity: VerifiedIdentity) -> SessionInfo",
-   "doc": "After an MFA verify, enrol or unenrol: take the new token's aal, amr and proof time (auth audit",
+   "doc": "After an MFA verify, enrol or unenrol, or a fresh sign-in to confirm it's you: take the new",
    "exported": true
   },
   {

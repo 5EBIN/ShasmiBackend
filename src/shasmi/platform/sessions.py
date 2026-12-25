@@ -109,23 +109,18 @@ class SessionStore:
         return SessionInfo(sid, user, identity.aal, device_id, now, org, proved, identity.amr)
 
     def refresh(self, sid: UUID | None, identity: VerifiedIdentity) -> SessionInfo:
-        """After an MFA verify, enrol or unenrol: take the new token's aal, amr and proof time (auth audit
-        item 10: the BFF refreshes right after factor changes, so aal drops at once after an unenrol).
-        The token must be for the same person and the same Supabase session; otherwise 401."""
+        """After an MFA verify, enrol or unenrol, or a fresh sign-in to confirm it's you: take the new
+        token's aal, amr and proof time (auth audit item 10: the BFF refreshes right after factor changes,
+        so aal drops at once after an unenrol). The token must be for the same person; otherwise 401. A
+        new Supabase sign-in (password again) replaces the linked Supabase session id."""
         info = self.check(sid)
         now = self._clock.now()
         with self._sessions.begin() as s:
             bind_identity(s, sub=identity.subject, email=identity.email)
-            row = session_repo.session_get(s, info.id)
-            same = (
-                row is not None
-                and session_repo.user_by_sub(s, identity.subject) == info.user_id
-                and row["idp_session_id"] == identity.session_id
-            )
-            if not same:
+            if session_repo.user_by_sub(s, identity.subject) != info.user_id:
                 raise _unauthenticated()
             proved = _proved(identity, now)
-            session_repo.session_set_auth(s, info.id, identity.aal, list(identity.amr), proved)
+            session_repo.session_set_auth(s, info.id, identity, proved)
         return replace(info, aal=identity.aal, authenticated_at=proved, amr=identity.amr)
 
     def check(self, sid: UUID | None) -> SessionInfo:

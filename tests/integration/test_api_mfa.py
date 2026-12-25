@@ -17,6 +17,10 @@ from shasmi.ports.fakes import FakeClock
 from .api_kit import Api, make_app
 from .conftest import World, as_app
 
+LIVE_IDP = """
+SELECT idp_session_id FROM shasmi_priv.auth_sessions WHERE user_id = :u AND revoked_at IS NULL
+"""
+
 
 @pytest.fixture
 def app(rt: Runtime) -> FastAPI:
@@ -59,16 +63,22 @@ def test_owner_without_a_factor_cant_reach_admin_and_aal_drops_after_unenrol(
     _step_up(owner.get("/admin/members"))
 
 
-def test_refresh_needs_the_same_person_and_the_same_sign_in(world: World, app: FastAPI) -> None:
+def test_refresh_needs_the_same_person(world: World, app: FastAPI, admin_engine: Engine) -> None:
     _org(world)
     owner = Api(app, world, "owner")
-    assert owner.refresh(owner.token("aal2", idp="another-sign-in")).status_code == 401
     assert owner.refresh(owner.token("aal2", sub=f"sub-{world.users['est']}")).status_code == 401
     bad = owner.client.post(
         "/v1/session/refresh", json={"access_token": owner.token("aal2")}, headers={"Idempotency-Key": "k"}
     )
     assert bad.status_code == 403  # no CSRF token
     assert _ok(owner.client.get("/v1/session"))["aal"] == "aal1"
+    _ok(owner.refresh(owner.token("aal2", idp="signed-in-again")))  # confirm it's you: password + code
+    with admin_engine.connect() as c:
+        idp = c.execute(
+            text(LIVE_IDP),
+            {"u": world.users["owner"]},
+        ).scalar_one()
+    assert idp == "signed-in-again"
 
 
 def test_admin_changes_need_a_proof_in_the_last_15_minutes(
