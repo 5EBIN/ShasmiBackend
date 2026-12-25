@@ -32,7 +32,7 @@ from shasmi.api.routes._http import (
 from shasmi.core.problems import ProblemType, ShasmiError
 from shasmi.modules import _kit
 from shasmi.modules.admin import schemas as w
-from shasmi.modules.admin.commands import TIER_ONLY_KEYS, ProjectGrant, SupportCommand
+from shasmi.modules.admin.commands import TIER_ONLY_KEYS, ProjectGrant, SupportCommand, grantable_roles
 from shasmi.modules.admin.review import PLAN_FEATURES, access_review, capabilities, preview
 from shasmi.modules.admin.templates import TEMPLATES
 from shasmi.platform.audit import AuditEntry
@@ -418,6 +418,15 @@ def search_member_candidates(
 
     rows = transaction(request.app.state.platform.runtime, caller, run, commit=True)
     return w.CandidateList.model_validate({"people": rows})
+
+
+@projects.get(P + "/grantable-roles")
+def list_grantable_roles(
+    auth: Annotated[Authorized, require("project.members.manage", project="project_id")],
+) -> w.GrantableRoleList:
+    """Roles you may give on this project: only roles whose permissions you hold here."""
+    rows = grantable_roles(auth.uow, auth.resource)
+    return w.GrantableRoleList.model_validate({"roles": [_kit.dump(w.GrantableRole, r) for r in rows]})
 
 
 @projects.post(P + "/members", status_code=201, openapi_extra=IDEMPOTENT, response_model=w.Assignment)

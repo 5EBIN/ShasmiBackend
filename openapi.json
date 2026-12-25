@@ -1682,6 +1682,59 @@
         "title": "FxRatePatch",
         "type": "object"
       },
+      "GrantableRole": {
+        "additionalProperties": false,
+        "description": "A role you may give on this project.",
+        "properties": {
+          "audience": {
+            "enum": [
+              "INTERNAL",
+              "EXTERNAL"
+            ],
+            "title": "Audience",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "name",
+          "audience"
+        ],
+        "title": "GrantableRole",
+        "type": "object"
+      },
+      "GrantableRoleList": {
+        "additionalProperties": false,
+        "description": "Roles you may give here (only roles whose keys you hold on this project).",
+        "properties": {
+          "roles": {
+            "items": {
+              "$ref": "#/components/schemas/GrantableRole"
+            },
+            "title": "Roles",
+            "type": "array"
+          }
+        },
+        "required": [
+          "roles"
+        ],
+        "title": "GrantableRoleList",
+        "type": "object"
+      },
       "Invitation": {
         "additionalProperties": false,
         "description": "An open invitation.",
@@ -15731,6 +15784,101 @@
         "summary": "Update Fx Rate",
         "tags": [
           "projects"
+        ]
+      }
+    },
+    "/v1/orgs/{org_id}/projects/{project_id}/grantable-roles": {
+      "get": {
+        "description": "Roles you may give on this project: only roles whose permissions you hold here.",
+        "operationId": "admin_list_grantable_roles",
+        "parameters": [
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GrantableRoleList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "List Grantable Roles",
+        "tags": [
+          "admin"
         ]
       }
     },

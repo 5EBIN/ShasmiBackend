@@ -379,6 +379,26 @@ def _give(uow: UnitOfWork, p: Any, kind: str, scope: UUID | None, *, admin: bool
     return _done(w.Assignment, admin_repo.assignment_get(s, org, aid), 201, "role_assignment", aid)
 
 
+def grantable_roles(uow: UnitOfWork, project: Resource) -> list[dict[str, Any]]:
+    """Roles the caller may give on this project through the project route (keys they hold there)."""
+    out = []
+    for role in admin_repo.role_list(uow.session, uow.caller.org_id, limit=500):
+        new = Grant(
+            uow.caller.org_id,
+            "PROJECT",
+            cast(UUID, project.project_id),
+            frozenset(role["permissions"]),
+            unit_path=project.unit_path,
+            scope_project_id=project.project_id,
+        )
+        try:
+            check_grantable(uow.principal().grants, new)
+        except ShasmiError:
+            continue
+        out.append(role)
+    return out
+
+
 def _assign(uow: UnitOfWork, cmd: Command, d: Decision) -> CommandResult:
     p = _kit.parse(w.AssignmentCreate, cmd)
     return _give(uow, p, p.scope_kind, p.scope_id, admin=True)

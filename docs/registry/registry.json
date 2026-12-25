@@ -2907,6 +2907,18 @@
    "exported": false
   },
   {
+   "id": "py:shasmi.api.routes.admin.list_grantable_roles",
+   "lang": "py",
+   "kind": "function",
+   "name": "list_grantable_roles",
+   "qualname": "shasmi.api.routes.admin.list_grantable_roles",
+   "module": "shasmi.api.routes.admin",
+   "file": "src/shasmi/api/routes/admin.py",
+   "signature": "(auth: Annotated[Authorized, require('project.members.manage', project='project_id')]) -> w.GrantableRoleList",
+   "doc": "Roles you may give on this project: only roles whose permissions you hold here.",
+   "exported": false
+  },
+  {
    "id": "py:shasmi.api.routes.admin.list_invitations",
    "lang": "py",
    "kind": "function",
@@ -7119,6 +7131,18 @@
    "exported": true
   },
   {
+   "id": "py:shasmi.modules.admin.commands.grantable_roles",
+   "lang": "py",
+   "kind": "function",
+   "name": "grantable_roles",
+   "qualname": "shasmi.modules.admin.commands.grantable_roles",
+   "module": "shasmi.modules.admin.commands",
+   "file": "src/shasmi/modules/admin/commands.py",
+   "signature": "(uow: UnitOfWork, project: Resource) -> list[dict[str, Any]]",
+   "doc": "Roles the caller may give on this project through the project route (keys they hold there).",
+   "exported": false
+  },
+  {
    "id": "py:shasmi.modules.admin.commands.register",
    "lang": "py",
    "kind": "function",
@@ -7428,6 +7452,30 @@
    "file": "src/shasmi/modules/admin/schemas.py",
    "signature": "(StrictModel)",
    "doc": "A removal or withdrawal that went through.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.admin.schemas.GrantableRole",
+   "lang": "py",
+   "kind": "class",
+   "name": "GrantableRole",
+   "qualname": "shasmi.modules.admin.schemas.GrantableRole",
+   "module": "shasmi.modules.admin.schemas",
+   "file": "src/shasmi/modules/admin/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "A role you may give on this project.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.admin.schemas.GrantableRoleList",
+   "lang": "py",
+   "kind": "class",
+   "name": "GrantableRoleList",
+   "qualname": "shasmi.modules.admin.schemas.GrantableRoleList",
+   "module": "shasmi.modules.admin.schemas",
+   "file": "src/shasmi/modules/admin/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "Roles you may give here (only roles whose keys you hold on this project).",
    "exported": true
   },
   {

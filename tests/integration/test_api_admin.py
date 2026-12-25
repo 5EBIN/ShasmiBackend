@@ -358,3 +358,22 @@ def test_project_admin_finds_people_to_add(world: World, app: FastAPI) -> None:
             {"o": world.org},
         ).scalar_one()
     assert n == 4  # every search that ran is logged (refused ones never reach the search)
+
+
+def test_project_admin_sees_only_roles_they_may_give(world: World, app: FastAPI) -> None:
+    _org(world)
+    p1, p2 = world.project("P-1"), world.project("P-2")
+    world.user("pa")
+    world.role("PA", "project.read", "project.members.manage", "boq.qty.edit")
+    world.grant("pa", "PA", "PROJECT", p1)
+    owner = Api(app, world, "owner", "aal2")
+    qty = _role(owner, "QTY", "project.read", "boq.qty.edit")
+    _role(owner, "RATES", "project.read", "boq.rate.edit")
+    _role(owner, "CERT", "project.read", "ipc.certify")
+    pa = Api(app, world, "pa")
+    roles = _ok(pa.get(f"/projects/{p1}/grantable-roles"))["roles"]
+    assert {r["key"] for r in roles} == {"PA", "QTY"}  # their own role's keys, and a subset of them
+    assert set(roles[0]) == {"id", "key", "name", "audience"}  # no permission internals
+    assert qty["id"] in {r["id"] for r in roles}
+    assert pa.get(f"/projects/{p2}/grantable-roles").status_code == 404
+    assert Api(app, world, "est").get(f"/projects/{p1}/grantable-roles").status_code == 404

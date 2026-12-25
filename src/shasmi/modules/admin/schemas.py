@@ -30,6 +30,8 @@ __all__ = [
     "Device",
     "DeviceList",
     "Done",
+    "GrantableRole",
+    "GrantableRoleList",
     "Invitation",
     "InvitationCreate",
     "InvitationCreated",
@@ -734,3 +736,18 @@ class CandidateList(StrictModel):
     """At most 20 matches."""
 
     people: list[Candidate]
+
+
+class GrantableRole(StrictModel):
+    """A role you may give on this project."""
+
+    id: UUID
+    key: str
+    name: str
+    audience: Audience
+
+
+class GrantableRoleList(StrictModel):
+    """Roles you may give here (only roles whose keys you hold on this project)."""
+
+    roles: list[GrantableRole]
