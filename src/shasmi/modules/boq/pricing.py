@@ -262,38 +262,48 @@ MAX_LISTED = 500  # above this many moved items the response says refetch instea
 
 
 def changes_body(priced: Priced, allowed: frozenset[str]) -> dict[str, Any]:
-    """The `Changes` response for a reprice, without net cost or margin the caller can't see (RT-07)."""
+    """The `Changes` response for a reprice, without net cost or margin the caller can't see (RT-07).
+
+    Values are given at the database's scale, so they read exactly as a later GET returns them.
+    """
     net, margin = "NET_COST" in allowed, "MARGIN" in allowed
+    pol = priced.policy
+
+    def amt(v: Decimal | None) -> str | None:
+        return None if v is None else format(pol.cache(Kind.AMOUNT, v), "f")
+
+    def rate(v: Decimal | None) -> str | None:
+        return None if v is None else format(pol.cache(Kind.RATE, v), "f")
+
     refetch = len(priced.items) > MAX_LISTED
     items = []
     for key, r in [] if refetch else sorted(priced.items.items()):
         row: dict[str, Any] = {
             "id": key,
-            "gross_unit_rate": _s(r.gross_rate),
-            "gross_total": _s(r.gross_amount),
+            "gross_unit_rate": rate(r.gross_rate),
+            "gross_total": amt(r.gross_amount),
             "flags": sorted(f.value for f in r.flags),
         }
         if net:
             row |= {
-                "net_unit_rate": _s(r.net_rate),
-                "net_total": _s(r.net_amount),
-                "buildup_rate": None if r.buildup_rate is None else _s(priced.policy.rate(r.buildup_rate)),
-                "lump_sum_variance": _s(r.lump_sum_variance),
+                "net_unit_rate": rate(r.net_rate),
+                "net_total": amt(r.net_amount),
+                "buildup_rate": None if r.buildup_rate is None else rate(pol.rate(r.buildup_rate)),
+                "lump_sum_variance": None
+                if r.lump_sum_variance is None
+                else amt(pol.amount(r.lump_sum_variance)),
             }
         items.append(row)
-    nodes = []
-    for key, t in sorted(priced.nodes.items()):
-        nodes.append({"id": key, "gross_total": _s(t.gross)} | ({"net_total": _s(t.net)} if net else {}))
-    tender: dict[str, Any] = {"gross_total": _s(priced.tender.gross), "unpriced": priced.tender.unpriced}
+    nodes = [
+        {"id": key, "gross_total": amt(t.gross)} | ({"net_total": amt(t.net)} if net else {})
+        for key, t in sorted(priced.nodes.items())
+    ]
+    tender: dict[str, Any] = {"gross_total": amt(priced.tender.gross), "unpriced": priced.tender.unpriced}
     if net:
-        tender["net_total"] = _s(priced.tender.net)
+        tender["net_total"] = amt(priced.tender.net)
     body: dict[str, Any] = {"items": items, "nodes": nodes, "tender": tender, "refetch": refetch}
     if margin:
         body["unallocated_lumps"] = [
-            {"rule_id": k, "amount": _s(v)} for k, v in sorted(priced.unallocated_lumps.items())
+            {"rule_id": k, "amount": format(v, "f")} for k, v in sorted(priced.unallocated_lumps.items())
         ]
     return body
-
-
-def _s(value: Decimal | None) -> str | None:
-    return None if value is None else format(value, "f")

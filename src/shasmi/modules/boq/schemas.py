@@ -16,6 +16,7 @@ __all__ = [
     "ChangedNode",
     "Changes",
     "Markup",
+    "MarkupChange",
     "MarkupCreate",
     "MarkupList",
     "MarkupPatch",
@@ -40,15 +41,16 @@ PricingMode = Literal["UNPRICED", "PLUG", "SPLIT_PLUG", "WORKSHEET", "PROVISIONA
 
 
 class BillCreate(StrictModel):
-    """A new bill (a top-level node). `after_id` puts it after that bill; absent = first."""
+    """A new bill (a top-level node): after `after_id`, or first with `first`, else last."""
 
     description: Desc
     ref_code: Ref | None = None
     after_id: UUID | None = None
+    first: bool = False
 
 
 class NodeCreate(StrictModel):
-    """A new level, sub-level, item or note under a bill or level."""
+    """A new level, sub-level, item or note under a bill or level: after `after_id`, first, or last."""
 
     node_type: Literal["LEVEL", "SUBLEVEL", "ITEM", "NOTE"]
     description: Desc
@@ -56,6 +58,7 @@ class NodeCreate(StrictModel):
     unit: Unit | None = None
     qty: Qty | None = None
     after_id: UUID | None = None
+    first: bool = False
 
 
 class NodePatch(StrictModel):
@@ -95,10 +98,11 @@ class PricingPatch(StrictModel):
 
 
 class NodeMove(StrictModel):
-    """Move a node under `parent_id` (null = top level, bills only), after `after_id` (null = first)."""
+    """Move a node under `parent_id` (null = top level, bills only): after `after_id`, first, or last."""
 
     parent_id: UUID | None = None
     after_id: UUID | None = None
+    first: bool = False
 
 
 class Node(StrictModel):
@@ -234,3 +238,11 @@ class MarkupList(StrictModel):
     """A project's markup schedule (tens of rules, so not paged)."""
 
     rules: list[Markup]
+
+
+class MarkupChange(StrictModel):
+    """Response of a markup command: the rule as it now is (null once removed) and the price changes."""
+
+    rev: int
+    rule: Markup | None
+    changes: Changes

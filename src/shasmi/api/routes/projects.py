@@ -21,6 +21,7 @@ from shasmi.api.routes._http import (
     if_match,
     next_cursor,
     offset_of,
+    project_of,
     requires,
     router,
 )
@@ -113,7 +114,7 @@ def create_project(
 @routes.get(ONE, response_model=Project)
 def get_project(auth: Annotated[Authorized, require("project.read", project="project_id")]) -> JSONResponse:
     """One project. The ETag is its version, for If-Match on edits."""
-    row = project_repo.project_get(auth.uow.session, auth.uow.caller.org_id, auth.resource.project_id)  # type: ignore[arg-type]
+    row = project_repo.project_get(auth.uow.session, auth.uow.caller.org_id, project_of(auth))
     body = _kit.dump(Project, rename(row or {}, DB_TO_WIRE), NET_COST_FIELDS, auth.decision.field_classes)
     return JSONResponse(body, headers={"ETag": f'"{body["version"]}"', "Cache-Control": "no-store"})
 
@@ -143,7 +144,7 @@ def archive_project(
 @routes.get(ONE + "/fx-rates")
 def list_fx_rates(auth: Annotated[Authorized, require("project.read", project="project_id")]) -> FxRateList:
     """Exchange rates into the project currency."""
-    rows = project_repo.fx_list(auth.uow.session, auth.uow.caller.org_id, auth.resource.project_id)  # type: ignore[arg-type]
+    rows = project_repo.fx_list(auth.uow.session, auth.uow.caller.org_id, project_of(auth))
     return FxRateList.model_validate({"rates": _kit.dump_rows(FxRate, rows)})
 
 

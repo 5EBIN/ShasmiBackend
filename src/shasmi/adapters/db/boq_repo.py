@@ -108,7 +108,9 @@ UPDATE shasmi.boq_nodes SET parent_id = :parent, sort_key = :sort_key, version =
 """)
 _MOVE_PATHS = text("""
 UPDATE shasmi.boq_nodes
-   SET path = CAST(:new AS extensions.ltree) OPERATOR(extensions.||) extensions.subpath(path, :depth)
+   SET path = CASE WHEN extensions.nlevel(path) = :depth THEN CAST(:new AS extensions.ltree)
+              ELSE CAST(:new AS extensions.ltree) OPERATOR(extensions.||) extensions.subpath(path, :depth)
+              END
  WHERE org_id = :org AND project_id = :project AND path OPERATOR(extensions.<@) CAST(:old AS extensions.ltree)
 """)
 _LIVE_UNDER = text("""

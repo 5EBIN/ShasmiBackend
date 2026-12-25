@@ -27,7 +27,7 @@ from shasmi.modules.registry import BUS
 from shasmi.platform.bus import IdempotentRequest
 from shasmi.platform.envelope import Command
 from shasmi.platform.errors import PROBLEM_JSON
-from shasmi.platform.http import SESSION_COOKIE, current_caller
+from shasmi.platform.http import SESSION_COOKIE, Authorized, current_caller
 from shasmi.platform.idempotency import request_hash
 from shasmi.platform.ids import new_id
 from shasmi.platform.uow import Caller, UnitOfWork
@@ -45,6 +45,7 @@ __all__ = [
     "if_match",
     "next_cursor",
     "offset_of",
+    "project_of",
     "requires",
     "router",
 ]
@@ -175,6 +176,13 @@ def dispatch(
         if version is not None:
             headers["ETag"] = f'"{version}"'
     return JSONResponse(out.body, status_code=out.status_code, headers=headers)
+
+
+def project_of(auth: Authorized) -> UUID:
+    """The project a passed check resolved (routes that require(..., project=...) always have one)."""
+    if auth.resource.project_id is None:
+        raise ShasmiError(ProblemType.NOT_FOUND, "Not found")
+    return auth.resource.project_id
 
 
 def _open(request: Request, caller: Annotated[Caller, Depends(current_caller)]) -> Iterator[UnitOfWork]:
