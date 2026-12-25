@@ -42,7 +42,7 @@ from shasmi.engine import (
 )
 from shasmi.platform.uow import UnitOfWork
 
-__all__ = ["NET_COST_FIELDS", "Priced", "policy_of", "reprice"]
+__all__ = ["NET_COST_FIELDS", "Priced", "estimate_of", "policy_of", "reprice"]
 
 _ZERO = Decimal(0)
 NET_COST_FIELDS = {
@@ -169,6 +169,11 @@ def _estimate(project: Mapping[str, Any], rows: estimate_repo.EstimateRows) -> E
     )
     fx = FxTable(project["currency"], {f["currency"]: f["rate"] for f in rows.fx})
     return Estimate(nodes, items, _resources(rows), fx, MarkupSchedule(rules), policy_of(project))
+
+
+def estimate_of(project: Mapping[str, Any], rows: estimate_repo.EstimateRows) -> Estimate:
+    """The engine's input for a project from its loaded rows (previews price a changed copy of it)."""
+    return _estimate(project, rows)
 
 
 def _split_json(policy: RoundingPolicy, split: Mapping[Category, Decimal]) -> dict[str, str]:

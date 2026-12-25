@@ -38,8 +38,8 @@ def test_stub_routes_are_marked_and_checked() -> None:
             key = _permission(route)
             assert key in PERMISSIONS, route.path
             stubs[route.name] = route.openapi_extra["x-shasmi-stub"]
-    assert set(stubs.values()) == {"S1", "S2", "S3"}
-    assert len(stubs) == 21
+    assert set(stubs.values()) == {"S1", "S3"}  # S2 built its 9
+    assert len(stubs) == 12
 
 
 def test_planned_commands_not_registered() -> None:

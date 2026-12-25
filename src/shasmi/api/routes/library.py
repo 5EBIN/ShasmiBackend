@@ -11,6 +11,7 @@ cost.net.read, and recipes and worksheets need cost.net.read to read at all.
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from typing import Annotated, Any, Literal
 from uuid import UUID
@@ -18,7 +19,7 @@ from uuid import UUID
 from fastapi import Body, Depends, Query, Request
 from fastapi.responses import JSONResponse
 
-from shasmi.adapters.db import boq_repo, resource_repo
+from shasmi.adapters.db import boq_repo, library_repo, resource_repo
 from shasmi.api.routes._http import (
     ACCEPTED,
     IDEMPOTENT,
@@ -30,16 +31,15 @@ from shasmi.api.routes._http import (
     dispatch,
     if_match,
     next_cursor,
-    not_built,
     offset_of,
     project_of,
     router,
-    stub,
 )
 from shasmi.core.problems import ProblemType, ShasmiError
 from shasmi.modules import _kit
 from shasmi.modules._jobs import Job
 from shasmi.modules.approvals.schemas import Decide, Reason
+from shasmi.modules.library import promotions
 from shasmi.modules.library.commands import RESOURCE_FIELDS, recipe_body
 from shasmi.modules.library.schemas import (
     Promotion,
@@ -278,38 +278,44 @@ def delete_worksheet_line(
     return dispatch(request, caller, "ra.line.delete", None, on)
 
 
-# Sprint 2 S0 contract: S2 builds these handlers (library promotions, company template copy).
+# Sprint 2 S2: library promotions and the company template copy.
 
 
 @routes.post(
     P + "/template/apply",
     status_code=202,
-    openapi_extra=stub("S2", IDEMPOTENT),
+    openapi_extra=IDEMPOTENT,
     responses=ACCEPTED,
     response_model=Job,
 )
 def apply_template(
     project_id: UUID,
     body: TemplateApply,
+    request: Request,
     caller: Annotated[Caller, require("project.edit", project="project_id", hold=False)],
 ) -> JSONResponse:
     """Copy the company template (MASTER project) resources, recipes and markups into this project."""
-    not_built("library.template.apply", "S2")
+    reply = dispatch(request, caller, "library.template.apply", body, On(project_id))
+    if reply.status_code == 202:
+        job = json.loads(bytes(reply.body))["id"]
+        reply.headers["Location"] = f"/v1/orgs/{caller.org_id}/projects/{project_id}/jobs/{job}"
+    return reply
 
 
 @org_routes.post(
-    LIB + "/promotions", status_code=201, openapi_extra=stub("S2", IDEMPOTENT), response_model=PromotionChange
+    LIB + "/promotions", status_code=201, openapi_extra=IDEMPOTENT, response_model=PromotionChange
 )
 def create_promotion(
     body: PromotionCreate,
+    request: Request,
     caller: Annotated[Caller, require("library.rate.propose", hold=False)],
 ) -> JSONResponse:
     """Propose a project resource's rate for the library (the handler also checks the caller can read
     the source project's net cost)."""
-    not_built("library.promotion.create", "S2")
+    return dispatch(request, caller, "library.promotion.create", body)
 
 
-@org_routes.get(LIB + "/promotions", openapi_extra=stub("S2"))
+@org_routes.get(LIB + "/promotions")
 def list_promotions(
     auth: Annotated[Authorized, require("library.rate.propose")],
     state: Annotated[Literal["SUBMITTED", "APPROVED", "REJECTED", "STALE"] | None, Query()] = None,
@@ -317,32 +323,46 @@ def list_promotions(
     cursor: Cursor = None,
 ) -> PromotionList:
     """Promotion requests, newest first, optionally of one state."""
-    not_built("library promotion list", "S2")
+    offset = offset_of(cursor)
+    rows = library_repo.promotion_list(
+        auth.uow.session, auth.uow.caller.org_id, state, limit=limit, offset=offset
+    )
+    items = _kit.dump_rows(Promotion, rows, promotions.FIELDS, auth.decision.field_classes)
+    return PromotionList.model_validate(
+        {"items": items, "next_cursor": next_cursor(offset, limit, len(rows))}
+    )
 
 
-@org_routes.get(PROMO, openapi_extra=stub("S2"))
+@org_routes.get(PROMO)
 def get_promotion(
     promotion_id: UUID, auth: Annotated[Authorized, require("library.rate.propose")]
 ) -> Promotion:
     """One promotion request with the proposed and current library rates."""
-    not_built("library promotion read", "S2")
+    return Promotion.model_validate(
+        promotions.promotion_body(auth.uow, promotion_id, auth.decision.field_classes)
+    )
 
 
-@org_routes.post(PROMO + "/approve", openapi_extra=stub("S2", IDEMPOTENT), response_model=PromotionChange)
+@org_routes.post(PROMO + "/approve", openapi_extra=IDEMPOTENT, response_model=PromotionChange)
 def approve_promotion(
     promotion_id: UUID,
     body: Decide,
+    request: Request,
     caller: Annotated[Caller, require("library.rate.approve", hold=False)],
 ) -> JSONResponse:
     """Approve: the library resource takes the proposed rate (rate history keeps the old one)."""
-    not_built("library.promotion.approve", "S2")
+    on = On(None, {"promotion_id": promotion_id})
+    return dispatch(request, caller, "library.promotion.approve", body, on)
 
 
-@org_routes.post(PROMO + "/reject", openapi_extra=stub("S2", IDEMPOTENT), response_model=PromotionChange)
+# registry-allow-duplicate: route glue, one per operation; the command it sends differs
+@org_routes.post(PROMO + "/reject", openapi_extra=IDEMPOTENT, response_model=PromotionChange)
 def reject_promotion(
     promotion_id: UUID,
     body: Reason,
+    request: Request,
     caller: Annotated[Caller, require("library.rate.approve", hold=False)],
 ) -> JSONResponse:
     """Reject, with a reason."""
-    not_built("library.promotion.reject", "S2")
+    on = On(None, {"promotion_id": promotion_id})
+    return dispatch(request, caller, "library.promotion.reject", body, on)

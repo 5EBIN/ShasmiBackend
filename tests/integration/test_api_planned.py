@@ -26,7 +26,7 @@ def app(rt: Runtime) -> FastAPI:
 
 def _calls(b: Boq, item: str) -> list[tuple[str, str, Any, dict[str, str]]]:
     """(method, path, json body, query) for every planned route."""
-    x, p, ws = X, b.p, f"{b.p}/items/{item}/worksheet"
+    x, p = X, b.p
     mapping = [{"column": "A", "field": "REF"}]
     return [
         ("post", f"{p}/revisions", {"label": "Rev 1"}, {}),
@@ -35,15 +35,6 @@ def _calls(b: Boq, item: str) -> list[tuple[str, str, Any, dict[str, str]]]:
         ("get", f"{p}/revisions/{x}/diff", None, {"against": x}),
         ("post", f"{p}/recalculations", {}, {}),
         ("get", f"{p}/jobs/{x}", None, {}),
-        ("post", f"{p}/template/apply", {}, {}),
-        ("post", "/library/promotions", {"project_id": b.pid, "resource_id": x}, {}),
-        ("get", "/library/promotions", None, {}),
-        ("get", f"/library/promotions/{x}", None, {}),
-        ("post", f"/library/promotions/{x}/approve", {}, {}),
-        ("post", f"/library/promotions/{x}/reject", {"reason": "rate too low"}, {}),
-        ("post", f"{ws}/simulate", {"lines": []}, {}),
-        ("post", f"{ws}/copy", {"from_node_id": x}, {}),
-        ("get", f"{p}/rate-analyses", None, {}),
         ("post", f"{p}/imports", b"PK", {"file_name": "boq.xlsx"}),
         ("get", f"{p}/imports/{x}", None, {}),
         ("post", f"{p}/imports/{x}/apply", {"sheet": "Bill 1", "mapping": mapping}, {}),
@@ -80,7 +71,7 @@ def test_planned_routes_answer_501_after_their_check(world: World, app: FastAPI)
     item = b.child(b.bill()["id"])["id"]
     viewer = Api(app, world, "viewer")
     calls = _calls(b, item)
-    assert len(calls) == 21
+    assert len(calls) == 12  # S2 built its 9 (test_api_ra_library)
     for method, path, body, query in calls:
         r = _send(approver if path.endswith(("/approve", "/reject")) else b.api, method, path, body, query)
         assert r.status_code == 501, (method, path, r.text)

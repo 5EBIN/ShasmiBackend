@@ -15,6 +15,7 @@ from shasmi.core.problems import ProblemType, ShasmiError
 from shasmi.modules import _kit
 from shasmi.modules._kit import Change
 from shasmi.modules.boq.pricing import NET_COST_FIELDS, changes_body, reprice
+from shasmi.modules.library import promotions, template
 from shasmi.modules.library.schemas import (
     RecipeLine,
     RecipeLineCreate,
@@ -32,13 +33,8 @@ from shasmi.platform.uow import UnitOfWork
 
 __all__ = ["PLANNED_COMMANDS", "RESOURCE_FIELDS", "recipe_body", "register", "resource_body"]
 
-# Planned in Sprint 2 S0 (routes answer 501): track S2 registers them.
-PLANNED_COMMANDS = (
-    "library.promotion.create",
-    "library.promotion.approve",
-    "library.promotion.reject",
-    "library.template.apply",
-)
+# Planned in Sprint 2 S0: S2 built and registered them (promotions, template), so none is left.
+PLANNED_COMMANDS: tuple[str, ...] = ()
 
 RESOURCE_FIELDS = NET_COST_FIELDS | {"base_rate": "NET_COST"}
 
@@ -58,6 +54,7 @@ def recipe_body(uow: UnitOfWork, rid: UUID) -> list[dict[str, Any]]:
 
 def _answer(uow: UnitOfWork, project: dict[str, Any], rid: UUID, rev: int, d: Decision) -> dict[str, Any]:
     changes = changes_body(reprice(uow, project), d.field_classes)
+    promotions.mark_stale(uow, project["id"])
     body = resource_body(uow, project["id"], rid, d.field_classes)
     lines = recipe_body(uow, rid) if body is not None and "NET_COST" in d.field_classes else None
     return {"rev": rev, "resource": body, "lines": lines, "changes": changes}
@@ -207,3 +204,5 @@ def register(bus: CommandBus) -> None:
         ("library.recipe_line.delete", _line_delete),
     ):
         bus.register(type_, 1, permission="ra.edit", handler=handler)
+    promotions.register(bus)
+    template.register(bus)

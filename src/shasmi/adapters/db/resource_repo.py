@@ -31,6 +31,7 @@ __all__ = [
     "resource_insert",
     "resource_list",
     "resource_tombstone",
+    "resource_tombstone_recipe",
     "resource_update",
     "resource_uses",
 ]
@@ -186,6 +187,11 @@ def resource_uses(s: Session, org: UUID, rid: UUID) -> int:
 def resource_tombstone(s: Session, org: UUID, rid: UUID, at: datetime) -> None:
     """Remove a resource and its own recipe lines."""
     s.execute(_RES_TOMB, {"id": rid, "org": org, "at": at})
+    resource_tombstone_recipe(s, org, rid, at)
+
+
+def resource_tombstone_recipe(s: Session, org: UUID, rid: UUID, at: datetime) -> None:
+    """Remove a complex resource's own recipe lines (the resource stays)."""
     s.execute(_RECIPE_TOMB, {"org": org, "id": None, "parent": rid, "at": at})
 
 

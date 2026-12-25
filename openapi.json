@@ -17573,8 +17573,7 @@
         "summary": "List Promotions",
         "tags": [
           "library"
-        ],
-        "x-shasmi-stub": "S2"
+        ]
       },
       "post": {
         "description": "Propose a project resource's rate for the library (the handler also checks the caller can read\nthe source project's net cost).",
@@ -17676,8 +17675,7 @@
         "summary": "Create Promotion",
         "tags": [
           "library"
-        ],
-        "x-shasmi-stub": "S2"
+        ]
       }
     },
     "/v1/orgs/{org_id}/library/promotions/{promotion_id}": {
@@ -17770,8 +17768,7 @@
         "summary": "Get Promotion",
         "tags": [
           "library"
-        ],
-        "x-shasmi-stub": "S2"
+        ]
       }
     },
     "/v1/orgs/{org_id}/library/promotions/{promotion_id}/approve": {
@@ -17885,8 +17882,7 @@
         "summary": "Approve Promotion",
         "tags": [
           "library"
-        ],
-        "x-shasmi-stub": "S2"
+        ]
       }
     },
     "/v1/orgs/{org_id}/library/promotions/{promotion_id}/reject": {
@@ -18000,8 +17996,7 @@
         "summary": "Reject Promotion",
         "tags": [
           "library"
-        ],
-        "x-shasmi-stub": "S2"
+        ]
       }
     },
     "/v1/orgs/{org_id}/me/capabilities": {
@@ -22125,8 +22120,7 @@
         "summary": "Copy Worksheet",
         "tags": [
           "ra"
-        ],
-        "x-shasmi-stub": "S2"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/items/{node_id}/worksheet/lines": {
@@ -22826,8 +22820,7 @@
         "summary": "Simulate Worksheet",
         "tags": [
           "ra"
-        ],
-        "x-shasmi-stub": "S2"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/jobs/{job_id}": {
@@ -25315,8 +25308,7 @@
         "summary": "List Rate Analyses",
         "tags": [
           "ra"
-        ],
-        "x-shasmi-stub": "S2"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/recalculations": {
@@ -27556,8 +27548,7 @@
         "summary": "Apply Template",
         "tags": [
           "library"
-        ],
-        "x-shasmi-stub": "S2"
+        ]
       }
     },
     "/v1/orgs/{org_id}/suggestions/{suggestion_id}/accept": {

@@ -10,14 +10,15 @@ from __future__ import annotations
 from typing import Any
 from uuid import UUID
 
-from shasmi.adapters.db import boq_repo, resource_repo
+from shasmi.adapters.db import boq_repo, project_repo, resource_repo
 from shasmi.core.problems import ProblemType, ShasmiError
 from shasmi.modules import _kit
 from shasmi.modules._kit import Change
 from shasmi.modules.boq.commands import node_scope
 from shasmi.modules.boq.pricing import changes_body, reprice
-from shasmi.modules.order import key_for
-from shasmi.modules.ra.schemas import Line, LineCreate, LinePatch
+from shasmi.modules.library.copy import Side, copy_resources
+from shasmi.modules.order import key_after, key_for
+from shasmi.modules.ra.schemas import Line, LineCreate, LinePatch, WorksheetCopy
 from shasmi.platform.authz.decide import Decision
 from shasmi.platform.bus import CommandBus, CommandResult, expect_version
 from shasmi.platform.envelope import Command
@@ -26,8 +27,9 @@ from shasmi.platform.uow import UnitOfWork
 
 __all__ = ["PLANNED_COMMANDS", "register", "worksheet_body"]
 
-# Planned in Sprint 2 S0 (routes answer 501): track S2 registers them.
-PLANNED_COMMANDS = ("ra.worksheet.copy",)
+# Planned in Sprint 2 S0: S2 built and registered ra.worksheet.copy, so none is left.
+PLANNED_COMMANDS: tuple[str, ...] = ()
+_COPIED = ("line_type", "var_name", "label", "formula_expr", "wastage_pct", "per")
 
 
 def worksheet_body(uow: UnitOfWork, item: UUID) -> list[dict[str, Any]]:
@@ -118,11 +120,67 @@ def _delete(uow: UnitOfWork, cmd: Command, d: Decision) -> CommandResult:
     return CommandResult(body, 200, "worksheet_line", line["id"])
 
 
+def _source(uow: UnitOfWork, cmd: Command, p: WorksheetCopy, here: dict[str, Any]) -> dict[str, Any]:
+    """The project the build-up is copied from: this one, or another the caller can read net cost in."""
+    if p.from_project_id is None or p.from_project_id == here["id"]:
+        return here
+    uow.require("cost.net.read", uow.project(p.from_project_id))
+    row = project_repo.project_get(uow.session, uow.caller.org_id, p.from_project_id)
+    if row is None:
+        raise ShasmiError(ProblemType.NOT_FOUND, "Not found")
+    return row
+
+
+def _copy(uow: UnitOfWork, cmd: Command, d: Decision) -> CommandResult:
+    p = _kit.parse(WorksheetCopy, cmd)
+    project, item = _item(uow, cmd)
+    src = _source(uow, cmd, p, project)
+    s, org = uow.session, uow.caller.org_id
+    node = boq_repo.node_get(s, org, src["id"], p.from_node_id)
+    if node is None:
+        raise ShasmiError(ProblemType.NOT_FOUND, "Not found")
+    if node["node_type"] != "ITEM" or node["id"] == item["id"]:
+        raise ShasmiError(ProblemType.VALIDATION, "Copy from another item")
+    lines = resource_repo.lines_of(s, org, node["id"])
+    ids: dict[str, UUID] = {}
+    added: list[str] = []
+    if src["id"] != project["id"]:
+        codes = {ln["resource_code"] for ln in lines if ln["resource_code"] is not None}
+        copied = copy_resources(
+            uow, Side(src["id"], src["currency"]), Side(project["id"], project["currency"]), codes
+        )
+        ids, added = copied.ids, copied.added
+    if p.mode == "REPLACE":
+        for old in resource_repo.lines_of(s, org, item["id"]):
+            resource_repo.line_tombstone(s, org, old["id"], uow.now())
+    keys = [str(k["sort_key"]) for k in resource_repo.line_keys(s, org, item["id"])]
+    for ln in lines:
+        keys.append(key_after(keys, keys[-1] if keys else None))
+        rid = ids.get(ln["resource_code"], ln["resource_id"]) if ln["resource_code"] else None
+        row = {k: ln[k] for k in _COPIED} | {"resource_id": rid}
+        resource_repo.line_insert(
+            s,
+            row
+            | {
+                "id": new_id(),
+                "org": org,
+                "project": project["id"],
+                "item": item["id"],
+                "sort_key": keys[-1],
+            },
+        )
+    summary = f"Copied a build-up ({len(lines)} lines, {p.mode.lower()})"
+    change = Change(summary, {"op": "copy", "from": str(node["id"]), "added": added}, (item["id"],))
+    body = _answer(uow, cmd, project, change, d)
+    return CommandResult(body, 200, "boq_node", item["id"], {"from": str(node["id"]), "mode": p.mode})
+
+
 def register(bus: CommandBus) -> None:
     """Register the worksheet commands."""
     for type_, handler in (
         ("ra.line.create", _create),
         ("ra.line.update", _update),
         ("ra.line.delete", _delete),
+        ("ra.worksheet.copy", _copy),
     ):
         bus.register(type_, 1, permission="ra.edit", handler=handler, resource=node_scope)
