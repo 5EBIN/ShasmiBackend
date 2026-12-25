@@ -39,6 +39,8 @@ class Adapters:
     sync: protocols.SyncPort
     flags: protocols.FlagsPort
     export: protocols.ExportPort
+    support: protocols.SupportDeskPort
+    sso: protocols.SsoPort
 
 
 def build(profile: Profile) -> Adapters:
@@ -65,4 +67,6 @@ def build(profile: Profile) -> Adapters:
         sync=fakes.FakeSync(),
         flags=fakes.FakeFlags(),
         export=fakes.FakeExport(),
+        support=fakes.FakeSupportDesk(),
+        sso=fakes.FakeSso(),
     )

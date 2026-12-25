@@ -28,7 +28,9 @@ __all__ = [
     "FakeRender",
     "FakeRerank",
     "FakeSecrets",
+    "FakeSso",
     "FakeStorage",
+    "FakeSupportDesk",
     "FakeSync",
     "FakeTelemetry",
     "FakeTenantRouter",
@@ -239,3 +241,22 @@ class FakeExport:
         for row in rows:
             writer.writerow([safe_cell(c) for c in row])
         return buffer.getvalue().encode("utf-8")
+
+
+class FakeSupportDesk:
+    """No support desk unless a test names the on-duty account."""
+
+    def __init__(self, user: UUID | None = None) -> None:
+        self.user = user
+
+    def on_duty_user(self, org_id: UUID) -> UUID | None:
+        """The configured account, or None."""
+        return self.user
+
+
+class FakeSso:
+    """SSO set-up is not available yet."""
+
+    def available(self) -> bool:
+        """Never, until the identity adapter can create SAML providers."""
+        return False

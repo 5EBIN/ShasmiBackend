@@ -22,3 +22,10 @@ branch that can't pass yet merges within 3 commits or 1 day.
 T6 Web and T7 Desktop live in the `shasmi` repo. Shared contracts (number kinds, problem types,
 ports, envelopes, migrations) change only through T0. Protected files never go straight to main:
 `tools/gates/`, `.github/`, `tools/gate-allow.txt`, Makefile check targets, git hooks, `AGENTS.md`, `CLAUDE.md`.
+
+## Admin area (Dec 25)
+
+| Track | Owns | Needs first |
+|---|---|---|
+| A1 Admin backend | `src/shasmi/modules/admin/`, `src/shasmi/api/routes/admin.py`, `src/shasmi/adapters/db/admin_repo.py`, `src/shasmi/platform/authz/tiers.py`, migration 0012, `docs/rbac.md` | Sprint 1 on main |
+| A2 Admin web | `shasmi` repo `apps/web` admin screens, from the A1 `openapi.json` | A1 contract on main |

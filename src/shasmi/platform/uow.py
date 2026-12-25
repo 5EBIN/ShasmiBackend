@@ -26,9 +26,10 @@ from shasmi.adapters.db import authz_repo, command_repo
 from shasmi.core.canon import canon_json
 from shasmi.core.problems import ProblemType, ShasmiError
 from shasmi.platform import audit
-from shasmi.platform.authz.decide import Decision, Principal, require_decision
+from shasmi.platform.authz.decide import Decision, Principal, decide, require_decision
 from shasmi.platform.authz.grants import Resource
 from shasmi.platform.authz.policies import AccessContext
+from shasmi.platform.authz.tiers import tier_audience
 from shasmi.platform.db.tenancy import bind_tenant
 from shasmi.platform.envelope import ActorKind, Event
 from shasmi.platform.ids import new_id
@@ -103,6 +104,8 @@ class UnitOfWork:
         self.committed = False
         self.support_scope: str | None = None
         self.audience: Literal["INTERNAL", "EXTERNAL"] = "INTERNAL"
+        self.tier: str | None = None  # org_memberships.org_role (OWNER, ADMIN, ...); see authz.tiers
+        self._device_registered: bool | None = None
 
     @property
     def session(self) -> Session:
@@ -125,7 +128,8 @@ class UnitOfWork:
             m = authz_repo.load_membership(s, c.org_id, c.user_id)
             if m is None or m[1] != "ACTIVE":
                 self._deny("Not an active member of this organisation")
-            self.audience = "EXTERNAL" if m is not None and m[0] == "EXTERNAL" else "INTERNAL"
+            self.tier = m[0] if m is not None else None
+            self.audience = tier_audience(self.tier)
         return self
 
     def _deny(self, title: str) -> None:
@@ -154,6 +158,17 @@ class UnitOfWork:
         return self.clock.now()
 
     # ---- authorization ------------------------------------------------------------------------------
+    def device_registered(self) -> bool:
+        """A request's device counts as registered only once an Admin approved it (and it isn't revoked)."""
+        if self._device_registered is None:
+            c = self.caller
+            self._device_registered = (
+                c.device_registered
+                if c.device_id is None
+                else authz_repo.device_approved(self.session, c.org_id, c.user_id, c.device_id)
+            )
+        return self._device_registered
+
     def principal(self) -> Principal:
         """Grants, policies and epoch for the caller, loaded once per transaction (cached by epoch)."""
         if self._principal is None:
@@ -169,7 +184,7 @@ class UnitOfWork:
                     if c.kind is ActorKind.SUPPORT
                     else authz_repo.load_grants(s, c.org_id, c.user_id),
                     context=AccessContext(
-                        c.client_ip, c.aal, c.device_registered, c.offline, self.now(), self.audience
+                        c.client_ip, c.aal, self.device_registered(), c.offline, self.now(), self.audience
                     ),
                     policies=authz_repo.load_policies(s, c.org_id),
                     support_scope=self.support_scope,  # type: ignore[arg-type]
@@ -178,7 +193,7 @@ class UnitOfWork:
                 if self._cache:
                     self._cache.put(cached)
             ctx = AccessContext(
-                c.client_ip, c.aal, c.device_registered, c.offline, self.now(), cached.context.audience
+                c.client_ip, c.aal, self.device_registered(), c.offline, self.now(), cached.context.audience
             )
             self._principal = replace(cached, context=ctx)  # request facts are never cached
         return self._principal
@@ -205,14 +220,22 @@ class UnitOfWork:
             raise ShasmiError(ProblemType.NOT_FOUND, "Not found")
         return r
 
-    def require(self, key: str, resource: Resource | None = None) -> Decision:
-        """Check one permission on a resource (the org itself when None); raise 403 if denied."""
-        r = resource or Resource(self.caller.org_id)
+    def _local(self, r: Resource) -> Principal:
         p = self.principal()
         tz = self._time_zones.get(r.project_id) if r.project_id else None
         local = p.context.local_time.astimezone(ZoneInfo(tz or DEFAULT_TIME_ZONE))
-        p = replace(p, context=replace(p.context, local_time=local))
-        return require_decision(p, key, r)
+        return replace(p, context=replace(p.context, local_time=local))
+
+    def require(self, key: str, resource: Resource | None = None) -> Decision:
+        """Check one permission on a resource (the org itself when None); raise 403 if denied."""
+        r = resource or Resource(self.caller.org_id)
+        return require_decision(self._local(r), key, r)
+
+    # registry-allow-duplicate: same resolution as require(), but returns the decision instead of raising
+    def decide(self, key: str, resource: Resource | None = None) -> Decision:
+        """require() without raising: the decision and its reason (capabilities, UI hints)."""
+        r = resource or Resource(self.caller.org_id)
+        return decide(self._local(r), key, r)
 
     # ---- side records written in the same transaction ---------------------------------------------
     def audit(self, entry: audit.AuditEntry, chain: UUID = audit.CLOUD_CHAIN) -> bytes:

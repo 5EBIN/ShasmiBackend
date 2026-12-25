@@ -27,6 +27,8 @@ PAIRS = [
     (protocols.SyncPort, fakes.FakeSync),
     (protocols.FlagsPort, fakes.FakeFlags),
     (protocols.ExportPort, fakes.FakeExport),
+    (protocols.SupportDeskPort, fakes.FakeSupportDesk),
+    (protocols.SsoPort, fakes.FakeSso),
 ]
 
 

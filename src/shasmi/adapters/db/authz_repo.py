@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from datetime import time
 from ipaddress import ip_network
 from typing import Any
@@ -13,13 +14,16 @@ from sqlalchemy.orm import Session
 from shasmi.platform.authz.admin import scope_resource
 from shasmi.platform.authz.grants import Grant, Resource, effective_keys
 from shasmi.platform.authz.policies import Policy
+from shasmi.platform.authz.tiers import tier_grant
 
 __all__ = [
+    "device_approved",
     "load_epoch",
     "load_grants",
     "load_membership",
     "load_policies",
     "load_support_scope",
+    "policy_from_row",
     "resolve_bill",
     "resolve_package",
     "resolve_project",
@@ -53,13 +57,17 @@ SELECT d.from_user_id, d.scope_kind, d.scope_id, d.scope_project_id, d.permissio
    AND d.valid_until > now()
 """)
 _POLICIES = text("""
-SELECT id, name, effect, applies_role_id, applies_audience, allowed_cidrs::text[] AS cidrs,
-       require_registered_device, require_aal2, allowed_days, allowed_from, allowed_to, allow_offline
+SELECT id, name, effect, applies_role_id, applies_audience, allowed_cidrs::text[] AS allowed_cidrs,
+       require_registered_device, require_aal2, allowed_days, allowed_from, allowed_to, allow_offline, enabled
   FROM shasmi.access_policies WHERE org_id = :org AND enabled AND deleted_at IS NULL
 """)
 _MEMBERSHIP = text(
     "SELECT org_role, status FROM shasmi.org_memberships WHERE org_id = :org AND user_id = :user"
 )
+_DEVICE = text("""
+SELECT 1 FROM shasmi.devices
+ WHERE org_id = :org AND id = :device AND user_id = :user AND approved_at IS NOT NULL AND revoked_at IS NULL
+""")
 _EPOCH = text("SELECT authz_epoch FROM shasmi.orgs WHERE id = :org")
 _SUPPORT = text("SELECT shasmi.current_support_scope()")
 _PROJECT = text("""
@@ -97,8 +105,13 @@ def _own_grants(s: Session, org: UUID, user: UUID) -> list[Grant]:
 
 
 def load_grants(s: Session, org: UUID, user: UUID) -> tuple[Grant, ...]:
-    """Live role assignments plus live delegations (each delegation lends only keys its giver holds there)."""
+    """Live role assignments, the org tier's admin grant (ACTIVE members only) and live delegations
+    (each delegation lends only keys its giver holds there)."""
     grants = _own_grants(s, org, user)
+    m = load_membership(s, org, user)
+    tier = tier_grant(org, m[0]) if m is not None and m[1] == "ACTIVE" else None
+    if tier is not None:
+        grants.append(tier)
     for d in s.execute(_DELEGATIONS, {"org": org, "user": user}).all():
         lent = _grant(org, d, frozenset(d.permission_keys), role=None, by=d.from_user_id)
         held = effective_keys(_own_grants(s, org, d.from_user_id), scope_resource(lent))
@@ -107,33 +120,40 @@ def load_grants(s: Session, org: UUID, user: UUID) -> tuple[Grant, ...]:
     return tuple(grants)
 
 
+def policy_from_row(r: Mapping[str, Any]) -> Policy:
+    """An access_policies row (allowed_cidrs read as text[]) as a Policy."""
+    start, end = r.get("allowed_from"), r.get("allowed_to")
+    return Policy(
+        id=r["id"],
+        name=r["name"],
+        effect=r["effect"],
+        applies_role_id=r.get("applies_role_id"),
+        applies_audience=r.get("applies_audience"),
+        allowed_cidrs=tuple(ip_network(c) for c in (r.get("allowed_cidrs") or ())),
+        require_registered_device=bool(r.get("require_registered_device")),
+        require_aal2=bool(r.get("require_aal2")),
+        allowed_days=tuple(r.get("allowed_days") or ()),
+        allowed_from=start if isinstance(start, time) else None,
+        allowed_to=end if isinstance(end, time) else None,
+        allow_offline=r.get("allow_offline") is not False,
+        enabled=r.get("enabled") is not False,
+    )
+
+
 def load_policies(s: Session, org: UUID) -> tuple[Policy, ...]:
     """Enabled context rules for the org."""
-    out = []
-    for r in s.execute(_POLICIES, {"org": org}).all():
-        out.append(
-            Policy(
-                id=r.id,
-                name=r.name,
-                effect=r.effect,
-                applies_role_id=r.applies_role_id,
-                applies_audience=r.applies_audience,
-                allowed_cidrs=tuple(ip_network(c) for c in (r.cidrs or ())),
-                require_registered_device=r.require_registered_device,
-                require_aal2=r.require_aal2,
-                allowed_days=tuple(r.allowed_days or ()),
-                allowed_from=r.allowed_from if isinstance(r.allowed_from, time) else None,
-                allowed_to=r.allowed_to if isinstance(r.allowed_to, time) else None,
-                allow_offline=r.allow_offline,
-            )
-        )
-    return tuple(out)
+    return tuple(policy_from_row(dict(r._mapping)) for r in s.execute(_POLICIES, {"org": org}).all())
 
 
 def load_membership(s: Session, org: UUID, user: UUID) -> tuple[str, str] | None:
     """(org_role, status) or None."""
     row = s.execute(_MEMBERSHIP, {"org": org, "user": user}).first()
     return (row.org_role, row.status) if row else None
+
+
+def device_approved(s: Session, org: UUID, user: UUID, device: UUID) -> bool:
+    """The caller's own device, approved by an Admin and not revoked (a registered device, design s3)."""
+    return s.execute(_DEVICE, {"org": org, "user": user, "device": device}).first() is not None
 
 
 def load_epoch(s: Session, org: UUID) -> int:

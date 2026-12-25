@@ -26,7 +26,9 @@ __all__ = [
     "RenderPort",
     "RerankPort",
     "SecretsPort",
+    "SsoPort",
     "StoragePort",
+    "SupportDeskPort",
     "SyncPort",
     "TelemetryPort",
     "TenantRoute",
@@ -217,4 +219,22 @@ class ExportPort(Protocol):
 
     def write_rows(self, header: Sequence[str], rows: Sequence[Sequence[str]]) -> bytes:
         """Write rows and return the file bytes."""
+        ...
+
+
+@runtime_checkable
+class SupportDeskPort(Protocol):
+    """Who on Shasmi's support team takes a break-glass grant (seam: no support desk yet)."""
+
+    def on_duty_user(self, org_id: UUID) -> UUID | None:
+        """The support account a new grant goes to, or None when support isn't set up."""
+        ...
+
+
+@runtime_checkable
+class SsoPort(Protocol):
+    """Company single sign-on set-up in the identity provider (seam: SAML/OIDC set-up comes later)."""
+
+    def available(self) -> bool:
+        """Whether this deployment can set up SSO at all."""
         ...

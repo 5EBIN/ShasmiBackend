@@ -51,4 +51,18 @@ PERMISSIONS = {  # plain assignment: the RBAC gate reads it with ast
     "estimate.lock": Perm(scope="PROJECT", tier="CRITICAL", external_ok=False, module="boq"),
     "sync.checkout": Perm(scope="PROJECT", tier="LOW", external_ok=False, module="sync"),
     "suggestion.accept": Perm(scope="PROJECT", tier="LOW", external_ok=False, module="ml"),
+    # 0012: the company admin area (design section 4). Owners/Admins get these from their org tier.
+    "org.members.manage": Perm(scope="ORG", tier="CRITICAL", external_ok=False, module="admin"),
+    "org.roles.manage": Perm(scope="ORG", tier="CRITICAL", external_ok=False, module="admin"),
+    "org.units.manage": Perm(scope="ORG", tier="CRITICAL", external_ok=False, module="admin"),
+    "org.policies.manage": Perm(scope="ORG", tier="CRITICAL", external_ok=False, module="admin"),
+    "org.sso.manage": Perm(scope="ORG", tier="CRITICAL", external_ok=False, module="admin"),
+    "support.grant": Perm(scope="ORG", tier="CRITICAL", external_ok=False, module="admin"),
+    "org.billing": Perm(scope="ORG", tier="CRITICAL", external_ok=False, module="admin"),
+    "org.audit.read": Perm(scope="ORG", tier="HIGH", external_ok=False, module="admin"),
+    "project.move": Perm(scope="PROJECT", tier="HIGH", external_ok=False, module="project"),
+    "project.members.manage": Perm(scope="PROJECT", tier="HIGH", external_ok=False, module="project"),
+    "finance.read": Perm(scope="PROJECT", tier="HIGH", external_ok=False, module="post_contract"),
+    "payment.record": Perm(scope="PROJECT", tier="HIGH", external_ok=False, module="post_contract"),
+    "tender.docs.issue": Perm(scope="PROJECT", tier="HIGH", external_ok=False, module="procurement"),
 }

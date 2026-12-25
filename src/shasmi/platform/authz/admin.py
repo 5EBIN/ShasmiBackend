@@ -16,12 +16,13 @@ from shasmi.platform.authz.grants import Grant, Resource
 
 __all__ = ["SOD_PAIRS", "check_grantable", "check_sod", "overlaps", "scope_resource"]
 
-SOD_PAIRS: frozenset[tuple[str, str]] = frozenset(  # matches the sod_rules seed in migration 0001
+SOD_PAIRS: frozenset[tuple[str, str]] = frozenset(  # matches the sod_rules seed (0001, 0007)
     {
         ("ipc.prepare", "ipc.certify"),
         ("library.rate.propose", "library.rate.approve"),
         ("award.recommend", "award.approve"),
         ("variation.raise", "variation.approve"),
+        ("estimate.prepare", "estimate.lock"),  # 0007
     }
 )
 
@@ -74,9 +75,15 @@ def check_sod(existing: Iterable[Grant], new: Grant, pairs: frozenset[tuple[str,
                 )
 
 
-def check_grantable(grantor: Iterable[Grant], new: Grant, *, manages_members: bool = False) -> None:
-    """A grantor gives only keys they hold at that scope. A member manager (Owner/Admin) may give
-    keys they lack, except CRITICAL ones (RT-04: no escalation to approvals they couldn't make)."""
+def check_grantable(
+    grantor: Iterable[Grant], new: Grant, *, manages_members: bool = False, top: bool = False
+) -> None:
+    """What a grantor may give (Sebin's grant hierarchy, Dec 25; design section 9):
+    top (Owner): any key, approvals included (no self-grants: the database refuses those);
+    manages_members (Admin): any key except CRITICAL ones they don't hold;
+    everyone else (project or branch administrators): only keys they hold at that scope (RT-04)."""
+    if top:
+        return
     held: set[str] = set()
     target = scope_resource(new)
     for g in grantor:
