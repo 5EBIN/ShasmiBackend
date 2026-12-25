@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import StrEnum
 
+from shasmi.adapters.files import PdfRender, SpreadsheetExport, SpreadsheetParser
 from shasmi.adapters.support_desk import EnvSupportDesk
 from shasmi.ports import fakes, protocols
 
@@ -62,12 +63,12 @@ def build(profile: Profile) -> Adapters:
         llm=fakes.FakeLLM(),
         embedding=fakes.FakeEmbedding(),
         rerank=fakes.FakeRerank(),
-        render=fakes.FakeRender(),
-        import_parser=fakes.FakeImportParser(),
+        render=PdfRender(),  # real in every profile: pure Python, no service behind it (track S3)
+        import_parser=SpreadsheetParser(),
         notify=fakes.FakeNotify(),
         sync=fakes.FakeSync(),
         flags=fakes.FakeFlags(),
-        export=fakes.FakeExport(),
+        export=SpreadsheetExport(),
         support=fakes.FakeSupportDesk() if profile is Profile.TEST else EnvSupportDesk(),
         sso=fakes.FakeSso(),
     )

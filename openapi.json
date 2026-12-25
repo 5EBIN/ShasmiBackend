@@ -20336,8 +20336,7 @@
         "summary": "Request Export",
         "tags": [
           "reports"
-        ],
-        "x-shasmi-stub": "S3"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/fx-rates": {
@@ -21205,8 +21204,7 @@
         "tags": [
           "reports"
         ],
-        "x-max-bytes": 26214400,
-        "x-shasmi-stub": "S3"
+        "x-max-bytes": 26214400
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/imports/{import_id}": {
@@ -21311,8 +21309,7 @@
         "summary": "Get Import",
         "tags": [
           "reports"
-        ],
-        "x-shasmi-stub": "S3"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/imports/{import_id}/apply": {
@@ -21446,8 +21443,7 @@
         "summary": "Apply Import",
         "tags": [
           "reports"
-        ],
-        "x-shasmi-stub": "S3"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/items/{node_id}/pricing": {
@@ -22931,7 +22927,7 @@
     },
     "/v1/orgs/{org_id}/projects/{project_id}/jobs/{job_id}/file": {
       "get": {
-        "description": "Download the file a finished export or print job made.",
+        "description": "Download the file a finished export or print job made (only its requester can).",
         "operationId": "reports_download_job_file",
         "parameters": [
           {
@@ -23044,8 +23040,7 @@
         "summary": "Download Job File",
         "tags": [
           "reports"
-        ],
-        "x-shasmi-stub": "S3"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/markups": {
@@ -25182,8 +25177,7 @@
         "summary": "Request Print",
         "tags": [
           "reports"
-        ],
-        "x-shasmi-stub": "S3"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/rate-analyses": {

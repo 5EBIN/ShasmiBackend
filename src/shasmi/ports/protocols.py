@@ -12,6 +12,8 @@ from datetime import date, datetime
 from typing import Protocol, runtime_checkable
 from uuid import UUID
 
+from shasmi.ports.documents import Report
+
 __all__ = [
     "BillingPort",
     "ClockPort",
@@ -188,6 +190,10 @@ class ImportParserPort(Protocol):
         """Cells as text; numbers are parsed later through the bounded types."""
         ...
 
+    def sheets(self, data: bytes) -> list[str]:
+        """The visible sheet names, in workbook order (one name for a CSV file)."""
+        ...
+
 
 @runtime_checkable
 class NotifyPort(Protocol):
@@ -222,6 +228,10 @@ class ExportPort(Protocol):
 
     def write_rows(self, header: Sequence[str], rows: Sequence[Sequence[str]]) -> bytes:
         """Write rows and return the file bytes."""
+        ...
+
+    def write_xlsx(self, report: Report) -> bytes:
+        """Write a report as an xlsx workbook: numbers as numbers, text through safe_cell."""
         ...
 
 

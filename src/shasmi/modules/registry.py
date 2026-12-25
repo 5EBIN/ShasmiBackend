@@ -10,6 +10,7 @@ from shasmi.modules.boq import markups
 from shasmi.modules.library import commands as library_commands
 from shasmi.modules.projects import commands as project_commands
 from shasmi.modules.ra import commands as ra_commands
+from shasmi.modules.reports import commands as report_commands
 from shasmi.platform.bus import CommandBus
 
 __all__ = ["BUS", "build_bus"]
@@ -23,6 +24,7 @@ def build_bus() -> CommandBus:
     markups.register(bus)
     library_commands.register(bus)
     ra_commands.register(bus)
+    report_commands.register(bus)
     approval_commands.register(bus)
     admin_commands.register(bus)
     admin_commands.register(bus, admin_mfa.COMMANDS)

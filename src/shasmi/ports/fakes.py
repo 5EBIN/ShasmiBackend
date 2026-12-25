@@ -11,6 +11,7 @@ from uuid import UUID
 from zoneinfo import ZoneInfo
 
 from shasmi.core.problems import ProblemType, ShasmiError
+from shasmi.ports.documents import Report
 from shasmi.ports.protocols import TenantRoute, VerifiedIdentity
 from shasmi.ports.safe_cell import safe_cell
 
@@ -199,6 +200,10 @@ class FakeImportParser:
         """Rows of cells as text."""
         yield from csv.reader(io.StringIO(data.decode("utf-8")))
 
+    def sheets(self, data: bytes) -> list[str]:
+        """A CSV file is one sheet."""
+        return ["CSV"]
+
 
 class FakeNotify:
     """Keeps sent notices."""
@@ -241,6 +246,12 @@ class FakeExport:
         for row in rows:
             writer.writerow([safe_cell(c) for c in row])
         return buffer.getvalue().encode("utf-8")
+
+    def write_xlsx(self, report: Report) -> bytes:
+        """Not a workbook: the report's cells as CSV, enough for tests of the calling code."""
+        return self.write_rows(
+            [c.title for c in report.columns], [[c or "" for c in r.cells] for r in report.rows]
+        )
 
 
 class FakeSupportDesk:
