@@ -39,6 +39,7 @@ __all__ = [
     "dismiss",
     "open_for",
     "propose",
+    "store",
 ]
 
 
@@ -157,23 +158,24 @@ def _decide(uow: UnitOfWork, s: Suggestion, status: Status, command_id: UUID | N
         raise ShasmiError(ProblemType.CONFLICT_STALE_VERSION, "This suggestion was already decided")
 
 
+def store(uow: UnitOfWork, items: Sequence[Suggestion]) -> None:
+    """Store new OPEN suggestions of the caller's org inside the caller's unit of work."""
+    for s in items:
+        if s.org_id != uow.caller.org_id or s.status is not Status.OPEN:
+            raise ShasmiError(ProblemType.VALIDATION, "Suggestions must be new and for this organisation")
+        if s.project_id is not None:
+            uow.project(s.project_id)
+        repo.insert(
+            uow.session,
+            {"id": s.id, "org": s.org_id, "project": s.project_id, "kind": s.kind.value,
+             "subject": s.subject_id, "proposal": s.proposal.model_dump(), "explanation": s.explanation,
+             "model": s.model, "score": s.score, "at": s.created_at},
+        )  # fmt: skip
+
+
 def propose(rt: Runtime, caller: Caller, items: Sequence[Suggestion]) -> None:
     """Store a model's suggestions (from a job running as the requesting user); nothing else changes."""
-
-    def run(uow: UnitOfWork) -> None:
-        for s in items:
-            if s.org_id != uow.caller.org_id or s.status is not Status.OPEN:
-                raise ShasmiError(ProblemType.VALIDATION, "Suggestions must be new and for this organisation")
-            if s.project_id is not None:
-                uow.project(s.project_id)
-            repo.insert(
-                uow.session,
-                {"id": s.id, "org": s.org_id, "project": s.project_id, "kind": s.kind.value,
-                 "subject": s.subject_id, "proposal": s.proposal.model_dump(), "explanation": s.explanation,
-                 "model": s.model, "score": s.score, "at": s.created_at},
-            )  # fmt: skip
-
-    transaction(rt, caller, run, commit=True)
+    transaction(rt, caller, lambda uow: store(uow, items), commit=True)
 
 
 def open_for(

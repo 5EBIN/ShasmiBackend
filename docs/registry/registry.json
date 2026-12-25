@@ -1700,6 +1700,18 @@
    "exported": true
   },
   {
+   "id": "py:shasmi.adapters.db.match_repo.past_rate_candidates",
+   "lang": "py",
+   "kind": "function",
+   "name": "past_rate_candidates",
+   "qualname": "shasmi.adapters.db.match_repo.past_rate_candidates",
+   "module": "shasmi.adapters.db.match_repo",
+   "file": "src/shasmi/adapters/db/match_repo.py",
+   "signature": "(s: Session, org: UUID, project: UUID, item: Mapping[str, object], *, pool: int) -> list[dict[str, Any]]",
+   "doc": "Items elsewhere in the org whose build-up could price `item` ({description, unit}): up to `pool`",
+   "exported": true
+  },
+  {
    "id": "py:shasmi.adapters.db.mfa_repo._page",
    "lang": "py",
    "kind": "function",
@@ -5708,6 +5720,22 @@
    }
   },
   {
+   "id": "py:shasmi.api.routes.suggestions.match_past_rates",
+   "lang": "py",
+   "kind": "route",
+   "name": "match_past_rates",
+   "qualname": "shasmi.api.routes.suggestions.match_past_rates",
+   "module": "shasmi.api.routes.suggestions",
+   "file": "src/shasmi/api/routes/suggestions.py",
+   "signature": "(project_id: UUID, node_id: UUID, request: Request, caller: Annotated[Caller, require('ra.edit', bill='node_id', hold=False)]) -> JSONResponse",
+   "doc": "Find build-ups of similar past items for this item; returns its open rate-match suggestions.",
+   "exported": true,
+   "route": {
+    "method": "POST",
+    "path": "/orgs/{org_id}/projects/{project_id}/items/{node_id}/rate-matches"
+   }
+  },
+  {
    "id": "py:shasmi.api.routes.sync.CheckoutCreate",
    "lang": "py",
    "kind": "class",
@@ -7816,6 +7844,138 @@
    "exported": true
   },
   {
+   "id": "py:shasmi.ml.matching.Candidate",
+   "lang": "py",
+   "kind": "class",
+   "name": "Candidate",
+   "qualname": "shasmi.ml.matching.Candidate",
+   "module": "shasmi.ml.matching",
+   "file": "src/shasmi/ml/matching.py",
+   "signature": "",
+   "doc": "A past item that could price the subject, with its fused score.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ml.matching.MatchPorts",
+   "lang": "py",
+   "kind": "class",
+   "name": "MatchPorts",
+   "qualname": "shasmi.ml.matching.MatchPorts",
+   "module": "shasmi.ml.matching",
+   "file": "src/shasmi/ml/matching.py",
+   "signature": "",
+   "doc": "The adapters matching uses: org flags, and the reranker that runs only when flagged on.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ml.matching.PastRateMatcher",
+   "lang": "py",
+   "kind": "class",
+   "name": "PastRateMatcher",
+   "qualname": "shasmi.ml.matching.PastRateMatcher",
+   "module": "shasmi.ml.matching",
+   "file": "src/shasmi/ml/matching.py",
+   "signature": "",
+   "doc": "SuggesterPort over one unit of work: past build-ups for one item, best first.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ml.matching.PastRateMatcher.__init__",
+   "lang": "py",
+   "kind": "method",
+   "name": "__init__",
+   "qualname": "shasmi.ml.matching.PastRateMatcher.__init__",
+   "module": "shasmi.ml.matching",
+   "file": "src/shasmi/ml/matching.py",
+   "signature": "(self, uow: UnitOfWork, rerank: RerankPort | None=None, top: int=TOP) -> None",
+   "doc": "",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ml.matching.PastRateMatcher._can_read",
+   "lang": "py",
+   "kind": "method",
+   "name": "_can_read",
+   "qualname": "shasmi.ml.matching.PastRateMatcher._can_read",
+   "module": "shasmi.ml.matching",
+   "file": "src/shasmi/ml/matching.py",
+   "signature": "(self, project_id: UUID) -> bool",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.ml.matching.PastRateMatcher._suggestion",
+   "lang": "py",
+   "kind": "method",
+   "name": "_suggestion",
+   "qualname": "shasmi.ml.matching.PastRateMatcher._suggestion",
+   "module": "shasmi.ml.matching",
+   "file": "src/shasmi/ml/matching.py",
+   "signature": "(self, org: UUID, project: UUID, node: UUID, c: Candidate, model: str) -> Suggestion",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.ml.matching.PastRateMatcher.suggest",
+   "lang": "py",
+   "kind": "method",
+   "name": "suggest",
+   "qualname": "shasmi.ml.matching.PastRateMatcher.suggest",
+   "module": "shasmi.ml.matching",
+   "file": "src/shasmi/ml/matching.py",
+   "signature": "(self, org_id: UUID, project_id: UUID | None, subject: Mapping[str, object]) -> list[Suggestion]",
+   "doc": "Suggestions for subject {node_id, description, unit}; empty when nothing past fits.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ml.matching._open_sources",
+   "lang": "py",
+   "kind": "function",
+   "name": "_open_sources",
+   "qualname": "shasmi.ml.matching._open_sources",
+   "module": "shasmi.ml.matching",
+   "file": "src/shasmi/ml/matching.py",
+   "signature": "(uow: UnitOfWork, project: UUID, node: UUID) -> set[str]",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.ml.matching._ranks",
+   "lang": "py",
+   "kind": "function",
+   "name": "_ranks",
+   "qualname": "shasmi.ml.matching._ranks",
+   "module": "shasmi.ml.matching",
+   "file": "src/shasmi/ml/matching.py",
+   "signature": "(rows: Sequence[Mapping[str, Any]], flag: str, key: str) -> dict[UUID, int]",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.ml.matching.fuse",
+   "lang": "py",
+   "kind": "function",
+   "name": "fuse",
+   "qualname": "shasmi.ml.matching.fuse",
+   "module": "shasmi.ml.matching",
+   "file": "src/shasmi/ml/matching.py",
+   "signature": "(rows: Sequence[Mapping[str, Any]], k: int=RRF_K) -> list[Candidate]",
+   "doc": "Order candidates by reciprocal rank fusion of the trigram and full-text lists, best first.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ml.matching.suggest_rate_matches",
+   "lang": "py",
+   "kind": "function",
+   "name": "suggest_rate_matches",
+   "qualname": "shasmi.ml.matching.suggest_rate_matches",
+   "module": "shasmi.ml.matching",
+   "file": "src/shasmi/ml/matching.py",
+   "signature": "(rt: Runtime, caller: Caller, project_id: UUID, node_id: UUID, ports: MatchPorts) -> list[Suggestion]",
+   "doc": "Find past build-ups for one item, store the new ones, return the item's open rate matches.",
+   "exported": true
+  },
+  {
    "id": "py:shasmi.ml.suggestions.AcceptSuggestion",
    "lang": "py",
    "kind": "class",
@@ -8041,6 +8201,18 @@
    "file": "src/shasmi/ml/suggestions.py",
    "signature": "(rt: Runtime, caller: Caller, items: Sequence[Suggestion]) -> None",
    "doc": "Store a model's suggestions (from a job running as the requesting user); nothing else changes.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.ml.suggestions.store",
+   "lang": "py",
+   "kind": "function",
+   "name": "store",
+   "qualname": "shasmi.ml.suggestions.store",
+   "module": "shasmi.ml.suggestions",
+   "file": "src/shasmi/ml/suggestions.py",
+   "signature": "(uow: UnitOfWork, items: Sequence[Suggestion]) -> None",
+   "doc": "Store new OPEN suggestions of the caller's org inside the caller's unit of work.",
    "exported": true
   },
   {
