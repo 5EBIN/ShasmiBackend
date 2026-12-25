@@ -12,6 +12,8 @@ from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
+from shasmi.platform.authz.catalogue import ANY_SCOPE_KEYS
+
 __all__ = ["Grant", "Resource", "ScopeKind", "effective_keys", "unit_contains"]
 
 ScopeKind = Literal["ORG", "UNIT", "PROJECT", "PACKAGE", "BILL"]
@@ -75,9 +77,12 @@ class Grant:
 
 
 def effective_keys(grants: Iterable[Grant], resource: Resource) -> frozenset[str]:
-    """Union of the permissions of every grant that covers the resource."""
+    """Union of the permissions of every grant that covers the resource, plus ANY_SCOPE_KEYS held in
+    any internal grant of the resource's organisation."""
     keys: set[str] = set()
     for g in grants:
         if g.covers(resource):
             keys |= g.permissions
+        elif g.org_id == resource.org_id and g.audience == "INTERNAL":
+            keys |= g.permissions & ANY_SCOPE_KEYS
     return frozenset(keys)

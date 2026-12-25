@@ -4801,6 +4801,18 @@
    "exported": false
   },
   {
+   "id": "py:shasmi.api.routes.library._library",
+   "lang": "py",
+   "kind": "function",
+   "name": "_library",
+   "qualname": "shasmi.api.routes.library._library",
+   "module": "shasmi.api.routes.library",
+   "file": "src/shasmi/api/routes/library.py",
+   "signature": "(auth: Authorized) -> UUID",
+   "doc": "",
+   "exported": false
+  },
+  {
    "id": "py:shasmi.api.routes.library._line_version",
    "lang": "py",
    "kind": "function",
@@ -4938,6 +4950,18 @@
    "allow_duplicate": "route glue, one per operation; the command it sends differs"
   },
   {
+   "id": "py:shasmi.api.routes.library.get_library_resource",
+   "lang": "py",
+   "kind": "function",
+   "name": "get_library_resource",
+   "qualname": "shasmi.api.routes.library.get_library_resource",
+   "module": "shasmi.api.routes.library",
+   "file": "src/shasmi/api/routes/library.py",
+   "signature": "(resource_id: UUID, auth: Annotated[Authorized, require('library.read')]) -> JSONResponse",
+   "doc": "A library resource with its recipe lines. The ETag is the resource's version.",
+   "exported": false
+  },
+  {
    "id": "py:shasmi.api.routes.library.get_promotion",
    "lang": "py",
    "kind": "function",
@@ -4971,6 +4995,18 @@
    "file": "src/shasmi/api/routes/library.py",
    "signature": "(project_id: UUID, node_id: UUID, auth: Annotated[Authorized, require('cost.net.read', bill='node_id')]) -> Worksheet",
    "doc": "An item's worksheet lines with their coefficients and amounts.",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.library.list_library_resources",
+   "lang": "py",
+   "kind": "function",
+   "name": "list_library_resources",
+   "qualname": "shasmi.api.routes.library.list_library_resources",
+   "module": "shasmi.api.routes.library",
+   "file": "src/shasmi/api/routes/library.py",
+   "signature": "(auth: Annotated[Authorized, require('library.read')], limit: Limit=100, cursor: Cursor=None, q: Annotated[str | None, Query(max_length=80)]=None, category: Annotated[Literal['M', 'L', 'P', 'S', 'O'] | None, Query()]=None) -> ResourceList",
+   "doc": "The company library's resources by code, with their rates; `q` matches code or description.",
    "exported": false
   },
   {
@@ -13673,7 +13709,7 @@
    "module": "shasmi.platform.authz.grants",
    "file": "src/shasmi/platform/authz/grants.py",
    "signature": "(grants: Iterable[Grant], resource: Resource) -> frozenset[str]",
-   "doc": "Union of the permissions of every grant that covers the resource.",
+   "doc": "Union of the permissions of every grant that covers the resource, plus ANY_SCOPE_KEYS held in",
    "exported": true
   },
   {

@@ -240,3 +240,38 @@ def world_rows(world: World, stmt: str, **params: object) -> list[object]:
     with world.admin.begin() as c:
         c.execute(text("SET search_path = shasmi, extensions"))
         return [r[0] for r in c.execute(text(stmt), params).all()]
+
+
+def test_library_read_for_project_scoped_estimators(
+    world: World, app: FastAPI, worker_engine: Engine, rt: Runtime
+) -> None:
+    """Sebin, Dec 25: library.read, held on one project, lets an estimator read and copy the library;
+    it doesn't let them change it, and without it the library stays hidden."""
+    estimator(world)  # org-wide: builds the library
+    lib = _master(Api(app, world, "est"))
+    lib_res = _library(Api(app, world, "est"), lib)
+    job = world.project("JOB-1")
+    for name, extra in (("site", ("library.read",)), ("plain", ())):
+        world.user(name)
+        world.role(name.upper(), "project.read", "project.edit", "ra.edit", "cost.net.read", *extra)
+        world.grant(name, name.upper(), "PROJECT", job)
+    site, plain = Api(app, world, "site"), Api(app, world, "plain")
+    listed = site.get("/library/resources").json()["items"]
+    assert {r["resource_code"]: r["base_rate"] for r in listed}["M1002"] == "300.00000000"
+    one = site.get(f"/library/resources/{lib_res['C-CONC']['id']}").json()
+    assert [ln["child_code"] for ln in one["lines"]] == ["M1002", "L1001"]
+    assert plain.get("/library/resources").status_code == 403
+    # reading isn't editing: the MASTER project's own routes still need a grant there
+    m = lib_res["M1002"]
+    assert site.patch(f"{lib}/resources/{m['id']}", {"base_rate": "1"}, m["version"]).status_code in (
+        403,
+        404,
+    )
+    assert site.get(f"{lib}/resources").status_code in (403, 404)
+    # the template copy reads the library through RLS as the requester
+    worker = Runtime(make_sessions(worker_engine), rt.clock)
+    assert site.post(f"/projects/{job}/template/apply", {}).status_code == 202
+    assert jobs.run_due(worker, JOBS).get("DONE") == 1
+    codes = sorted(r["resource_code"] for r in site.get(f"/projects/{job}/resources").json()["items"])
+    assert codes == ["C-CONC", "L1001", "M1002", "P3001"]
+    assert plain.post(f"/projects/{job}/template/apply", {}).status_code == 422  # no library they can read

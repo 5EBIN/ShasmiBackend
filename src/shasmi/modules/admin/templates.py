@@ -15,6 +15,8 @@ __all__ = ["TEMPLATES", "Template"]
 
 _BOQ = ("boq.structure.edit", "boq.qty.edit", "boq.rate.edit", "ra.edit")
 _SEE_COST = ("project.read", "cost.net.read", "margin.read")
+_LIB = "library.read"  # internal estimating roles price from the company library (0020)
+_PRICE = (*_SEE_COST, _LIB)
 
 
 @dataclass(frozen=True, slots=True)
@@ -38,13 +40,29 @@ TEMPLATES: tuple[Template, ...] = (
         "DIRECTOR",
         "Director",
         ("ORG", "UNIT"),
-        (*_SEE_COST, "estimate.lock", "award.approve", "variation.approve", "ipc.certify", "org.audit.read"),
+        (
+            *_SEE_COST,
+            _LIB,
+            "estimate.lock",
+            "award.approve",
+            "variation.approve",
+            "ipc.certify",
+            "org.audit.read",
+        ),
     ),
     Template(
         "COMMERCIAL_MANAGER",
         "Commercial Manager",
         ("ORG", "UNIT", "PROJECT"),
-        (*_SEE_COST, "markup.edit", "estimate.lock", "award.approve", "variation.approve", "ipc.certify"),
+        (
+            *_SEE_COST,
+            _LIB,
+            "markup.edit",
+            "estimate.lock",
+            "award.approve",
+            "variation.approve",
+            "ipc.certify",
+        ),
     ),
     Template(
         "ESTIMATION_MANAGER",
@@ -53,6 +71,7 @@ TEMPLATES: tuple[Template, ...] = (
         (
             *_SEE_COST,
             *_BOQ,
+            _LIB,
             "project.create",
             "project.edit",
             "markup.edit",
@@ -65,11 +84,21 @@ TEMPLATES: tuple[Template, ...] = (
         "ESTIMATOR",
         "Estimator",
         ("PROJECT",),
-        (*_SEE_COST, *_BOQ, "estimate.prepare", "library.rate.propose", "suggestion.accept", "sync.checkout"),
+        (
+            *_SEE_COST,
+            *_BOQ,
+            _LIB,
+            "estimate.prepare",
+            "library.rate.propose",
+            "suggestion.accept",
+            "sync.checkout",
+        ),
     ),
-    Template("QS", "Quantity Surveyor", ("PROJECT",), ("project.read", "boq.qty.edit", "sync.checkout")),
     Template(
-        "PROCUREMENT", "Procurement", ("PROJECT",), ("project.read", "cost.net.read", "award.recommend")
+        "QS", "Quantity Surveyor", ("PROJECT",), ("project.read", "boq.qty.edit", _LIB, "sync.checkout")
+    ),
+    Template(
+        "PROCUREMENT", "Procurement", ("PROJECT",), ("project.read", "cost.net.read", _LIB, "award.recommend")
     ),
     Template("PLANNER", "Planner", ("PROJECT",), _SEE_COST),
     Template("SITE_QS", "Site QS / PM", ("PROJECT",), (*_SEE_COST, "variation.raise", "ipc.prepare")),

@@ -71,6 +71,7 @@ P = "/orgs/{org_id}/projects/{project_id}"
 RES = P + "/resources/{resource_id}"
 WS = P + "/items/{node_id}/worksheet"
 MERGE = "application/merge-patch+json"
+LIBRARY_RATES = frozenset({"NET_COST"})  # library.read shows the library's own rates
 
 
 @dataclass(frozen=True, slots=True)
@@ -278,7 +279,44 @@ def delete_worksheet_line(
     return dispatch(request, caller, "ra.line.delete", None, on)
 
 
-# Sprint 2 S2: library promotions and the company template copy.
+# Sprint 2 S2: the company library for its users, library promotions and the company template copy.
+# library.read counts held at any scope (ANY_SCOPE_KEYS), and its holders see library rates.
+
+
+def _library(auth: Authorized) -> UUID:
+    row = library_repo.master_project(auth.uow.session, auth.uow.caller.org_id)
+    if row is None:
+        raise ShasmiError(ProblemType.NOT_FOUND, "There is no company library")
+    return UUID(str(row["id"]))
+
+
+@org_routes.get(LIB + "/resources", response_model_exclude_unset=True)
+def list_library_resources(
+    auth: Annotated[Authorized, require("library.read")],
+    limit: Limit = 100,
+    cursor: Cursor = None,
+    q: Annotated[str | None, Query(max_length=80)] = None,
+    category: Annotated[Literal["M", "L", "P", "S", "O"] | None, Query()] = None,
+) -> ResourceList:
+    """The company library's resources by code, with their rates; `q` matches code or description."""
+    offset = offset_of(cursor)
+    page = {"q": q, "category": category, "limit": limit, "offset": offset}
+    rows = resource_repo.resource_list(auth.uow.session, auth.uow.caller.org_id, _library(auth), page)
+    items = _kit.dump_rows(Resource, rows, RESOURCE_FIELDS, LIBRARY_RATES)
+    return ResourceList.model_validate({"items": items, "next_cursor": next_cursor(offset, limit, len(rows))})
+
+
+@org_routes.get(LIB + "/resources/{resource_id}", response_model=Recipe)
+def get_library_resource(
+    resource_id: UUID, auth: Annotated[Authorized, require("library.read")]
+) -> JSONResponse:
+    """A library resource with its recipe lines. The ETag is the resource's version."""
+    row = resource_repo.resource_get(auth.uow.session, auth.uow.caller.org_id, _library(auth), resource_id)
+    if row is None:
+        raise ShasmiError(ProblemType.NOT_FOUND, "Not found")
+    body = {"resource": _kit.dump(Resource, row, RESOURCE_FIELDS, LIBRARY_RATES)}
+    body["lines"] = recipe_body(auth.uow, resource_id)  # type: ignore[assignment]
+    return JSONResponse(body, headers={"ETag": f'"{row["version"]}"', "Cache-Control": "no-store"})
 
 
 @routes.post(

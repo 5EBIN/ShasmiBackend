@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal
 
-__all__ = ["APPROVAL_KEYS", "PERMISSIONS", "STEP_UP_WRITE_KEYS", "Perm"]
+__all__ = ["ANY_SCOPE_KEYS", "APPROVAL_KEYS", "PERMISSIONS", "STEP_UP_WRITE_KEYS", "Perm"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -28,6 +28,7 @@ PERMISSIONS = {  # plain assignment: the RBAC gate reads it with ast
     "ipc.certify": Perm(scope="PROJECT", tier="CRITICAL", external_ok=False, module="post_contract"),
     "library.rate.propose": Perm(scope="ORG", tier="LOW", external_ok=False, module="library"),
     "library.rate.approve": Perm(scope="ORG", tier="CRITICAL", external_ok=False, module="library"),
+    "library.read": Perm(scope="ORG", tier="LOW", external_ok=False, module="library"),  # 0020
     "award.recommend": Perm(scope="PROJECT", tier="HIGH", external_ok=False, module="procurement"),
     "award.approve": Perm(scope="PROJECT", tier="CRITICAL", external_ok=False, module="procurement"),
     "variation.raise": Perm(scope="PROJECT", tier="LOW", external_ok=False, module="post_contract"),
@@ -69,6 +70,9 @@ PERMISSIONS = {  # plain assignment: the RBAC gate reads it with ast
 }
 
 # Approval keys: whoever holds one is on the MFA floor (platform/authz/mfa.py).
+# Held in any internal grant (any scope) these count company-wide: the company library is shared, so an
+# estimator granted on one project still prices from it (0020, Sebin Dec 25). RLS mirrors this.
+ANY_SCOPE_KEYS = frozenset({"library.read"})
 APPROVAL_KEYS = frozenset(k for k in PERMISSIONS if k.endswith((".approve", ".certify", ".lock")))
 # Changes under these keys need aal2 and a sign-in in the last 15 minutes (auth audit item 10): every
 # CRITICAL key (members, roles, branches, rules, SSO, support, billing, approvals), plus project role
