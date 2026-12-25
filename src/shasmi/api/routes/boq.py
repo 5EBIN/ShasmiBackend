@@ -7,13 +7,14 @@ belongs to another project than the one in the path is 404 (BOLA, C24).
 
 from __future__ import annotations
 
+import json
 from typing import Annotated, Any
 from uuid import UUID
 
 from fastapi import Body, Request
 from fastapi.responses import JSONResponse
 
-from shasmi.adapters.db import boq_repo
+from shasmi.adapters.db import boq_repo, revision_repo
 from shasmi.api.routes._http import (
     ACCEPTED,
     IDEMPOTENT,
@@ -25,16 +26,15 @@ from shasmi.api.routes._http import (
     dispatch,
     if_match,
     next_cursor,
-    not_built,
     offset_of,
     project_of,
     router,
-    stub,
 )
 from shasmi.core.problems import ProblemType, ShasmiError
 from shasmi.modules import _kit
 from shasmi.modules._jobs import Job
 from shasmi.modules.boq.commands import NODE_FIELDS
+from shasmi.modules.boq.recalc import job_body
 from shasmi.modules.boq.schemas import (
     BillCreate,
     Markup,
@@ -52,6 +52,7 @@ from shasmi.modules.boq.schemas import (
     QtyPatch,
     RecalcCreate,
 )
+from shasmi.modules.revisions.commands import REVISION_FIELDS, deltas, revision_body
 from shasmi.modules.revisions.schemas import (
     DeltaList,
     Revision,
@@ -260,40 +261,50 @@ def delete_markup(
     )
 
 
-# Sprint 2 S0 contract: S1 builds these handlers (revision snapshot, revision diff, recalculation jobs).
+# Sprint 2 S1: revision snapshot, revision diff, recalculation jobs (contract fixed in S0).
 
 
-@routes.post(
-    P + "/revisions", status_code=201, openapi_extra=stub("S1", IDEMPOTENT), response_model=RevisionChange
-)
+def _job_location(request: Request, body: Any) -> str:
+    return f"{request.url.path.rsplit('/', 1)[0]}/jobs/{body['id']}"
+
+
+@routes.post(P + "/revisions", status_code=201, openapi_extra=IDEMPOTENT, response_model=RevisionChange)
 def create_revision(
     project_id: UUID,
     body: RevisionCreate,
+    request: Request,
     caller: Annotated[Caller, require("estimate.prepare", project="project_id", hold=False)],
 ) -> JSONResponse:
     """Freeze the BOQ as a labelled revision (a snapshot with its tender totals)."""
-    not_built("revision.snapshot.create", "S1")
+    return dispatch(request, caller, "revision.snapshot.create", body, On(project_id))
 
 
-@routes.get(P + "/revisions", openapi_extra=stub("S1"))
+@routes.get(P + "/revisions", response_model_exclude_unset=True)
 def list_revisions(
     auth: Annotated[Authorized, require("project.read", project="project_id")],
     limit: Limit = 50,
     cursor: Cursor = None,
 ) -> RevisionList:
     """The project's revisions, newest first."""
-    not_built("revision list", "S1")
+    offset, uow = offset_of(cursor), auth.uow
+    rows = revision_repo.revision_page(
+        uow.session, uow.caller.org_id, project_of(auth), limit=limit, offset=offset
+    )
+    items = _kit.dump_rows(Revision, rows, REVISION_FIELDS, auth.decision.field_classes)
+    return RevisionList.model_validate({"items": items, "next_cursor": next_cursor(offset, limit, len(rows))})
 
 
-@routes.get(REV, openapi_extra=stub("S1"))
+@routes.get(REV, response_model_exclude_unset=True)
 def get_revision(
     revision_id: UUID, auth: Annotated[Authorized, require("project.read", project="project_id")]
 ) -> Revision:
     """One revision."""
-    not_built("revision read", "S1")
+    return Revision.model_validate(
+        revision_body(auth.uow, project_of(auth), revision_id, auth.decision.field_classes)
+    )
 
 
-@routes.get(REV + "/diff", openapi_extra=stub("S1"))
+@routes.get(REV + "/diff")
 def diff_revision(
     revision_id: UUID,
     against: UUID,
@@ -302,26 +313,39 @@ def diff_revision(
     cursor: Cursor = None,
 ) -> DeltaList:
     """What changed between this revision and `against` (another revision of the same project)."""
-    not_built("revision diff", "S1")
+    offset = offset_of(cursor)
+    items = deltas(auth.uow, project_of(auth), (revision_id, against), limit=limit, offset=offset)
+    return DeltaList.model_validate(
+        {"against": against, "items": items, "next_cursor": next_cursor(offset, limit, len(items))}
+    )
 
 
 @routes.post(
-    P + "/recalculations",
-    status_code=202,
-    openapi_extra=stub("S1", IDEMPOTENT),
-    responses=ACCEPTED,
-    response_model=Job,
+    P + "/recalculations", status_code=202, openapi_extra=IDEMPOTENT, responses=ACCEPTED, response_model=Job
 )
 def request_recalculation(
     project_id: UUID,
     body: RecalcCreate,
+    request: Request,
     caller: Annotated[Caller, require("boq.rate.edit", project="project_id", hold=False)],
 ) -> JSONResponse:
     """Queue a full recalculation of the project (or some bills) on the job worker."""
-    not_built("boq.recalc.request", "S1")
+    reply = dispatch(request, caller, "boq.recalc.request", body, On(project_id))
+    if reply.status_code == 202:
+        reply.headers["Location"] = _job_location(request, json.loads(bytes(reply.body)))
+    return reply
 
 
-@routes.get(P + "/jobs/{job_id}", openapi_extra=stub("S1"))
-def get_job(job_id: UUID, auth: Annotated[Authorized, require("project.read", project="project_id")]) -> Job:
+# registry-allow-duplicate: route glue, one per operation; the read it makes differs
+@routes.get(P + "/jobs/{job_id}")
+def get_job(
+    job_id: UUID, request: Request, auth: Annotated[Authorized, require("project.read", project="project_id")]
+) -> Job:
     """One job of this project (recalculation, import, export, print or template copy)."""
-    not_built("job status", "S1")
+    storage = request.app.state.adapters.storage
+    org = auth.uow.caller.org_id
+
+    def size_of(key: str) -> int:
+        return len(storage.get(org, key))
+
+    return Job.model_validate(job_body(auth.uow, project_of(auth), job_id, size_of))

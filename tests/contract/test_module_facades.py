@@ -6,8 +6,8 @@ import importlib
 
 from shasmi.platform.authz.catalogue import PERMISSIONS
 
-BUILT = ("projects", "boq", "library", "ra", "approvals")
-FACADES = ("revisions", "procurement", "post_contract", "takeoff", "schedule", "reports", "admin")
+BUILT = ("projects", "boq", "library", "ra", "approvals", "revisions")
+FACADES = ("procurement", "post_contract", "takeoff", "schedule", "reports", "admin")
 
 
 def test_modules_and_facade_keys() -> None:

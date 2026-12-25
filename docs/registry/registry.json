@@ -1555,6 +1555,18 @@
    "exported": true
   },
   {
+   "id": "py:shasmi.adapters.db.estimate_repo.write_caches",
+   "lang": "py",
+   "kind": "function",
+   "name": "write_caches",
+   "qualname": "shasmi.adapters.db.estimate_repo.write_caches",
+   "module": "shasmi.adapters.db.estimate_repo",
+   "file": "src/shasmi/adapters/db/estimate_repo.py",
+   "signature": "(s: Session, org: UUID, kind: CacheKind, rows: Sequence[tuple[UUID, Mapping[str, Any]]]) -> None",
+   "doc": "write_cache() for many rows of one kind in one statement (values as write_cache takes them).",
+   "exported": true
+  },
+  {
    "id": "py:shasmi.adapters.db.library_repo.master_project",
    "lang": "py",
    "kind": "function",
@@ -2363,6 +2375,141 @@
    "signature": "(s: Session, org: UUID, rid: UUID) -> int",
    "doc": "How many live worksheet and recipe lines use the resource.",
    "exported": true
+  },
+  {
+   "id": "py:shasmi.adapters.db.revision_repo.current_rev",
+   "lang": "py",
+   "kind": "function",
+   "name": "current_rev",
+   "qualname": "shasmi.adapters.db.revision_repo.current_rev",
+   "module": "shasmi.adapters.db.revision_repo",
+   "file": "src/shasmi/adapters/db/revision_repo.py",
+   "signature": "(s: Session, org: UUID, project: UUID) -> int",
+   "doc": "The project's latest change log rev (0 before any change).",
+   "exported": true,
+   "allow_duplicate": "one-line wrapper per table; the statement differs"
+  },
+  {
+   "id": "py:shasmi.adapters.db.revision_repo.diff_page",
+   "lang": "py",
+   "kind": "function",
+   "name": "diff_page",
+   "qualname": "shasmi.adapters.db.revision_repo.diff_page",
+   "module": "shasmi.adapters.db.revision_repo",
+   "file": "src/shasmi/adapters/db/revision_repo.py",
+   "signature": "(s: Session, org: UUID, snapshots: tuple[UUID, UUID], *, limit: int, offset: int) -> list[dict[str, Any]]",
+   "doc": "Items that differ between two snapshots (newer, older), both sides' values, one page.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.adapters.db.revision_repo.job_get",
+   "lang": "py",
+   "kind": "function",
+   "name": "job_get",
+   "qualname": "shasmi.adapters.db.revision_repo.job_get",
+   "module": "shasmi.adapters.db.revision_repo",
+   "file": "src/shasmi/adapters/db/revision_repo.py",
+   "signature": "(s: Session, org: UUID, project: UUID, job: UUID) -> dict[str, Any] | None",
+   "doc": "One job of the project, or None.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.adapters.db.revision_repo.job_open",
+   "lang": "py",
+   "kind": "function",
+   "name": "job_open",
+   "qualname": "shasmi.adapters.db.revision_repo.job_open",
+   "module": "shasmi.adapters.db.revision_repo",
+   "file": "src/shasmi/adapters/db/revision_repo.py",
+   "signature": "(s: Session, org: UUID, project: UUID, kind: str) -> dict[str, Any] | None",
+   "doc": "The oldest job of this kind still waiting for its first run, or None.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.adapters.db.revision_repo.revision_get",
+   "lang": "py",
+   "kind": "function",
+   "name": "revision_get",
+   "qualname": "shasmi.adapters.db.revision_repo.revision_get",
+   "module": "shasmi.adapters.db.revision_repo",
+   "file": "src/shasmi/adapters/db/revision_repo.py",
+   "signature": "(s: Session, org: UUID, project: UUID, revision: UUID) -> dict[str, Any] | None",
+   "doc": "One revision of the project with its frozen totals, or None.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.adapters.db.revision_repo.revision_insert",
+   "lang": "py",
+   "kind": "function",
+   "name": "revision_insert",
+   "qualname": "shasmi.adapters.db.revision_repo.revision_insert",
+   "module": "shasmi.adapters.db.revision_repo",
+   "file": "src/shasmi/adapters/db/revision_repo.py",
+   "signature": "(s: Session, row: Mapping[str, Any]) -> None",
+   "doc": "A revision over a snapshot (row: id, org, project, snapshot, label, note, by, at).",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.adapters.db.revision_repo.revision_page",
+   "lang": "py",
+   "kind": "function",
+   "name": "revision_page",
+   "qualname": "shasmi.adapters.db.revision_repo.revision_page",
+   "module": "shasmi.adapters.db.revision_repo",
+   "file": "src/shasmi/adapters/db/revision_repo.py",
+   "signature": "(s: Session, org: UUID, project: UUID, *, limit: int, offset: int) -> list[dict[str, Any]]",
+   "doc": "The project's revisions, newest first, one page.",
+   "exported": true,
+   "allow_duplicate": "one-line wrapper per table; the statement differs"
+  },
+  {
+   "id": "py:shasmi.adapters.db.revision_repo.snapshot_copy",
+   "lang": "py",
+   "kind": "function",
+   "name": "snapshot_copy",
+   "qualname": "shasmi.adapters.db.revision_repo.snapshot_copy",
+   "module": "shasmi.adapters.db.revision_repo",
+   "file": "src/shasmi/adapters/db/revision_repo.py",
+   "signature": "(s: Session, org: UUID, project: UUID, snapshot: UUID) -> None",
+   "doc": "Copy the live BOQ into the snapshot's lines in tree order.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.adapters.db.revision_repo.snapshot_insert",
+   "lang": "py",
+   "kind": "function",
+   "name": "snapshot_insert",
+   "qualname": "shasmi.adapters.db.revision_repo.snapshot_insert",
+   "module": "shasmi.adapters.db.revision_repo",
+   "file": "src/shasmi/adapters/db/revision_repo.py",
+   "signature": "(s: Session, row: Mapping[str, Any]) -> None",
+   "doc": "A TENDER_REV snapshot row (row: id, org, project, rev, label, tender_rev_no, net, gross, by, at).",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.adapters.db.revision_repo.snapshot_seal",
+   "lang": "py",
+   "kind": "function",
+   "name": "snapshot_seal",
+   "qualname": "shasmi.adapters.db.revision_repo.snapshot_seal",
+   "module": "shasmi.adapters.db.revision_repo",
+   "file": "src/shasmi/adapters/db/revision_repo.py",
+   "signature": "(s: Session, org: UUID, snapshot: UUID) -> None",
+   "doc": "Set payload_sha256 from the snapshot's lines.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.adapters.db.revision_repo.tender_rev_next",
+   "lang": "py",
+   "kind": "function",
+   "name": "tender_rev_next",
+   "qualname": "shasmi.adapters.db.revision_repo.tender_rev_next",
+   "module": "shasmi.adapters.db.revision_repo",
+   "file": "src/shasmi/adapters/db/revision_repo.py",
+   "signature": "(s: Session, org: UUID, project: UUID) -> int",
+   "doc": "The next tender revision number (call with the project row locked).",
+   "exported": true,
+   "allow_duplicate": "one-line wrapper per table; the statement differs"
   },
   {
    "id": "py:shasmi.adapters.db.session_repo._uuid",
@@ -4361,6 +4508,18 @@
    "exported": false
   },
   {
+   "id": "py:shasmi.api.routes.boq._job_location",
+   "lang": "py",
+   "kind": "function",
+   "name": "_job_location",
+   "qualname": "shasmi.api.routes.boq._job_location",
+   "module": "shasmi.api.routes.boq",
+   "file": "src/shasmi/api/routes/boq.py",
+   "signature": "(request: Request, body: Any) -> str",
+   "doc": "",
+   "exported": false
+  },
+  {
    "id": "py:shasmi.api.routes.boq._node_version",
    "lang": "py",
    "kind": "function",
@@ -4428,7 +4587,7 @@
    "qualname": "shasmi.api.routes.boq.create_revision",
    "module": "shasmi.api.routes.boq",
    "file": "src/shasmi/api/routes/boq.py",
-   "signature": "(project_id: UUID, body: RevisionCreate, caller: Annotated[Caller, require('estimate.prepare', project='project_id', hold=False)]) -> JSONResponse",
+   "signature": "(project_id: UUID, body: RevisionCreate, request: Request, caller: Annotated[Caller, require('estimate.prepare', project='project_id', hold=False)]) -> JSONResponse",
    "doc": "Freeze the BOQ as a labelled revision (a snapshot with its tender totals).",
    "exported": false
   },
@@ -4477,9 +4636,10 @@
    "qualname": "shasmi.api.routes.boq.get_job",
    "module": "shasmi.api.routes.boq",
    "file": "src/shasmi/api/routes/boq.py",
-   "signature": "(job_id: UUID, auth: Annotated[Authorized, require('project.read', project='project_id')]) -> Job",
+   "signature": "(job_id: UUID, request: Request, auth: Annotated[Authorized, require('project.read', project='project_id')]) -> Job",
    "doc": "One job of this project (recalculation, import, export, print or template copy).",
-   "exported": false
+   "exported": false,
+   "allow_duplicate": "route glue, one per operation; the read it makes differs"
   },
   {
    "id": "py:shasmi.api.routes.boq.get_node",
@@ -4561,7 +4721,7 @@
    "qualname": "shasmi.api.routes.boq.request_recalculation",
    "module": "shasmi.api.routes.boq",
    "file": "src/shasmi/api/routes/boq.py",
-   "signature": "(project_id: UUID, body: RecalcCreate, caller: Annotated[Caller, require('boq.rate.edit', project='project_id', hold=False)]) -> JSONResponse",
+   "signature": "(project_id: UUID, body: RecalcCreate, request: Request, caller: Annotated[Caller, require('boq.rate.edit', project='project_id', hold=False)]) -> JSONResponse",
    "doc": "Queue a full recalculation of the project (or some bills) on the job worker.",
    "exported": false
   },
@@ -10586,6 +10746,54 @@
    "exported": true
   },
   {
+   "id": "py:shasmi.modules.boq.recalc._request",
+   "lang": "py",
+   "kind": "function",
+   "name": "_request",
+   "qualname": "shasmi.modules.boq.recalc._request",
+   "module": "shasmi.modules.boq.recalc",
+   "file": "src/shasmi/modules/boq/recalc.py",
+   "signature": "(uow: UnitOfWork, cmd: Command, d: Decision) -> CommandResult",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.modules.boq.recalc._run",
+   "lang": "py",
+   "kind": "function",
+   "name": "_run",
+   "qualname": "shasmi.modules.boq.recalc._run",
+   "module": "shasmi.modules.boq.recalc",
+   "file": "src/shasmi/modules/boq/recalc.py",
+   "signature": "(uow: UnitOfWork, job: Job) -> str | None",
+   "doc": "Reprice the project; if any figure moved, log it so clients and devices refetch those rows.",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.modules.boq.recalc.job_body",
+   "lang": "py",
+   "kind": "function",
+   "name": "job_body",
+   "qualname": "shasmi.modules.boq.recalc.job_body",
+   "module": "shasmi.modules.boq.recalc",
+   "file": "src/shasmi/modules/boq/recalc.py",
+   "signature": "(uow: UnitOfWork, project: UUID, job: UUID, size_of: Callable[[str], int] | None=None) -> dict[str, Any]",
+   "doc": "A job of this project as the API returns it, or 404.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.boq.recalc.register",
+   "lang": "py",
+   "kind": "function",
+   "name": "register",
+   "qualname": "shasmi.modules.boq.recalc.register",
+   "module": "shasmi.modules.boq.recalc",
+   "file": "src/shasmi/modules/boq/recalc.py",
+   "signature": "(bus: CommandBus) -> None",
+   "doc": "Register the recalculation request.",
+   "exported": true
+  },
+  {
    "id": "py:shasmi.modules.boq.schemas.BillCreate",
    "lang": "py",
    "kind": "class",
@@ -10835,6 +11043,18 @@
    "file": "src/shasmi/modules/facade.py",
    "signature": "",
    "doc": "A module not built yet: its job in a line and the catalogue keys it will check.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.job_registry.job_handlers",
+   "lang": "py",
+   "kind": "function",
+   "name": "job_handlers",
+   "qualname": "shasmi.modules.job_registry.job_handlers",
+   "module": "shasmi.modules.job_registry",
+   "file": "src/shasmi/modules/job_registry.py",
+   "signature": "(adapters: Any) -> dict[str, JobHandler]",
+   "doc": "One handler per job kind, wired to the profile's adapters (reports need storage, parser, render).",
    "exported": true
   },
   {
@@ -12973,6 +13193,67 @@
    "file": "src/shasmi/modules/reports/schemas.py",
    "signature": "(StrictModel)",
    "doc": "Print a report as PDF (through RenderPort). NORMAL prints the bills as priced; ADVANCED adds the",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.revisions.commands._create",
+   "lang": "py",
+   "kind": "function",
+   "name": "_create",
+   "qualname": "shasmi.modules.revisions.commands._create",
+   "module": "shasmi.modules.revisions.commands",
+   "file": "src/shasmi/modules/revisions/commands.py",
+   "signature": "(uow: UnitOfWork, cmd: Command, d: Decision) -> CommandResult",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.modules.revisions.commands._delta",
+   "lang": "py",
+   "kind": "function",
+   "name": "_delta",
+   "qualname": "shasmi.modules.revisions.commands._delta",
+   "module": "shasmi.modules.revisions.commands",
+   "file": "src/shasmi/modules/revisions/commands.py",
+   "signature": "(row: dict[str, Any]) -> dict[str, Any]",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.modules.revisions.commands.deltas",
+   "lang": "py",
+   "kind": "function",
+   "name": "deltas",
+   "qualname": "shasmi.modules.revisions.commands.deltas",
+   "module": "shasmi.modules.revisions.commands",
+   "file": "src/shasmi/modules/revisions/commands.py",
+   "signature": "(uow: UnitOfWork, project: UUID, pair: tuple[UUID, UUID], *, limit: int, offset: int) -> list[dict[str, Any]]",
+   "doc": "One page of item deltas for (revision, against): the newer side first. Both must be this project's.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.revisions.commands.register",
+   "lang": "py",
+   "kind": "function",
+   "name": "register",
+   "qualname": "shasmi.modules.revisions.commands.register",
+   "module": "shasmi.modules.revisions.commands",
+   "file": "src/shasmi/modules/revisions/commands.py",
+   "signature": "(bus: CommandBus) -> None",
+   "doc": "Register the revision commands.",
+   "exported": true,
+   "allow_duplicate": "one register() per module; the commands differ"
+  },
+  {
+   "id": "py:shasmi.modules.revisions.commands.revision_body",
+   "lang": "py",
+   "kind": "function",
+   "name": "revision_body",
+   "qualname": "shasmi.modules.revisions.commands.revision_body",
+   "module": "shasmi.modules.revisions.commands",
+   "file": "src/shasmi/modules/revisions/commands.py",
+   "signature": "(uow: UnitOfWork, project: UUID, revision: UUID, allowed: frozenset[str]) -> dict[str, Any]",
+   "doc": "A revision as the API returns it (net total only with net cost); 404 if it isn't this project's.",
    "exported": true
   },
   {

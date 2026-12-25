@@ -38,12 +38,11 @@ def test_stub_routes_are_marked_and_checked() -> None:
             key = _permission(route)
             assert key in PERMISSIONS, route.path
             stubs[route.name] = route.openapi_extra["x-shasmi-stub"]
-    assert set(stubs.values()) == {"S1"}  # S2 built its 9, S3 its 6
-    assert len(stubs) == 6
+    assert stubs == {}  # S1, S2 and S3 built all 21 routes planned in S0; a new plan adds its own
 
 
 def test_planned_commands_not_registered() -> None:
     registered = {t for t, _ in BUS.registered()}
     planned = [c for m in PLANNED_IN for c in importlib.import_module(f"shasmi.modules.{m}").PLANNED_COMMANDS]
-    assert planned and len(planned) == len(set(planned))
+    assert len(planned) == len(set(planned))  # empty once every planned command is built
     assert not registered & set(planned)

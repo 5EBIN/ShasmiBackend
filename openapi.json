@@ -22921,8 +22921,7 @@
         "summary": "Get Job",
         "tags": [
           "boq"
-        ],
-        "x-shasmi-stub": "S1"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/jobs/{job_id}/file": {
@@ -25426,8 +25425,7 @@
         "summary": "Request Recalculation",
         "tags": [
           "boq"
-        ],
-        "x-shasmi-stub": "S1"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/resources": {
@@ -26938,8 +26936,7 @@
         "summary": "List Revisions",
         "tags": [
           "boq"
-        ],
-        "x-shasmi-stub": "S1"
+        ]
       },
       "post": {
         "description": "Freeze the BOQ as a labelled revision (a snapshot with its tender totals).",
@@ -27053,8 +27050,7 @@
         "summary": "Create Revision",
         "tags": [
           "boq"
-        ],
-        "x-shasmi-stub": "S1"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/revisions/{revision_id}": {
@@ -27159,8 +27155,7 @@
         "summary": "Get Revision",
         "tags": [
           "boq"
-        ],
-        "x-shasmi-stub": "S1"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/revisions/{revision_id}/diff": {
@@ -27305,8 +27300,7 @@
         "summary": "Diff Revision",
         "tags": [
           "boq"
-        ],
-        "x-shasmi-stub": "S1"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/suggestions": {

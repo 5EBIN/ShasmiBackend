@@ -26,15 +26,7 @@ def app(rt: Runtime) -> FastAPI:
 
 def _calls(b: Boq, item: str) -> list[tuple[str, str, Any, dict[str, str]]]:
     """(method, path, json body, query) for every planned route."""
-    x, p = X, b.p
-    return [
-        ("post", f"{p}/revisions", {"label": "Rev 1"}, {}),
-        ("get", f"{p}/revisions", None, {}),
-        ("get", f"{p}/revisions/{x}", None, {}),
-        ("get", f"{p}/revisions/{x}/diff", None, {"against": x}),
-        ("post", f"{p}/recalculations", {}, {}),
-        ("get", f"{p}/jobs/{x}", None, {}),
-    ]
+    return []
 
 
 def _viewer_ok(method: str, path: str) -> bool:
@@ -64,7 +56,7 @@ def test_planned_routes_answer_501_after_their_check(world: World, app: FastAPI)
     item = b.child(b.bill()["id"])["id"]
     viewer = Api(app, world, "viewer")
     calls = _calls(b, item)
-    assert len(calls) == 6  # S2 built its 9 (test_api_ra_library), S3 its 6 (test_api_reports)
+    assert calls == []  # S1, S2 and S3 built all 21 S0 routes; the harness stays for the next plan
     for method, path, body, query in calls:
         r = _send(approver if path.endswith(("/approve", "/reject")) else b.api, method, path, body, query)
         assert r.status_code == 501, (method, path, r.text)
