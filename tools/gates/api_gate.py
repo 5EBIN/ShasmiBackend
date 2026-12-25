@@ -2,14 +2,26 @@
 """Shasmi API contract gate (CI). Lints the exported OpenAPI spec and diffs it against released specs.
 
 Usage:
-  python -I api_gate.py openapi.json [--baseline DIR] [--allow FILE] [--oasdiff PATH]
+  python -I api_gate.py openapi.json [--baseline DIR] [--baseline-ref REF] [--allow FILE] [--oasdiff PATH]
 
   openapi.json   spec exported in CI from the app (never fetched from /openapi.json in prod; that is off)
   --baseline     folder of released specs, one per supported client, e.g. specs/released/desktop-1.0.0.json.
                  Keep every spec that an installer still in support was built against; delete one only when
                  its Sunset date has passed. The diff runs against each.
+  --baseline-ref git ref whose committed openapi.json is also a baseline (make check: origin/main), so a
+                 push to main can't break what main's clients were generated from
   --allow        lines "RULE path-or-op-glob  # reason" that waive a lint finding
   --oasdiff      oasdiff binary (default: on PATH). If missing, a built-in fallback diff runs (fewer checks).
+
+Breaking-change diff (C22): every baseline spec is diffed with `oasdiff breaking`, failing on ERR. Two
+kinds of ERR are not counted:
+  - a field added to a response (response-*-property-added): oasdiff calls it breaking only because
+    the response object has additionalProperties: false (pydantic extra='forbid'). Adding response
+    fields is a compatible change (Google AIP-180 "Adding a field to a response message"; Zalando
+    REST guideline 108/111: clients must be tolerant readers), and the generated client ignores
+    unknown fields. Request bodies stay strict.
+  - any change to an operation the baseline marks `x-shasmi-stub` (a planned route that answers 501):
+    no client can depend on a handler that never ran. Both are printed as notes, not findings.
 
 Exit 1 on any finding. Rule ids match checklist.md (C1..C24).
 """
@@ -196,8 +208,22 @@ def normalise(spec):
     return spec
 
 
+TOLERATED = {"response-required-property-added", "response-optional-property-added"}
+
+
+def stub_ops(spec):
+    """(METHOD, path) of every operation marked x-shasmi-stub."""
+    return {(m.upper(), p) for p, item in spec.get("paths", {}).items() for m, op in item.items()
+            if m in METHODS and isinstance(op, dict) and "x-shasmi-stub" in op}
+
+
+def note(msg):
+    print(f"note\t{msg}", file=sys.stderr)
+
+
 def fallback_diff(old, new, tag):
     """Minimal breaking-change diff when oasdiff is not installed."""
+    stubs = stub_ops(old)
     def props(spec, sch):
         out = {}
         for p, s in walk_schema(spec, sch):
@@ -208,6 +234,8 @@ def fallback_diff(old, new, tag):
             if m not in METHODS:
                 continue
             where = f"{m.upper()} {path}"
+            if (m.upper(), path) in stubs:
+                continue
             nop = new.get("paths", {}).get(path, {}).get(m)
             if nop is None:
                 if not op.get("deprecated"):
@@ -231,19 +259,40 @@ def fallback_diff(old, new, tag):
                         bad("C22", where, f"new required request field {p+'.' if p else ''}{r} (vs {tag})")
 
 
-def diff(new_path, base_dir, oasdiff):
-    if not base_dir or not os.path.isdir(base_dir):
+def baselines(base_dir, base_ref, spec_path):
+    """(name, spec) of every baseline: the released specs in base_dir and the spec committed at base_ref."""
+    out = []
+    if base_dir and os.path.isdir(base_dir):
+        out += [(f, json.load(open(os.path.join(base_dir, f)))) for f in sorted(os.listdir(base_dir)) if f.endswith(".json")]
+    if base_ref:
+        rel = os.path.relpath(os.path.abspath(spec_path), _git_root(spec_path)).replace(os.sep, "/")
+        r = subprocess.run(["git", "show", f"{base_ref}:{rel}"], capture_output=True, text=True, cwd=_git_root(spec_path))
+        if r.returncode != 0:
+            bad("C22", base_ref, f"no committed spec to diff against: {r.stderr.strip()[:200]}")
+        else:
+            out.append((base_ref.replace("/", "-") + ".json", json.loads(r.stdout)))
+    return out
+
+
+def _git_root(spec_path):
+    d = os.path.dirname(os.path.abspath(spec_path))
+    r = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, cwd=d)
+    return r.stdout.strip() or d
+
+
+def diff(new_path, base_dir, oasdiff, base_ref=None):
+    olds = baselines(base_dir, base_ref, new_path)
+    if not olds:
         return
     tmp = tempfile.mkdtemp()
     new = normalise(json.load(open(new_path)))
     npth = os.path.join(tmp, "new.json")
     json.dump(new, open(npth, "w"))
-    for f in sorted(os.listdir(base_dir)):
-        if not f.endswith(".json"):
-            continue
-        old = normalise(json.load(open(os.path.join(base_dir, f))))
+    for f, old in olds:
+        old = normalise(old)
         opth = os.path.join(tmp, "old-" + f)
         json.dump(old, open(opth, "w"))
+        stubs = stub_ops(old)
         if oasdiff:
             r = subprocess.run([oasdiff, "breaking", opth, npth, "--fail-on", "ERR", "--format", "json"], capture_output=True, text=True)
             try:
@@ -252,9 +301,14 @@ def diff(new_path, base_dir, oasdiff):
                 bad("C22", f, f"oasdiff failed: {r.stderr.strip()[:200]}")
                 continue
             for it in items:
-                if it.get("level", 3) >= 3:  # ERR
-                    bad("C22", f"{it.get('operation','')} {it.get('path','')}", f"{it.get('id')}: {it.get('text','')} (vs {f})")
+                if it.get("level", 3) < 3:  # not ERR
+                    continue
+                if it.get("id") in TOLERATED or (it.get("operation", ""), it.get("path", "")) in stubs:
+                    note(f"{it.get('operation','')} {it.get('path','')} {it.get('id')} (vs {f}): not counted")
+                    continue
+                bad("C22", f"{it.get('operation','')} {it.get('path','')}", f"{it.get('id')}: {it.get('text','')} (vs {f})")
         else:
+            note("oasdiff not found: built-in fallback diff (run `make oasdiff` for the full check)")
             fallback_diff(old, new, f)
 
 
@@ -285,12 +339,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("spec")
     ap.add_argument("--baseline")
+    ap.add_argument("--baseline-ref")
     ap.add_argument("--allow")
     ap.add_argument("--oasdiff", default=shutil.which("oasdiff"))
     a = ap.parse_args()
     spec = json.load(open(a.spec))
     lint(spec)
-    diff(a.spec, a.baseline, a.oasdiff if a.oasdiff and os.path.exists(a.oasdiff) else None)
+    diff(a.spec, a.baseline, a.oasdiff if a.oasdiff and os.path.exists(a.oasdiff) else None, a.baseline_ref)
     left = apply_allow(a.allow)
     for rule, where, msg in sorted(set(left)):
         print(f"{rule}\t{where}\t{msg}")
