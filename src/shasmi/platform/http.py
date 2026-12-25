@@ -176,10 +176,13 @@ def current_caller(request: Request) -> Caller:
     if info.org_id is None or org != info.org_id:
         raise ShasmiError(ProblemType.NOT_FOUND, "Not found")
     check_csrf(request, secret, info.id)
+    support = info.actor_kind == "SUPPORT"
+    if support and info.aal != "aal2":  # support staff work only with their authenticator code (0016)
+        raise ShasmiError(ProblemType.AUTHZ_STEP_UP, "Support access needs your authenticator code")
     return Caller(
         org_id=org,
         user_id=info.user_id,
-        kind=ActorKind.USER,
+        kind=ActorKind.SUPPORT if support else ActorKind.USER,
         aal="aal2" if info.aal == "aal2" else "aal1",
         session_id=info.id,
         device_id=info.device_id,

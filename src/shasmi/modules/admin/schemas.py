@@ -18,6 +18,9 @@ __all__ = [
     "AssignmentCreate",
     "AssignmentFilter",
     "AssignmentList",
+    "AuditEvent",
+    "AuditEventList",
+    "AuditFilter",
     "BillingInfo",
     "Candidate",
     "CandidateList",
@@ -82,6 +85,8 @@ __all__ = [
     "SettingsPatch",
     "SsoInfo",
     "SsoProvider",
+    "SupportAccess",
+    "SupportCheckVerify",
     "SupportGrant",
     "SupportGrantCreate",
     "SupportGrantList",
@@ -862,6 +867,52 @@ class MfaRecovery(StrictModel):
     approved_at: datetime | None = None
     created_at: datetime
     version: int
+
+
+class SupportCheckVerify(StrictModel):
+    """Shasmi support confirms they checked the person's identity on this ticket."""
+
+    evidence_ref: Annotated[str, Field(min_length=3, max_length=200)]
+
+
+class SupportAccess(StrictModel):
+    """Whether Shasmi support can come into the company now (for the banner every member sees)."""
+
+    active: bool
+    scope: Literal["READ", "READ_WRITE"] | None = None
+    reason: str | None = None
+    expires_at: datetime | None = None
+
+
+class AuditEvent(StrictModel):
+    """One audit trail entry: who did what, when (support visits show as SUPPORT)."""
+
+    id: UUID
+    at: datetime
+    actor_kind: Literal["USER", "WORKER", "AI", "SUPPORT", "SYSTEM"]
+    actor_user_id: UUID | None = None
+    actor_name: str | None = None
+    action: str
+    subject_type: str | None = None
+    subject_id: UUID | None = None
+    detail: dict[str, Any] = Field(default_factory=dict)
+
+
+class AuditEventList(StrictModel):
+    """Audit trail entries, newest first."""
+
+    items: list[AuditEvent]
+    next_cursor: str | None = None
+
+
+class AuditFilter(StrictModel):
+    """Narrow the audit trail: by person, kind of actor, action prefix (like "boq.") and time."""
+
+    actor_user_id: UUID | None = None
+    actor_kind: Literal["USER", "WORKER", "AI", "SUPPORT", "SYSTEM"] | None = None
+    action: Annotated[str | None, Field(max_length=80, pattern=r"^[a-z0-9_.]+$")] = None
+    since: datetime | None = None
+    until: datetime | None = None
 
 
 class MfaRecoveryList(StrictModel):

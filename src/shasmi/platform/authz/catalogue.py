@@ -60,6 +60,7 @@ PERMISSIONS = {  # plain assignment: the RBAC gate reads it with ast
     "support.grant": Perm(scope="ORG", tier="CRITICAL", external_ok=False, module="admin"),
     "org.billing": Perm(scope="ORG", tier="CRITICAL", external_ok=False, module="admin"),
     "org.audit.read": Perm(scope="ORG", tier="HIGH", external_ok=False, module="admin"),
+    "support.identity.verify": Perm(scope="ORG", tier="HIGH", external_ok=False, module="admin"),
     "project.move": Perm(scope="PROJECT", tier="HIGH", external_ok=False, module="project"),
     "project.members.manage": Perm(scope="PROJECT", tier="HIGH", external_ok=False, module="project"),
     "finance.read": Perm(scope="PROJECT", tier="HIGH", external_ok=False, module="post_contract"),

@@ -13,7 +13,16 @@ from uuid import UUID
 
 from shasmi.platform.authz.grants import Grant
 
-__all__ = ["TIERS", "TIER_KEYS", "Tier", "can_manage_tier", "grants_anything", "tier_audience", "tier_grant"]
+__all__ = [
+    "SUPPORT_ONLY_KEYS",
+    "TIERS",
+    "TIER_KEYS",
+    "Tier",
+    "can_manage_tier",
+    "grants_anything",
+    "tier_audience",
+    "tier_grant",
+]
 
 Tier = Literal["OWNER", "ADMIN", "BILLING", "MEMBER", "EXTERNAL"]
 TIERS: tuple[Tier, ...] = ("OWNER", "ADMIN", "BILLING", "MEMBER", "EXTERNAL")
@@ -28,6 +37,9 @@ _ADMIN = frozenset(
         "org.audit.read",
     }
 )
+# Held only by Shasmi support under a READ_WRITE grant (never a tier, never a role): finishing the identity
+# check of a lost-factor reset (0016).
+SUPPORT_ONLY_KEYS = frozenset({"support.identity.verify"})
 # Design section 5: Owner and Admin run the system but hold no commercial approval keys by default.
 TIER_KEYS: dict[str, frozenset[str]] = {
     "OWNER": _ADMIN | {"support.grant", "org.billing"},

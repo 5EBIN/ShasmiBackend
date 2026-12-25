@@ -25,7 +25,7 @@ def _seed() -> dict[str, tuple[str, str, bool, str | None]]:
 
 def test_catalogue_matches_seed() -> None:
     seed = _seed()
-    assert len(seed) == 37
+    assert len(seed) == 38
     assert set(seed) == set(PERMISSIONS)
     for key, (module, tier, external, field) in seed.items():
         perm = PERMISSIONS[key]

@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import StrEnum
 
+from shasmi.adapters.support_desk import EnvSupportDesk
 from shasmi.ports import fakes, protocols
 
 __all__ = ["Adapters", "Profile", "build"]
@@ -67,6 +68,6 @@ def build(profile: Profile) -> Adapters:
         sync=fakes.FakeSync(),
         flags=fakes.FakeFlags(),
         export=fakes.FakeExport(),
-        support=fakes.FakeSupportDesk(),
+        support=fakes.FakeSupportDesk() if profile is Profile.TEST else EnvSupportDesk(),
         sso=fakes.FakeSso(),
     )

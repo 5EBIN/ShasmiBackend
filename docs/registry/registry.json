@@ -135,6 +135,18 @@
    "exported": true
   },
   {
+   "id": "py:shasmi.adapters.db.admin_repo.audit_events",
+   "lang": "py",
+   "kind": "function",
+   "name": "audit_events",
+   "qualname": "shasmi.adapters.db.admin_repo.audit_events",
+   "module": "shasmi.adapters.db.admin_repo",
+   "file": "src/shasmi/adapters/db/admin_repo.py",
+   "signature": "(s: Session, org: UUID, *, filters: dict[str, Any], limit: int=50, offset: int=0) -> list[dict[str, Any]]",
+   "doc": "The audit trail, newest first, narrowed by actor, actor kind, action (or its prefix) and time.",
+   "exported": true
+  },
+  {
    "id": "py:shasmi.adapters.db.admin_repo.change_log",
    "lang": "py",
    "kind": "function",
@@ -673,6 +685,18 @@
    "file": "src/shasmi/adapters/db/admin_repo.py",
    "signature": "(s: Session, org: UUID, *, limit: int=50, offset: int=0) -> list[dict[str, Any]]",
    "doc": "Support grants, live first.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.adapters.db.admin_repo.support_live",
+   "lang": "py",
+   "kind": "function",
+   "name": "support_live",
+   "qualname": "shasmi.adapters.db.admin_repo.support_live",
+   "module": "shasmi.adapters.db.admin_repo",
+   "file": "src/shasmi/adapters/db/admin_repo.py",
+   "signature": "(s: Session, org: UUID) -> dict[str, Any] | None",
+   "doc": "The company's live support grant (the latest ending), or None.",
    "exported": true
   },
   {
@@ -1678,6 +1702,30 @@
    "allow_duplicate": "one-line wrapper per table; the statement differs"
   },
   {
+   "id": "py:shasmi.adapters.db.mfa_repo.recovery_support_approve",
+   "lang": "py",
+   "kind": "function",
+   "name": "recovery_support_approve",
+   "qualname": "shasmi.adapters.db.mfa_repo.recovery_support_approve",
+   "module": "shasmi.adapters.db.mfa_repo",
+   "file": "src/shasmi/adapters/db/mfa_repo.py",
+   "signature": "(s: Session, org: UUID, rid: UUID, by: UUID, at: Any) -> dict[str, Any] | None",
+   "doc": "Mark a pending support check approved by `by`; the row, or None when it isn't pending.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.adapters.db.mfa_repo.support_checks",
+   "lang": "py",
+   "kind": "function",
+   "name": "support_checks",
+   "qualname": "shasmi.adapters.db.mfa_repo.support_checks",
+   "module": "shasmi.adapters.db.mfa_repo",
+   "file": "src/shasmi/adapters/db/mfa_repo.py",
+   "signature": "(s: Session, org: UUID, *, limit: int=50, offset: int=0) -> list[dict[str, Any]]",
+   "doc": "Lost-factor resets waiting for Shasmi support's identity check, oldest first.",
+   "exported": true
+  },
+  {
    "id": "py:shasmi.adapters.db.mfa_repo.target_exists",
    "lang": "py",
    "kind": "function",
@@ -2100,6 +2148,18 @@
    "exported": false
   },
   {
+   "id": "py:shasmi.adapters.db.session_repo.accept_invitation",
+   "lang": "py",
+   "kind": "function",
+   "name": "accept_invitation",
+   "qualname": "shasmi.adapters.db.session_repo.accept_invitation",
+   "module": "shasmi.adapters.db.session_repo",
+   "file": "src/shasmi/adapters/db/session_repo.py",
+   "signature": "(s: Session, token_hash: bytes) -> str | None",
+   "doc": "Join the company of an open invitation for the bound email; its company code, or None (0016).",
+   "exported": true
+  },
+  {
    "id": "py:shasmi.adapters.db.session_repo.member_org",
    "lang": "py",
    "kind": "function",
@@ -2196,6 +2256,18 @@
    "exported": true
   },
   {
+   "id": "py:shasmi.adapters.db.session_repo.sign_up_company",
+   "lang": "py",
+   "kind": "function",
+   "name": "sign_up_company",
+   "qualname": "shasmi.adapters.db.session_repo.sign_up_company",
+   "module": "shasmi.adapters.db.session_repo",
+   "file": "src/shasmi/adapters/db/session_repo.py",
+   "signature": "(s: Session, org: UUID, name: str, currency: str, code: str) -> str | None",
+   "doc": "Create a company with this code and make the bound user its first Owner (0016); None if the code",
+   "exported": true
+  },
+  {
    "id": "py:shasmi.adapters.db.session_repo.step_up_settings",
    "lang": "py",
    "kind": "function",
@@ -2205,6 +2277,18 @@
    "file": "src/shasmi/adapters/db/session_repo.py",
    "signature": "(s: Session, org: UUID) -> tuple[int, int]",
    "doc": "(step_up_minutes, mfa_trusted_device_days) of the bound org; defaults when unreadable.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.adapters.db.session_repo.support_grant_for",
+   "lang": "py",
+   "kind": "function",
+   "name": "support_grant_for",
+   "qualname": "shasmi.adapters.db.session_repo.support_grant_for",
+   "module": "shasmi.adapters.db.session_repo",
+   "file": "src/shasmi/adapters/db/session_repo.py",
+   "signature": "(s: Session, code: str) -> dict[str, Any] | None",
+   "doc": "The bound user's live support grant for the company with this code (0016), or None.",
    "exported": true
   },
   {
@@ -2313,6 +2397,42 @@
    "file": "src/shasmi/adapters/ml/repo.py",
    "signature": "(s: Session, org: UUID, project: UUID, subject: UUID | None) -> list[dict[str, Any]]",
    "doc": "Open suggestions of a project (optionally one item), best score first.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.adapters.support_desk.EnvSupportDesk",
+   "lang": "py",
+   "kind": "class",
+   "name": "EnvSupportDesk",
+   "qualname": "shasmi.adapters.support_desk.EnvSupportDesk",
+   "module": "shasmi.adapters.support_desk",
+   "file": "src/shasmi/adapters/support_desk.py",
+   "signature": "",
+   "doc": "The on-duty support account from the environment, or None when it isn't set (grants are refused).",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.adapters.support_desk.EnvSupportDesk.__init__",
+   "lang": "py",
+   "kind": "method",
+   "name": "__init__",
+   "qualname": "shasmi.adapters.support_desk.EnvSupportDesk.__init__",
+   "module": "shasmi.adapters.support_desk",
+   "file": "src/shasmi/adapters/support_desk.py",
+   "signature": "(self, var: str='SHASMI_SUPPORT_USER_ID') -> None",
+   "doc": "",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.adapters.support_desk.EnvSupportDesk.on_duty_user",
+   "lang": "py",
+   "kind": "method",
+   "name": "on_duty_user",
+   "qualname": "shasmi.adapters.support_desk.EnvSupportDesk.on_duty_user",
+   "module": "shasmi.adapters.support_desk",
+   "file": "src/shasmi/adapters/support_desk.py",
+   "signature": "(self, org_id: UUID) -> UUID | None",
+   "doc": "The configured account (read on each grant, so a hand-over needs no restart).",
    "exported": true
   },
   {
@@ -3199,6 +3319,18 @@
    "exported": false
   },
   {
+   "id": "py:shasmi.api.routes.admin.list_audit_events",
+   "lang": "py",
+   "kind": "function",
+   "name": "list_audit_events",
+   "qualname": "shasmi.api.routes.admin.list_audit_events",
+   "module": "shasmi.api.routes.admin",
+   "file": "src/shasmi/api/routes/admin.py",
+   "signature": "(auth: Annotated[Authorized, require('org.audit.read')], f: Annotated[w.AuditFilter, Query()], limit: Limit=50, cursor: Cursor=None) -> w.AuditEventList",
+   "doc": "The audit trail, newest first: every change, sign-up, join and support visit, with who did it.",
+   "exported": false
+  },
+  {
    "id": "py:shasmi.api.routes.admin.list_delegations",
    "lang": "py",
    "kind": "function",
@@ -3367,6 +3499,18 @@
    "exported": false
   },
   {
+   "id": "py:shasmi.api.routes.admin.list_support_checks",
+   "lang": "py",
+   "kind": "function",
+   "name": "list_support_checks",
+   "qualname": "shasmi.api.routes.admin.list_support_checks",
+   "module": "shasmi.api.routes.admin",
+   "file": "src/shasmi/api/routes/admin.py",
+   "signature": "(auth: Annotated[Authorized, require('support.identity.verify')], limit: Limit=50, cursor: Cursor=None) -> w.MfaRecoveryList",
+   "doc": "Shasmi support: lost-factor resets in this company waiting for an identity check, oldest first.",
+   "exported": false
+  },
+  {
    "id": "py:shasmi.api.routes.admin.list_support_grants",
    "lang": "py",
    "kind": "function",
@@ -3432,6 +3576,22 @@
    "route": {
     "method": "GET",
     "path": "/orgs/{org_id}/me/mfa"
+   }
+  },
+  {
+   "id": "py:shasmi.api.routes.admin.my_support_access",
+   "lang": "py",
+   "kind": "route",
+   "name": "my_support_access",
+   "qualname": "shasmi.api.routes.admin.my_support_access",
+   "module": "shasmi.api.routes.admin",
+   "file": "src/shasmi/api/routes/admin.py",
+   "signature": "(uow: Member) -> w.SupportAccess",
+   "doc": "For the banner every member sees: Shasmi support can come in now, why, and until when.",
+   "exported": true,
+   "route": {
+    "method": "GET",
+    "path": "/orgs/{org_id}/me/support-access"
    }
   },
   {
@@ -3567,6 +3727,18 @@
    "file": "src/shasmi/api/routes/admin.py",
    "signature": "(user_id: UUID, body: w.MemberTier, request: Request, caller: Annotated[Caller, require('org.members.manage', hold=False)]) -> JSONResponse",
    "doc": "Change a member's tier. Only an Owner makes or changes an Owner, nobody changes their own tier,",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.admin.support_verify_recovery",
+   "lang": "py",
+   "kind": "function",
+   "name": "support_verify_recovery",
+   "qualname": "shasmi.api.routes.admin.support_verify_recovery",
+   "module": "shasmi.api.routes.admin",
+   "file": "src/shasmi/api/routes/admin.py",
+   "signature": "(recovery_id: UUID, body: w.SupportCheckVerify, request: Request, caller: Annotated[Caller, require('support.identity.verify', hold=False)]) -> JSONResponse",
+   "doc": "Shasmi support: the identity check is done, so the lost factor is removed (they enrol a new one).",
    "exported": false
   },
   {
@@ -4537,6 +4709,18 @@
    "exported": false
   },
   {
+   "id": "py:shasmi.api.routes.session.InvitationAccept",
+   "lang": "py",
+   "kind": "class",
+   "name": "InvitationAccept",
+   "qualname": "shasmi.api.routes.session.InvitationAccept",
+   "module": "shasmi.api.routes.session",
+   "file": "src/shasmi/api/routes/session.py",
+   "signature": "(StrictModel)",
+   "doc": "Join the company that invited you: your Supabase token (same email as the invitation) and the",
+   "exported": true
+  },
+  {
    "id": "py:shasmi.api.routes.session.SessionOut",
    "lang": "py",
    "kind": "class",
@@ -4573,6 +4757,18 @@
    "exported": true
   },
   {
+   "id": "py:shasmi.api.routes.session.SignUp",
+   "lang": "py",
+   "kind": "class",
+   "name": "SignUp",
+   "qualname": "shasmi.api.routes.session.SignUp",
+   "module": "shasmi.api.routes.session",
+   "file": "src/shasmi/api/routes/session.py",
+   "signature": "(StrictModel)",
+   "doc": "Start a new company: the Supabase token of the person signing up (they become its first Owner)",
+   "exported": true
+  },
+  {
    "id": "py:shasmi.api.routes.session.SignedOut",
    "lang": "py",
    "kind": "class",
@@ -4582,6 +4778,54 @@
    "file": "src/shasmi/api/routes/session.py",
    "signature": "(StrictModel)",
    "doc": "Sign-out result.",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.session.SignedUp",
+   "lang": "py",
+   "kind": "class",
+   "name": "SignedUp",
+   "qualname": "shasmi.api.routes.session.SignedUp",
+   "module": "shasmi.api.routes.session",
+   "file": "src/shasmi/api/routes/session.py",
+   "signature": "(SessionOut)",
+   "doc": "The session for the company just created or joined, and its company code to sign in with.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.api.routes.session.SupportSignIn",
+   "lang": "py",
+   "kind": "class",
+   "name": "SupportSignIn",
+   "qualname": "shasmi.api.routes.session.SupportSignIn",
+   "module": "shasmi.api.routes.session",
+   "file": "src/shasmi/api/routes/session.py",
+   "signature": "(StrictModel)",
+   "doc": "Shasmi support signs in to one company that granted access, with the authenticator code (aal2)",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.api.routes.session._base_letter",
+   "lang": "py",
+   "kind": "function",
+   "name": "_base_letter",
+   "qualname": "shasmi.api.routes.session._base_letter",
+   "module": "shasmi.api.routes.session",
+   "file": "src/shasmi/api/routes/session.py",
+   "signature": "(c: str) -> str",
+   "doc": "The ASCII letter under an accented Latin one (É -> E), else the character, or \"\" if not ASCII.",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.session._no_cross_site",
+   "lang": "py",
+   "kind": "function",
+   "name": "_no_cross_site",
+   "qualname": "shasmi.api.routes.session._no_cross_site",
+   "module": "shasmi.api.routes.session",
+   "file": "src/shasmi/api/routes/session.py",
+   "signature": "(request: Request) -> None",
+   "doc": "",
    "exported": false
   },
   {
@@ -4595,6 +4839,34 @@
    "signature": "(p: Platform, info: SessionInfo, token: str | None=None) -> SessionOut",
    "doc": "",
    "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.session.accept_invitation",
+   "lang": "py",
+   "kind": "route",
+   "name": "accept_invitation",
+   "qualname": "shasmi.api.routes.session.accept_invitation",
+   "module": "shasmi.api.routes.session",
+   "file": "src/shasmi/api/routes/session.py",
+   "signature": "(body: InvitationAccept, request: Request, response: Response) -> SignedUp",
+   "doc": "Accept an invitation (single use, same email) and get a session for that company and its code.",
+   "exported": true,
+   "route": {
+    "method": "POST",
+    "path": "/invitations/accept"
+   }
+  },
+  {
+   "id": "py:shasmi.api.routes.session.company_codes",
+   "lang": "py",
+   "kind": "function",
+   "name": "company_codes",
+   "qualname": "shasmi.api.routes.session.company_codes",
+   "module": "shasmi.api.routes.session",
+   "file": "src/shasmi/api/routes/session.py",
+   "signature": "(name: str, tries: int=8) -> Iterator[str]",
+   "doc": "Company codes to try for a new company: its name as a DNS label (a-z, 0-9, inner hyphens, at",
+   "exported": true
   },
   {
    "id": "py:shasmi.api.routes.session.current_session",
@@ -4670,6 +4942,38 @@
    "route": {
     "method": "POST",
     "path": "/session/sign-out"
+   }
+  },
+  {
+   "id": "py:shasmi.api.routes.session.sign_up",
+   "lang": "py",
+   "kind": "route",
+   "name": "sign_up",
+   "qualname": "shasmi.api.routes.session.sign_up",
+   "module": "shasmi.api.routes.session",
+   "file": "src/shasmi/api/routes/session.py",
+   "signature": "(body: SignUp, request: Request, response: Response) -> SignedUp",
+   "doc": "Create a company (you become its Owner), get its company code and a session for it.",
+   "exported": true,
+   "route": {
+    "method": "POST",
+    "path": "/companies"
+   }
+  },
+  {
+   "id": "py:shasmi.api.routes.session.support_sign_in",
+   "lang": "py",
+   "kind": "route",
+   "name": "support_sign_in",
+   "qualname": "shasmi.api.routes.session.support_sign_in",
+   "module": "shasmi.api.routes.session",
+   "file": "src/shasmi/api/routes/session.py",
+   "signature": "(body: SupportSignIn, request: Request, response: Response) -> SessionOut",
+   "doc": "Shasmi support: open the one company whose Owner granted access, until the grant ends.",
+   "exported": true,
+   "route": {
+    "method": "POST",
+    "path": "/session/support"
    }
   },
   {
@@ -7963,6 +8267,30 @@
    "exported": false
   },
   {
+   "id": "py:shasmi.modules.admin.mfa._reset_approved",
+   "lang": "py",
+   "kind": "function",
+   "name": "_reset_approved",
+   "qualname": "shasmi.modules.admin.mfa._reset_approved",
+   "module": "shasmi.modules.admin.mfa",
+   "file": "src/shasmi/modules/admin/mfa.py",
+   "signature": "(uow: UnitOfWork, cmd: Command, rid: UUID, user: UUID) -> None",
+   "doc": "Outbox event for the ops worker that removes the lost factor (Supabase admin API seam).",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.modules.admin.mfa._support_verify",
+   "lang": "py",
+   "kind": "function",
+   "name": "_support_verify",
+   "qualname": "shasmi.modules.admin.mfa._support_verify",
+   "module": "shasmi.modules.admin.mfa",
+   "file": "src/shasmi/modules/admin/mfa.py",
+   "signature": "(uow: UnitOfWork, cmd: Command, d: Decision) -> CommandResult",
+   "doc": "Shasmi support finishes a pending identity check (only a support session, with its code).",
+   "exported": false
+  },
+  {
    "id": "py:shasmi.modules.admin.mfa.status_for",
    "lang": "py",
    "kind": "function",
@@ -8128,6 +8456,42 @@
    "file": "src/shasmi/modules/admin/schemas.py",
    "signature": "(StrictModel)",
    "doc": "A page of assignments.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.admin.schemas.AuditEvent",
+   "lang": "py",
+   "kind": "class",
+   "name": "AuditEvent",
+   "qualname": "shasmi.modules.admin.schemas.AuditEvent",
+   "module": "shasmi.modules.admin.schemas",
+   "file": "src/shasmi/modules/admin/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "One audit trail entry: who did what, when (support visits show as SUPPORT).",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.admin.schemas.AuditEventList",
+   "lang": "py",
+   "kind": "class",
+   "name": "AuditEventList",
+   "qualname": "shasmi.modules.admin.schemas.AuditEventList",
+   "module": "shasmi.modules.admin.schemas",
+   "file": "src/shasmi/modules/admin/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "Audit trail entries, newest first.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.admin.schemas.AuditFilter",
+   "lang": "py",
+   "kind": "class",
+   "name": "AuditFilter",
+   "qualname": "shasmi.modules.admin.schemas.AuditFilter",
+   "module": "shasmi.modules.admin.schemas",
+   "file": "src/shasmi/modules/admin/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "Narrow the audit trail: by person, kind of actor, action prefix (like \"boq.\") and time.",
    "exported": true
   },
   {
@@ -8908,6 +9272,30 @@
    "file": "src/shasmi/modules/admin/schemas.py",
    "signature": "(StrictModel)",
    "doc": "A company identity provider.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.admin.schemas.SupportAccess",
+   "lang": "py",
+   "kind": "class",
+   "name": "SupportAccess",
+   "qualname": "shasmi.modules.admin.schemas.SupportAccess",
+   "module": "shasmi.modules.admin.schemas",
+   "file": "src/shasmi/modules/admin/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "Whether Shasmi support can come into the company now (for the banner every member sees).",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.admin.schemas.SupportCheckVerify",
+   "lang": "py",
+   "kind": "class",
+   "name": "SupportCheckVerify",
+   "qualname": "shasmi.modules.admin.schemas.SupportCheckVerify",
+   "module": "shasmi.modules.admin.schemas",
+   "file": "src/shasmi/modules/admin/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "Shasmi support confirms they checked the person's identity on this ticket.",
    "exported": true
   },
   {
@@ -12343,6 +12731,18 @@
    "exported": true
   },
   {
+   "id": "py:shasmi.platform.sessions.Opening",
+   "lang": "py",
+   "kind": "class",
+   "name": "Opening",
+   "qualname": "shasmi.platform.sessions.Opening",
+   "module": "shasmi.platform.sessions",
+   "file": "src/shasmi/platform/sessions.py",
+   "signature": "",
+   "doc": "How a session is opened: the device, a trust cookie, or a support grant (id, reason, its end).",
+   "exported": false
+  },
+  {
    "id": "py:shasmi.platform.sessions.SessionInfo",
    "lang": "py",
    "kind": "class",
@@ -12391,6 +12791,30 @@
    "exported": true
   },
   {
+   "id": "py:shasmi.platform.sessions.SessionStore._audit",
+   "lang": "py",
+   "kind": "method",
+   "name": "_audit",
+   "qualname": "shasmi.platform.sessions.SessionStore._audit",
+   "module": "shasmi.platform.sessions",
+   "file": "src/shasmi/platform/sessions.py",
+   "signature": "(self, s: Session, org: UUID, entry: AuditEntry) -> None",
+   "doc": "One audit event in the org being signed up to, joined or supported (bound as that person).",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.platform.sessions.SessionStore._open",
+   "lang": "py",
+   "kind": "method",
+   "name": "_open",
+   "qualname": "shasmi.platform.sessions.SessionStore._open",
+   "module": "shasmi.platform.sessions",
+   "file": "src/shasmi/platform/sessions.py",
+   "signature": "(self, s: Session, identity: VerifiedIdentity, user: UUID, org: UUID | None, opening: Opening | None=None) -> SessionInfo",
+   "doc": "Insert the session row and return it.",
+   "exported": false
+  },
+  {
    "id": "py:shasmi.platform.sessions.SessionStore._trust_days",
    "lang": "py",
    "kind": "method",
@@ -12400,6 +12824,18 @@
    "file": "src/shasmi/platform/sessions.py",
    "signature": "(self, s: Session, identity: VerifiedIdentity, user: UUID, org: UUID | None) -> int",
    "doc": "The company's trusted-device days (bound as the member to read its settings under RLS).",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.platform.sessions.SessionStore._user",
+   "lang": "py",
+   "kind": "method",
+   "name": "_user",
+   "qualname": "shasmi.platform.sessions.SessionStore._user",
+   "module": "shasmi.platform.sessions",
+   "file": "src/shasmi/platform/sessions.py",
+   "signature": "(self, s: Session, identity: VerifiedIdentity) -> UUID",
+   "doc": "The user for this verified `sub`, provisioned on first sign-in.",
    "exported": false
   },
   {
@@ -12439,6 +12875,18 @@
    "exported": true
   },
   {
+   "id": "py:shasmi.platform.sessions.SessionStore.join",
+   "lang": "py",
+   "kind": "method",
+   "name": "join",
+   "qualname": "shasmi.platform.sessions.SessionStore.join",
+   "module": "shasmi.platform.sessions",
+   "file": "src/shasmi/platform/sessions.py",
+   "signature": "(self, identity: VerifiedIdentity, token_hash: bytes) -> tuple[SessionInfo, str]",
+   "doc": "Accept an invitation for the verified email and open a session for that company (0016). A wrong,",
+   "exported": true
+  },
+  {
    "id": "py:shasmi.platform.sessions.SessionStore.now",
    "lang": "py",
    "kind": "method",
@@ -12463,6 +12911,18 @@
    "exported": true
   },
   {
+   "id": "py:shasmi.platform.sessions.SessionStore.sign_up",
+   "lang": "py",
+   "kind": "method",
+   "name": "sign_up",
+   "qualname": "shasmi.platform.sessions.SessionStore.sign_up",
+   "module": "shasmi.platform.sessions",
+   "file": "src/shasmi/platform/sessions.py",
+   "signature": "(self, identity: VerifiedIdentity, *, name: str, currency: str, codes: Iterable[str]) -> tuple[SessionInfo, str]",
+   "doc": "Create a company for the verified person (its first Owner) with the first free code from",
+   "exported": true
+  },
+  {
    "id": "py:shasmi.platform.sessions.SessionStore.start",
    "lang": "py",
    "kind": "method",
@@ -12472,6 +12932,18 @@
    "file": "src/shasmi/platform/sessions.py",
    "signature": "(self, identity: VerifiedIdentity, *, company: str | None=None, device_id: UUID | None=None, trust: TrustClaim | None=None) -> SessionInfo",
    "doc": "After the BFF verified the Supabase token: find or provision the user by `sub`, open a session",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.platform.sessions.SessionStore.start_support",
+   "lang": "py",
+   "kind": "method",
+   "name": "start_support",
+   "qualname": "shasmi.platform.sessions.SessionStore.start_support",
+   "module": "shasmi.platform.sessions",
+   "file": "src/shasmi/platform/sessions.py",
+   "signature": "(self, identity: VerifiedIdentity, *, company: str, reason: str) -> SessionInfo",
+   "doc": "Support staff sign in to the one company that granted them access (0016): the authenticator",
    "exported": true
   },
   {

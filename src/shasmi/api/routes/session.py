@@ -8,8 +8,12 @@ there is nothing yet to authorise, and each handler checks the session itself.
 
 from __future__ import annotations
 
+import hashlib
+import secrets
+import unicodedata
+from collections.abc import Iterator
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import Depends, Request, Response
@@ -32,7 +36,18 @@ from shasmi.platform.http import (
 )
 from shasmi.platform.sessions import SessionInfo, read_trust, unsign_session_id
 
-__all__ = ["SessionOut", "SessionRefresh", "SignIn", "live_session", "routes"]
+__all__ = [
+    "InvitationAccept",
+    "SessionOut",
+    "SessionRefresh",
+    "SignIn",
+    "SignUp",
+    "SignedUp",
+    "SupportSignIn",
+    "company_codes",
+    "live_session",
+    "routes",
+]
 
 routes = router("session", "none")
 
@@ -70,6 +85,32 @@ class SessionRefresh(StrictModel):
     access_token: AccessToken
 
 
+class SignUp(StrictModel):
+    """Start a new company: the Supabase token of the person signing up (they become its first Owner)
+    and the company's name and currency. Shasmi issues the company code."""
+
+    access_token: AccessToken
+    company_name: Annotated[str, Field(min_length=2, max_length=120)]
+    currency: Annotated[str, Field(pattern=r"^[A-Z]{3}$", description="ISO 4217 code, like AED")]
+
+
+class InvitationAccept(StrictModel):
+    """Join the company that invited you: your Supabase token (same email as the invitation) and the
+    invitation's one-time token."""
+
+    access_token: AccessToken
+    invitation_token: Annotated[str, Field(min_length=20, max_length=200, pattern=r"^[A-Za-z0-9_\-]+$")]
+
+
+class SupportSignIn(StrictModel):
+    """Shasmi support signs in to one company that granted access, with the authenticator code (aal2)
+    and the reason for this visit (shown in the company's audit trail)."""
+
+    company: CompanyCode
+    access_token: AccessToken
+    reason: Annotated[str, Field(min_length=5, max_length=500)]
+
+
 class SessionOut(StrictModel):
     """The caller's session. Send `csrf_token` back in X-CSRF-Token on every write."""
 
@@ -82,6 +123,14 @@ class SessionOut(StrictModel):
     amr: list[str] = Field(default_factory=list)  # methods proven in this sign-in: ["password", "totp"]
     factor_verified_at: datetime | None = None  # last authenticator code (admin changes need one recently)
     mfa_trusted: bool = False  # this device is trusted for the company MFA rule, so no code at sign-in
+    actor_kind: Literal["USER", "SUPPORT"] = "USER"  # SUPPORT: Shasmi support under the company's grant
+    expires_at: datetime | None = None  # when this session ends at the latest (support: the grant's end)
+
+
+class SignedUp(SessionOut):
+    """The session for the company just created or joined, and its company code to sign in with."""
+
+    company_code: str
 
 
 def live_session(request: Request) -> SessionInfo:
@@ -102,21 +151,91 @@ def _out(p: Platform, info: SessionInfo, token: str | None = None) -> SessionOut
         amr=list(info.amr),
         factor_verified_at=info.factor_verified_at,
         mfa_trusted=info.mfa_trusted_until is not None and p.sessions.now() < info.mfa_trusted_until,
+        actor_kind="SUPPORT" if info.actor_kind == "SUPPORT" else "USER",
+        expires_at=info.expires_at,
     )
+
+
+def _no_cross_site(request: Request) -> None:
+    if request.headers.get("sec-fetch-site", "same-origin") == "cross-site":
+        raise ShasmiError(ProblemType.AUTHZ_DENIED, "Cross-site request refused")
+
+
+def _base_letter(c: str) -> str:
+    """The ASCII letter under an accented Latin one (É -> E), else the character, or "" if not ASCII."""
+    if c.isascii():
+        return c
+    parts = unicodedata.decomposition(c).split()
+    base = chr(int(parts[0], 16)) if parts and not parts[0].startswith("<") else ""
+    return base if base.isascii() else ""
+
+
+def company_codes(name: str, tries: int = 8) -> Iterator[str]:
+    """Company codes to try for a new company: its name as a DNS label (a-z, 0-9, inner hyphens, at
+    most 30 characters) plus 4 random characters, so a code is never chosen to probe for another."""
+    ascii_name = "".join(_base_letter(c) for c in name).lower()
+    words = "".join(c if c.isalnum() else "-" for c in ascii_name).split("-")
+    base = "-".join(w for w in words if w)[:30].strip("-") or "company"
+    alphabet = "abcdefghjkmnpqrstuvwxyz23456789"  # no 0/o or 1/l/i: codes are typed on the desktop
+    for _ in range(tries):
+        yield f"{base}-{''.join(secrets.choice(alphabet) for _ in range(4))}"
 
 
 @routes.post("/session", status_code=201, openapi_extra=IDEMPOTENT)
 @public_route("sign-in: exchanges a verified Supabase token for a session; no org data")
 def sign_in(body: SignIn, request: Request, response: Response) -> SessionOut:
     """Start a session from a Supabase access token (login CSRF: cross-site requests are refused)."""
-    if request.headers.get("sec-fetch-site", "same-origin") == "cross-site":
-        raise ShasmiError(ProblemType.AUTHZ_DENIED, "Cross-site request refused")
+    _no_cross_site(request)
     p = _platform(request)
     identity = request.app.state.adapters.identity.verify(body.access_token)
     trust = read_trust(p.settings.session_secret, request.cookies.get(MFA_TRUST_COOKIE))
     info = p.sessions.start(identity, company=body.company, trust=trust)
     token = set_session_cookie(response, p.settings, info)
     set_trust_cookie(response, p.settings, info, p.sessions.now())
+    response.headers["Cache-Control"] = "no-store"
+    return _out(p, info, token)
+
+
+@routes.post("/companies", status_code=201, openapi_extra=IDEMPOTENT)
+@public_route("sign-up: creates a company for the verified person and opens it; no other org data")
+def sign_up(body: SignUp, request: Request, response: Response) -> SignedUp:
+    """Create a company (you become its Owner), get its company code and a session for it."""
+    _no_cross_site(request)
+    p = _platform(request)
+    identity = request.app.state.adapters.identity.verify(body.access_token)
+    info, code = p.sessions.sign_up(
+        identity,
+        name=body.company_name.strip(),
+        currency=body.currency,
+        codes=company_codes(body.company_name),
+    )
+    token = set_session_cookie(response, p.settings, info)
+    response.headers["Cache-Control"] = "no-store"
+    return SignedUp(**_out(p, info, token).model_dump(), company_code=code)
+
+
+@routes.post("/invitations/accept", openapi_extra=IDEMPOTENT)
+@public_route("joins the company of a valid invitation for the verified email; no other org data")
+def accept_invitation(body: InvitationAccept, request: Request, response: Response) -> SignedUp:
+    """Accept an invitation (single use, same email) and get a session for that company and its code."""
+    _no_cross_site(request)
+    p = _platform(request)
+    identity = request.app.state.adapters.identity.verify(body.access_token)
+    info, code = p.sessions.join(identity, hashlib.sha256(body.invitation_token.encode()).digest())
+    token = set_session_cookie(response, p.settings, info)
+    response.headers["Cache-Control"] = "no-store"
+    return SignedUp(**_out(p, info, token).model_dump(), company_code=code)
+
+
+@routes.post("/session/support", status_code=201, openapi_extra=IDEMPOTENT)
+@public_route("support sign-in: a live grant from that company and aal2 are checked in the handler")
+def support_sign_in(body: SupportSignIn, request: Request, response: Response) -> SessionOut:
+    """Shasmi support: open the one company whose Owner granted access, until the grant ends."""
+    _no_cross_site(request)
+    p = _platform(request)
+    identity = request.app.state.adapters.identity.verify(body.access_token)
+    info = p.sessions.start_support(identity, company=body.company, reason=body.reason.strip())
+    token = set_session_cookie(response, p.settings, info)
     response.headers["Cache-Control"] = "no-store"
     return _out(p, info, token)
 
@@ -141,8 +260,7 @@ def refresh_session(
 ) -> SessionOut:
     """Take the second factor's new token (aal2 after verify, aal1 after an unenrol). The token must be for
     the same person and the same Supabase sign-in, or the answer is 401."""
-    if request.headers.get("sec-fetch-site", "same-origin") == "cross-site":
-        raise ShasmiError(ProblemType.AUTHZ_DENIED, "Cross-site request refused")
+    _no_cross_site(request)
     p = _platform(request)
     check_csrf(request, p.settings.session_secret, info.id)
     identity = request.app.state.adapters.identity.verify(body.access_token)

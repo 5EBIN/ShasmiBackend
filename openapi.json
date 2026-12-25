@@ -551,6 +551,125 @@
         "title": "AssignmentList",
         "type": "object"
       },
+      "AuditEvent": {
+        "additionalProperties": false,
+        "description": "One audit trail entry: who did what, when (support visits show as SUPPORT).",
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "actor_kind": {
+            "enum": [
+              "USER",
+              "WORKER",
+              "AI",
+              "SUPPORT",
+              "SYSTEM"
+            ],
+            "title": "Actor Kind",
+            "type": "string"
+          },
+          "actor_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Name"
+          },
+          "actor_user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor User Id"
+          },
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "detail": {
+            "additionalProperties": true,
+            "title": "Detail",
+            "type": "object"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "subject_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject Id"
+          },
+          "subject_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject Type"
+          }
+        },
+        "required": [
+          "id",
+          "at",
+          "actor_kind",
+          "action"
+        ],
+        "title": "AuditEvent",
+        "type": "object"
+      },
+      "AuditEventList": {
+        "additionalProperties": false,
+        "description": "Audit trail entries, newest first.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AuditEvent"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "AuditEventList",
+        "type": "object"
+      },
       "BillCreate": {
         "additionalProperties": false,
         "description": "A new bill (a top-level node): after `after_id`, or first with `first`, else last.",
@@ -2227,6 +2346,32 @@
           "expires_at"
         ],
         "title": "Invitation",
+        "type": "object"
+      },
+      "InvitationAccept": {
+        "additionalProperties": false,
+        "description": "Join the company that invited you: your Supabase token (same email as the invitation) and the\ninvitation's one-time token.",
+        "properties": {
+          "access_token": {
+            "maxLength": 8192,
+            "minLength": 20,
+            "pattern": "^[A-Za-z0-9_\\-]+\\.[A-Za-z0-9_\\-]+\\.[A-Za-z0-9_\\-]+$",
+            "title": "Access Token",
+            "type": "string"
+          },
+          "invitation_token": {
+            "maxLength": 200,
+            "minLength": 20,
+            "pattern": "^[A-Za-z0-9_\\-]+$",
+            "title": "Invitation Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "access_token",
+          "invitation_token"
+        ],
+        "title": "InvitationAccept",
         "type": "object"
       },
       "InvitationCreate": {
@@ -7837,6 +7982,15 @@
             "title": "Aal",
             "type": "string"
           },
+          "actor_kind": {
+            "default": "USER",
+            "enum": [
+              "USER",
+              "SUPPORT"
+            ],
+            "title": "Actor Kind",
+            "type": "string"
+          },
           "amr": {
             "items": {
               "type": "string"
@@ -7859,6 +8013,18 @@
           "csrf_token": {
             "title": "Csrf Token",
             "type": "string"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
           },
           "factor_verified_at": {
             "anyOf": [
@@ -8132,6 +8298,38 @@
         "title": "SignIn",
         "type": "object"
       },
+      "SignUp": {
+        "additionalProperties": false,
+        "description": "Start a new company: the Supabase token of the person signing up (they become its first Owner)\nand the company's name and currency. Shasmi issues the company code.",
+        "properties": {
+          "access_token": {
+            "maxLength": 8192,
+            "minLength": 20,
+            "pattern": "^[A-Za-z0-9_\\-]+\\.[A-Za-z0-9_\\-]+\\.[A-Za-z0-9_\\-]+$",
+            "title": "Access Token",
+            "type": "string"
+          },
+          "company_name": {
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Company Name",
+            "type": "string"
+          },
+          "currency": {
+            "description": "ISO 4217 code, like AED",
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency",
+            "type": "string"
+          }
+        },
+        "required": [
+          "access_token",
+          "company_name",
+          "currency"
+        ],
+        "title": "SignUp",
+        "type": "object"
+      },
       "SignedOut": {
         "additionalProperties": false,
         "description": "Sign-out result.",
@@ -8145,6 +8343,112 @@
           "signed_out"
         ],
         "title": "SignedOut",
+        "type": "object"
+      },
+      "SignedUp": {
+        "additionalProperties": false,
+        "description": "The session for the company just created or joined, and its company code to sign in with.",
+        "properties": {
+          "aal": {
+            "title": "Aal",
+            "type": "string"
+          },
+          "actor_kind": {
+            "default": "USER",
+            "enum": [
+              "USER",
+              "SUPPORT"
+            ],
+            "title": "Actor Kind",
+            "type": "string"
+          },
+          "amr": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Amr",
+            "type": "array"
+          },
+          "authenticated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Authenticated At"
+          },
+          "company_code": {
+            "title": "Company Code",
+            "type": "string"
+          },
+          "csrf_token": {
+            "title": "Csrf Token",
+            "type": "string"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "factor_verified_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Factor Verified At"
+          },
+          "mfa_trusted": {
+            "default": false,
+            "title": "Mfa Trusted",
+            "type": "boolean"
+          },
+          "org_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Org Id"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "aal",
+          "csrf_token",
+          "started_at",
+          "company_code"
+        ],
+        "title": "SignedUp",
         "type": "object"
       },
       "SimLine": {
@@ -8495,6 +8799,76 @@
         "title": "SuggestionList",
         "type": "object"
       },
+      "SupportAccess": {
+        "additionalProperties": false,
+        "description": "Whether Shasmi support can come into the company now (for the banner every member sees).",
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "enum": [
+                  "READ",
+                  "READ_WRITE"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scope"
+          }
+        },
+        "required": [
+          "active"
+        ],
+        "title": "SupportAccess",
+        "type": "object"
+      },
+      "SupportCheckVerify": {
+        "additionalProperties": false,
+        "description": "Shasmi support confirms they checked the person's identity on this ticket.",
+        "properties": {
+          "evidence_ref": {
+            "maxLength": 200,
+            "minLength": 3,
+            "title": "Evidence Ref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "evidence_ref"
+        ],
+        "title": "SupportCheckVerify",
+        "type": "object"
+      },
       "SupportGrant": {
         "additionalProperties": false,
         "description": "Shasmi support's access to the company, ending by itself at `expires_at`.",
@@ -8620,6 +8994,39 @@
           "items"
         ],
         "title": "SupportGrantList",
+        "type": "object"
+      },
+      "SupportSignIn": {
+        "additionalProperties": false,
+        "description": "Shasmi support signs in to one company that granted access, with the authenticator code (aal2)\nand the reason for this visit (shown in the company's audit trail).",
+        "properties": {
+          "access_token": {
+            "maxLength": 8192,
+            "minLength": 20,
+            "pattern": "^[A-Za-z0-9_\\-]+\\.[A-Za-z0-9_\\-]+\\.[A-Za-z0-9_\\-]+$",
+            "title": "Access Token",
+            "type": "string"
+          },
+          "company": {
+            "description": "The company's code: its subdomain on the web, typed on the desktop app",
+            "maxLength": 63,
+            "minLength": 2,
+            "title": "Company",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "company",
+          "access_token",
+          "reason"
+        ],
+        "title": "SupportSignIn",
         "type": "object"
       },
       "TemplateApply": {
@@ -9026,6 +9433,190 @@
         "summary": "Health",
         "tags": [
           "ops"
+        ]
+      }
+    },
+    "/v1/companies": {
+      "post": {
+        "description": "Create a company (you become its Owner), get its company code and a session for it.",
+        "operationId": "session_sign_up",
+        "parameters": [
+          {
+            "description": "Unique per logical request; a retry with the same key replays the first response.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignUp"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignedUp"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Sign Up",
+        "tags": [
+          "session"
+        ]
+      }
+    },
+    "/v1/invitations/accept": {
+      "post": {
+        "description": "Accept an invitation (single use, same email) and get a session for that company and its code.",
+        "operationId": "session_accept_invitation",
+        "parameters": [
+          {
+            "description": "Unique per logical request; a retry with the same key replays the first response.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvitationAccept"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignedUp"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Accept Invitation",
+        "tags": [
+          "session"
         ]
       }
     },
@@ -10133,6 +10724,211 @@
           }
         ],
         "summary": "List Permission Changes",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/orgs/{org_id}/admin/audit/events": {
+      "get": {
+        "description": "The audit trail, newest first: every change, sign-up, join and support visit, with who did it.",
+        "operationId": "admin_list_audit_events",
+        "parameters": [
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "actor_user_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Actor User Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "actor_kind",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "USER",
+                    "WORKER",
+                    "AI",
+                    "SUPPORT",
+                    "SYSTEM"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Actor Kind"
+            }
+          },
+          {
+            "in": "query",
+            "name": "action",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "pattern": "^[a-z0-9_.]+$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Action"
+            }
+          },
+          {
+            "in": "query",
+            "name": "since",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Since"
+            }
+          },
+          {
+            "in": "query",
+            "name": "until",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Until"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z0-9_\\-]+$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditEventList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "List Audit Events",
         "tags": [
           "admin"
         ]
@@ -12955,6 +13751,120 @@
         ]
       }
     },
+    "/v1/orgs/{org_id}/admin/mfa/recoveries/{recovery_id}/support-verify": {
+      "post": {
+        "description": "Shasmi support: the identity check is done, so the lost factor is removed (they enrol a new one).",
+        "operationId": "admin_support_verify_recovery",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "recovery_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Recovery Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Unique per logical request; a retry with the same key replays the first response.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupportCheckVerify"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MfaRecovery"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Support Verify Recovery",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/v1/orgs/{org_id}/admin/mfa/status": {
       "get": {
         "description": "What the MFA rules mean for one member now: the setting, the rule that decides it, grace, floor.",
@@ -15704,6 +16614,119 @@
         ]
       }
     },
+    "/v1/orgs/{org_id}/admin/support/identity-checks": {
+      "get": {
+        "description": "Shasmi support: lost-factor resets in this company waiting for an identity check, oldest first.",
+        "operationId": "admin_list_support_checks",
+        "parameters": [
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z0-9_\\-]+$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MfaRecoveryList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "List Support Checks",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/v1/orgs/{org_id}/admin/units": {
       "get": {
         "description": "The branch tree (branches, divisions, regions) in path order.",
@@ -17161,6 +18184,89 @@
           }
         ],
         "summary": "My Mfa",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/v1/orgs/{org_id}/me/support-access": {
+      "get": {
+        "description": "For the banner every member sees: Shasmi support can come in now, why, and until when.",
+        "operationId": "me_my_support_access",
+        "parameters": [
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportAccess"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "My Support Access",
         "tags": [
           "me"
         ]
@@ -27099,6 +28205,98 @@
           }
         ],
         "summary": "Sign Out",
+        "tags": [
+          "session"
+        ]
+      }
+    },
+    "/v1/session/support": {
+      "post": {
+        "description": "Shasmi support: open the one company whose Owner granted access, until the grant ends.",
+        "operationId": "session_support_sign_in",
+        "parameters": [
+          {
+            "description": "Unique per logical request; a retry with the same key replays the first response.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupportSignIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Support Sign In",
         "tags": [
           "session"
         ]

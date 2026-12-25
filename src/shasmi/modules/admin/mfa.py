@@ -27,7 +27,7 @@ from shasmi.platform.authz.mfa import (
 )
 from shasmi.platform.authz.tiers import can_manage_tier
 from shasmi.platform.bus import CommandResult, expect_version
-from shasmi.platform.envelope import Command, Event
+from shasmi.platform.envelope import ActorKind, Command, Event
 from shasmi.platform.ids import new_id
 from shasmi.platform.uow import UnitOfWork
 
@@ -186,16 +186,39 @@ def _recovery(uow: UnitOfWork, cmd: Command, d: Decision) -> CommandResult:
             "approved_at": now if second_owner else None, "created_at": now},
     )  # fmt: skip
     if second_owner:
-        uow.emit(
-            Event(
-                topic="identity.mfa_reset_approved",
-                org_id=org,
-                caused_by=cmd.client_command_id,
-                payload={"request_id": str(rid), "user_id": str(p.user_id)},
-            )
-        )
+        _reset_approved(uow, cmd, rid, p.user_id)
     detail = {"user_id": str(p.user_id), "method": p.method, "reason": p.reason}
     return CommandResult(_kit.dump(w.MfaRecovery, row or {}), 201, "mfa_recovery", rid, detail)
+
+
+def _reset_approved(uow: UnitOfWork, cmd: Command, rid: UUID, user: UUID) -> None:
+    """Outbox event for the ops worker that removes the lost factor (Supabase admin API seam)."""
+    payload = {"request_id": str(rid), "user_id": str(user)}
+    uow.emit(
+        Event(
+            topic="identity.mfa_reset_approved",
+            org_id=uow.caller.org_id,
+            caused_by=cmd.client_command_id,
+            payload=payload,
+        )
+    )
+
+
+def _support_verify(uow: UnitOfWork, cmd: Command, d: Decision) -> CommandResult:
+    """Shasmi support finishes a pending identity check (only a support session, with its code)."""
+    _online(uow)
+    if uow.caller.kind is not ActorKind.SUPPORT or uow.caller.aal != "aal2":
+        raise _no("Only Shasmi support finishes an identity check")
+    p = _kit.parse(w.SupportCheckVerify, cmd)
+    rid = _kit.uuid_of(cmd, "recovery_id")
+    row = mfa_repo.recovery_support_approve(
+        uow.session, uow.caller.org_id, rid, uow.caller.user_id, uow.now()
+    )
+    if row is None:
+        raise _missing()
+    _reset_approved(uow, cmd, rid, row["user_id"])
+    detail = {"user_id": str(row["user_id"]), "ticket": p.evidence_ref}
+    return CommandResult(_kit.dump(w.MfaRecovery, row), 200, "mfa_recovery", rid, detail)
 
 
 COMMANDS: tuple[tuple[str, str, Any], ...] = (  # registered by modules.registry
@@ -205,4 +228,5 @@ COMMANDS: tuple[tuple[str, str, Any], ...] = (  # registered by modules.registry
     ("admin.mfa.exception.create", "org.policies.manage", _exception_create),
     ("admin.mfa.exception.revoke", "org.policies.manage", _exception_revoke),
     ("admin.mfa.recovery.create", "org.members.manage", _recovery),
+    ("admin.mfa.recovery.support_verify", "support.identity.verify", _support_verify),
 )

@@ -99,6 +99,14 @@ def my_mfa(uow: Member) -> w.MfaStatus:
     return status_out(uow, uow.caller.user_id, req, own=True)
 
 
+@me.get("/orgs/{org_id}/me/support-access")
+@public_route("whether support is in the caller's own company now; the unit of work checks membership first")
+def my_support_access(uow: Member) -> w.SupportAccess:
+    """For the banner every member sees: Shasmi support can come in now, why, and until when."""
+    row = admin_repo.support_live(uow.session, uow.caller.org_id)
+    return w.SupportAccess(active=False) if row is None else w.SupportAccess(active=True, **row)
+
+
 # ---- members and invitations ----------------------------------------------------------------------
 @routes.get(A + "/members")
 def list_members(
@@ -756,6 +764,32 @@ def revoke_support_grant(
     return dispatch(request, caller, "admin.support.revoke", None, On(ids={"grant_id": grant_id}))
 
 
+@routes.get(A + "/support/identity-checks")
+def list_support_checks(
+    auth: Annotated[Authorized, require("support.identity.verify")], limit: Limit = 50, cursor: Cursor = None
+) -> w.MfaRecoveryList:
+    """Shasmi support: lost-factor resets in this company waiting for an identity check, oldest first."""
+    uow, org = _s(auth)
+    offset = offset_of(cursor)
+    rows = mfa_repo.support_checks(uow.session, org, limit=limit, offset=offset)
+    return _sql_page(w.MfaRecoveryList, rows, offset, limit)
+
+
+@routes.post(
+    A + "/mfa/recoveries/{recovery_id}/support-verify", openapi_extra=IDEMPOTENT, response_model=w.MfaRecovery
+)
+def support_verify_recovery(
+    recovery_id: UUID,
+    body: w.SupportCheckVerify,
+    request: Request,
+    caller: Annotated[Caller, require("support.identity.verify", hold=False)],
+) -> JSONResponse:
+    """Shasmi support: the identity check is done, so the lost factor is removed (they enrol a new one)."""
+    return dispatch(
+        request, caller, "admin.mfa.recovery.support_verify", body, On(ids={"recovery_id": recovery_id})
+    )
+
+
 # ---- approval limits and settings -------------------------------------------------------------------
 @routes.get(A + "/approval-limits")
 def list_approval_limits(
@@ -832,6 +866,22 @@ Table = Literal[
     "delegations",
     "approval_limits",
 ]
+
+
+@routes.get(A + "/audit/events")
+def list_audit_events(
+    auth: Annotated[Authorized, require("org.audit.read")],
+    f: Annotated[w.AuditFilter, Query()],
+    limit: Limit = 50,
+    cursor: Cursor = None,
+) -> w.AuditEventList:
+    """The audit trail, newest first: every change, sign-up, join and support visit, with who did it."""
+    uow, org = _s(auth)
+    offset = offset_of(cursor)
+    filters = {"actor": f.actor_user_id, "kind": f.actor_kind, "action": f.action,
+               "since": f.since, "until": f.until}  # fmt: skip
+    rows = admin_repo.audit_events(uow.session, org, filters=filters, limit=limit, offset=offset)
+    return _sql_page(w.AuditEventList, rows, offset, limit)
 
 
 @routes.get(A + "/audit/changes")

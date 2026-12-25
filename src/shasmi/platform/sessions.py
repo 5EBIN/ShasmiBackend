@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import secrets
+from collections.abc import Iterable
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
@@ -18,7 +19,10 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from shasmi.adapters.db import session_repo
 from shasmi.core.problems import ProblemType, ShasmiError
+from shasmi.platform import audit
+from shasmi.platform.audit import AuditEntry
 from shasmi.platform.db.tenancy import bind_identity, bind_tenant
+from shasmi.platform.envelope import ActorKind
 from shasmi.platform.ids import new_id
 from shasmi.ports.protocols import ClockPort, VerifiedIdentity
 
@@ -57,6 +61,10 @@ class SessionInfo:
     factor_verified_at: datetime | None = None  # last second-factor code: the recent check uses only this
     mfa_trusted_until: datetime | None = None  # signed in on a device trusted for the company MFA rule
     trust_days: int = 0  # the company's trusted-device days (start/refresh only; 0 = off)
+    actor_kind: str = "USER"  # SUPPORT: Shasmi support staff under a grant, never a member (0016)
+    support_grant_id: UUID | None = None
+    support_reason: str | None = None  # the staff member's own reason, given at support sign-in
+    expires_at: datetime | None = None  # absolute expiry (a support session never outlives its grant)
 
 
 @dataclass(frozen=True, slots=True)
@@ -113,6 +121,15 @@ def _unauthenticated() -> ShasmiError:
     return ShasmiError(ProblemType.AUTHN_REQUIRED, "Sign-in required")
 
 
+@dataclass(frozen=True, slots=True)
+class Opening:
+    """How a session is opened: the device, a trust cookie, or a support grant (id, reason, its end)."""
+
+    device_id: UUID | None = None
+    trust: TrustClaim | None = None
+    support: tuple[UUID, str, datetime] | None = None
+
+
 class SessionStore:
     """Start, check and end sessions. Each call runs in its own short transaction."""
 
@@ -136,34 +153,116 @@ class SessionStore:
         """After the BFF verified the Supabase token: find or provision the user by `sub`, open a session
         for the one company named by its code (0011). Not a member of it, or no such company: 403, the
         same answer either way. Without a company the session opens no org route."""
-        now = self._clock.now()
         with self._sessions.begin() as s:
-            bind_identity(s, sub=identity.subject, email=identity.email)
-            user = session_repo.user_by_sub(s, identity.subject)
-            if user is None:
-                user = new_id()
-                session_repo.provision_user(s, user, identity.email.split("@", 1)[0][:80] or "user")
+            user = self._user(s, identity)
             org = None
             if company is not None:
                 bind_tenant(s, org_id=None, user_id=user, sub=identity.subject, email=identity.email)
                 org = session_repo.member_org(s, company)
                 if org is None:
                     raise ShasmiError(ProblemType.AUTHZ_DENIED, "You can't sign in to this company")
-            days = self._trust_days(s, identity, user, org)
-            trusted = _trusted_until(trust, user, org, days, now)
-            sid = UUIDv4()
-            absolute = now + self._policy.absolute
-            proved, factor = _proved(identity, now), _factor(identity, now)
-            session_repo.session_insert(
-                s,
-                {"id": sid, "user_id": user, "org_id": org, "idp_session_id": identity.session_id,
-                 "aal": identity.aal, "device_id": device_id, "now": now, "idle": now + self._policy.idle,
-                 "absolute": absolute, "amr": list(identity.amr), "authenticated_at": proved,
-                 "factor_verified_at": factor, "mfa_trusted_until": trusted},
-            )  # fmt: skip
+            return self._open(s, identity, user, org, Opening(device_id, trust))
+
+    def sign_up(
+        self, identity: VerifiedIdentity, *, name: str, currency: str, codes: Iterable[str]
+    ) -> tuple[SessionInfo, str]:
+        """Create a company for the verified person (its first Owner) with the first free code from
+        `codes`, write its first audit event and open a session for it (0016)."""
+        with self._sessions.begin() as s:
+            user = self._user(s, identity)
+            bind_tenant(s, org_id=None, user_id=user, sub=identity.subject, email=identity.email)
+            org = new_id()
+            for candidate in codes:
+                code = session_repo.sign_up_company(s, org, name, currency, candidate)
+                if code is not None:
+                    break
+            else:
+                raise ShasmiError(ProblemType.CONFLICT_LOCKED, "Couldn't issue a company code; try again")
+            self._audit(
+                s, org, AuditEntry("org.created", ActorKind.USER, user, "org", org, {"company_code": code})
+            )
+            return self._open(s, identity, user, org), code
+
+    def join(self, identity: VerifiedIdentity, token_hash: bytes) -> tuple[SessionInfo, str]:
+        """Accept an invitation for the verified email and open a session for that company (0016). A wrong,
+        used, withdrawn or expired invitation, or one for another email: the same 403."""
+        with self._sessions.begin() as s:
+            user = self._user(s, identity)
+            bind_tenant(s, org_id=None, user_id=user, sub=identity.subject, email=identity.email)
+            code = session_repo.accept_invitation(s, token_hash)
+            org = session_repo.member_org(s, code) if code else None
+            if code is None or org is None:
+                raise ShasmiError(ProblemType.AUTHZ_DENIED, "This invitation can't be used")
+            self._audit(s, org, AuditEntry("org.members.joined", ActorKind.USER, user, "member", user))
+            return self._open(s, identity, user, org), code
+
+    def start_support(self, identity: VerifiedIdentity, *, company: str, reason: str) -> SessionInfo:
+        """Support staff sign in to the one company that granted them access (0016): the authenticator
+        code is required, the session ends when the grant does, and the staff member's reason is logged
+        in that company's audit trail. No live grant, or no such company: the same 403."""
+        if identity.aal != "aal2":
+            raise ShasmiError(ProblemType.AUTHZ_STEP_UP, "Support sign-in needs your authenticator code")
+        with self._sessions.begin() as s:
+            user = self._user(s, identity)
+            bind_tenant(s, org_id=None, user_id=user, sub=identity.subject, email=identity.email)
+            grant = session_repo.support_grant_for(s, company)
+            if grant is None:
+                raise ShasmiError(ProblemType.AUTHZ_DENIED, "You can't sign in to this company")
+            org, gid = grant["org_id"], grant["grant_id"]
+            info = self._open(s, identity, user, org, Opening(support=(gid, reason, grant["expires_at"])))
+            detail = {"scope": grant["scope"], "reason": reason}
+            entry = AuditEntry("support.session.start", ActorKind.SUPPORT, user, "support_grant", gid, detail)
+            self._audit(s, org, entry)
+            return info
+
+    def _user(self, s: Session, identity: VerifiedIdentity) -> UUID:
+        """The user for this verified `sub`, provisioned on first sign-in."""
+        bind_identity(s, sub=identity.subject, email=identity.email)
+        user = session_repo.user_by_sub(s, identity.subject)
+        if user is None:
+            user = new_id()
+            session_repo.provision_user(s, user, identity.email.split("@", 1)[0][:80] or "user")
+        return user
+
+    def _audit(self, s: Session, org: UUID, entry: AuditEntry) -> None:
+        """One audit event in the org being signed up to, joined or supported (bound as that person)."""
+        bind_tenant(s, org_id=org, user_id=entry.actor_user_id)
+        audit.append(s, org, entry, self._clock.now())
+
+    def _open(
+        self,
+        s: Session,
+        identity: VerifiedIdentity,
+        user: UUID,
+        org: UUID | None,
+        opening: Opening | None = None,
+    ) -> SessionInfo:
+        """Insert the session row and return it."""
+        o = opening or Opening()
+        device_id, trust, support = o.device_id, o.trust, o.support
+        now = self._clock.now()
+        days = 0 if support else self._trust_days(s, identity, user, org)
+        trusted = _trusted_until(trust, user, org, days, now)
+        sid = UUIDv4()
+        absolute = now + self._policy.absolute
+        if support is not None:
+            absolute = min(absolute, support[2])
+        proved, factor = _proved(identity, now), _factor(identity, now)
+        kind = "SUPPORT" if support else "USER"
+        idle = min(now + self._policy.idle, absolute)
+        session_repo.session_insert(
+            s,
+            {"id": sid, "user_id": user, "org_id": org, "idp_session_id": identity.session_id,
+             "aal": identity.aal, "device_id": device_id, "now": now, "idle": idle,
+             "absolute": absolute, "amr": list(identity.amr), "authenticated_at": proved,
+             "factor_verified_at": factor, "mfa_trusted_until": trusted, "actor_kind": kind,
+             "support_grant_id": support[0] if support else None,
+             "support_reason": support[1] if support else None},
+        )  # fmt: skip
         return SessionInfo(
-            sid, user, identity.aal, device_id, now, org, proved, identity.amr, factor, trusted, days
-        )
+            sid, user, identity.aal, device_id, now, org, proved, identity.amr, factor, trusted, days,
+            kind, support[0] if support else None, support[1] if support else None, absolute,
+        )  # fmt: skip
 
     def _trust_days(self, s: Session, identity: VerifiedIdentity, user: UUID, org: UUID | None) -> int:
         """The company's trusted-device days (bound as the member to read its settings under RLS)."""
@@ -219,7 +318,8 @@ class SessionStore:
         return SessionInfo(
             row["id"], row["user_id"], row["aal"], row["device_id"], row["created_at"], row["org_id"],
             row["authenticated_at"], tuple(row["amr"] or ()), row["factor_verified_at"],
-            row["mfa_trusted_until"],
+            row["mfa_trusted_until"], 0, row["actor_kind"], row["support_grant_id"], row["support_reason"],
+            row["absolute_expires_at"],
         )  # fmt: skip
 
     def end(self, sid: UUID) -> None:

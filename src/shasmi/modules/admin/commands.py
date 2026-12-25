@@ -29,7 +29,13 @@ from shasmi.platform.authz.decide import Decision
 from shasmi.platform.authz.grants import Grant, Resource, ScopeKind, effective_keys
 from shasmi.platform.authz.mfa import check_factors
 from shasmi.platform.authz.policies import evaluate
-from shasmi.platform.authz.tiers import TIER_KEYS, can_manage_tier, grants_anything, tier_audience
+from shasmi.platform.authz.tiers import (
+    SUPPORT_ONLY_KEYS,
+    TIER_KEYS,
+    can_manage_tier,
+    grants_anything,
+    tier_audience,
+)
 from shasmi.platform.bus import CommandBus, CommandResult, expect_version
 from shasmi.platform.envelope import Command
 from shasmi.platform.ids import new_id
@@ -45,7 +51,7 @@ __all__ = [
     "self_block",
 ]
 
-TIER_ONLY_KEYS = frozenset().union(*TIER_KEYS.values()) - {"org.audit.read"}
+TIER_ONLY_KEYS = frozenset().union(*TIER_KEYS.values(), SUPPORT_ONLY_KEYS) - {"org.audit.read"}
 _BLOCKING = frozenset({"DENY_SIGNIN", "DENY_ACCESS", "READ_ONLY"})
 
 
@@ -170,7 +176,9 @@ def _check_keys(keys: Iterable[str], audience: str) -> list[str]:
         raise _bad("Unknown permission", ", ".join(unknown))
     tiered = [k for k in out if k in TIER_ONLY_KEYS]
     if tiered:
-        raise _bad("These come with the Owner or Admin tier, not a role", ", ".join(tiered))
+        raise _bad(
+            "These come with the Owner or Admin tier (or Shasmi support), not a role", ", ".join(tiered)
+        )
     if audience == "EXTERNAL":
         inner = [k for k in out if not PERMISSIONS[k].external_ok]
         if inner:

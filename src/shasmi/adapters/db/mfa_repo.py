@@ -27,6 +27,8 @@ __all__ = [
     "policy_update",
     "recovery_insert",
     "recovery_list",
+    "recovery_support_approve",
+    "support_checks",
     "target_exists",
 ]
 
@@ -88,6 +90,19 @@ SELECT id, user_id, method, reason, evidence_ref, status, requested_by, approved
   FROM shasmi.mfa_recovery_requests
  WHERE org_id = :org AND deleted_at IS NULL AND (CAST(:id AS uuid) IS NULL OR id = :id)
  ORDER BY created_at DESC, id LIMIT :limit OFFSET :offset
+""")
+_SUPPORT_CHECKS = text("""
+SELECT id, user_id, method, reason, evidence_ref, status, requested_by, approved_by, approved_at, created_at,
+       version
+  FROM shasmi.mfa_recovery_requests
+ WHERE org_id = :org AND deleted_at IS NULL AND method = 'SUPPORT_CHECK' AND status = 'PENDING'
+ ORDER BY created_at, id LIMIT :limit OFFSET :offset
+""")
+_SUPPORT_APPROVE = text("""
+UPDATE shasmi.mfa_recovery_requests SET status = 'APPROVED', approved_by = :by, approved_at = :at,
+       version = version + 1
+ WHERE org_id = :org AND id = :id AND method = 'SUPPORT_CHECK' AND status = 'PENDING' AND deleted_at IS NULL
+RETURNING id
 """)
 _RECOVERY_INSERT = text("""
 INSERT INTO shasmi.mfa_recovery_requests (id, org_id, user_id, method, reason, evidence_ref, status,
@@ -170,3 +185,15 @@ def recovery_insert(s: Session, row: dict[str, Any]) -> dict[str, Any] | None:
 def recovery_list(s: Session, org: UUID, *, limit: int = 50, offset: int = 0) -> list[dict[str, Any]]:
     """Lost-factor resets, newest first."""
     return all_rows(s, _RECOVERIES, _page({"org": org, "id": None}, limit, offset))
+
+
+def support_checks(s: Session, org: UUID, *, limit: int = 50, offset: int = 0) -> list[dict[str, Any]]:
+    """Lost-factor resets waiting for Shasmi support's identity check, oldest first."""
+    return all_rows(s, _SUPPORT_CHECKS, _page({"org": org}, limit, offset))
+
+
+def recovery_support_approve(s: Session, org: UUID, rid: UUID, by: UUID, at: Any) -> dict[str, Any] | None:
+    """Mark a pending support check approved by `by`; the row, or None when it isn't pending."""
+    if s.execute(_SUPPORT_APPROVE, {"org": org, "id": rid, "by": by, "at": at}).first() is None:
+        return None
+    return first_row(s, _RECOVERIES, _page({"org": org, "id": rid}, 1, 0))

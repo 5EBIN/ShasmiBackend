@@ -25,6 +25,7 @@ __all__ = [
     "assignment_insert",
     "assignment_list",
     "assignment_revoke",
+    "audit_events",
     "change_log",
     "delegation_get",
     "delegation_insert",
@@ -70,6 +71,7 @@ __all__ = [
     "support_get",
     "support_insert",
     "support_list",
+    "support_live",
     "support_revoke",
     "unit_get",
     "unit_insert",
@@ -695,6 +697,23 @@ SELECT p.id, p.protocol, p.provider_name, p.enabled,
      AND d.deleted_at IS NULL
  WHERE p.org_id = :org GROUP BY p.id ORDER BY p.provider_name, p.id
 """)
+_AUDIT = text("""
+SELECT a.id, a.at, a.actor_kind, a.actor_user_id, u.name AS actor_name, a.action, a.subject_type,
+       a.subject_id, a.detail
+  FROM shasmi.audit_events a LEFT JOIN shasmi.users u ON u.id = a.actor_user_id
+ WHERE a.org_id = :org
+   AND (CAST(:actor AS uuid) IS NULL OR a.actor_user_id = :actor)
+   AND (CAST(:kind AS text) IS NULL OR a.actor_kind = :kind)
+   AND (CAST(:action AS text) IS NULL OR a.action = :action OR starts_with(a.action, :action || '.'))
+   AND (CAST(:since AS timestamptz) IS NULL OR a.at >= :since)
+   AND (CAST(:until AS timestamptz) IS NULL OR a.at < :until)
+ ORDER BY a.at DESC, a.id DESC LIMIT :limit OFFSET :offset
+""")
+_SUPPORT_LIVE = text("""
+SELECT g.scope, g.reason, g.expires_at FROM shasmi.support_access_grants g
+ WHERE g.org_id = :org AND g.revoked_at IS NULL AND g.expires_at > now()
+ ORDER BY g.expires_at DESC LIMIT 1
+""")
 _CHANGES = text("""
 SELECT c.id, c.at, c.actor_user_id, u.name AS actor_name, c.tbl, c.op, c.old_row, c.new_row
   FROM shasmi.authz_change_log c LEFT JOIN shasmi.users u ON u.id = c.actor_user_id
@@ -739,6 +758,18 @@ def settings_update(s: Session, org: UUID, row: Mapping[str, Any]) -> None:
 def sso_list(s: Session, org: UUID) -> list[dict[str, Any]]:
     """Identity providers with their verified domains."""
     return all_rows(s, _SSO, {"org": org})
+
+
+def audit_events(
+    s: Session, org: UUID, *, filters: dict[str, Any], limit: int = 50, offset: int = 0
+) -> list[dict[str, Any]]:
+    """The audit trail, newest first, narrowed by actor, actor kind, action (or its prefix) and time."""
+    return _many(s, _AUDIT, org, (limit, offset), **filters)
+
+
+def support_live(s: Session, org: UUID) -> dict[str, Any] | None:
+    """The company's live support grant (the latest ending), or None."""
+    return first_row(s, _SUPPORT_LIVE, {"org": org})
 
 
 def change_log(
