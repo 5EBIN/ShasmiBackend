@@ -29,7 +29,7 @@ from shasmi.platform.http import (
 )
 from shasmi.platform.sessions import SessionInfo, unsign_session_id
 
-__all__ = ["SessionOut", "SignIn", "routes"]
+__all__ = ["SessionOut", "SignIn", "live_session", "routes"]
 
 routes = router("session", "none")
 
@@ -52,7 +52,8 @@ class SessionOut(StrictModel):
     started_at: datetime
 
 
-def _live(request: Request) -> SessionInfo:
+def live_session(request: Request) -> SessionInfo:
+    """Dependency: the caller's live session (401 when signed out or expired); no org, no CSRF."""
     p = _platform(request)
     sid = unsign_session_id(p.settings.session_secret, request.cookies.get(SESSION_COOKIE))
     return p.sessions.check(sid)
@@ -84,7 +85,7 @@ def sign_in(body: SignIn, request: Request, response: Response) -> SessionOut:
 @routes.get("/session")
 @public_route("the caller's own session; the cookie is checked in the handler, no org data")
 def current_session(
-    request: Request, response: Response, info: Annotated[SessionInfo, Depends(_live)]
+    request: Request, response: Response, info: Annotated[SessionInfo, Depends(live_session)]
 ) -> SessionOut:
     """The live session and its CSRF token (401 when signed out or expired)."""
     response.headers["Cache-Control"] = "no-store"
@@ -99,7 +100,9 @@ class SignedOut(StrictModel):
 
 @routes.post("/session/sign-out", openapi_extra=IDEMPOTENT)
 @public_route("ends the caller's own session; cookie and CSRF token are checked in the handler")
-def sign_out(request: Request, response: Response, info: Annotated[SessionInfo, Depends(_live)]) -> SignedOut:
+def sign_out(
+    request: Request, response: Response, info: Annotated[SessionInfo, Depends(live_session)]
+) -> SignedOut:
     """End this session (safe to repeat)."""
     p = _platform(request)
     check_csrf(request, p.settings.session_secret, info.id)

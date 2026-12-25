@@ -129,3 +129,27 @@ def test_archive_blocks_edits(world: World, app: FastAPI) -> None:
     assert api.patch(f"/projects/{p['id']}", {"name": "x"}, version).status_code == 409
     assert [i["id"] for i in api.get("/projects").json()["items"]] == []
     assert len(api.get("/projects", include_archived=True).json()["items"]) == 1
+
+
+def test_me_orgs_resolves_single_subdomain_or_picker(app: FastAPI, world: World) -> None:
+    world.user("solo")
+    solo = Api(app, world, "solo")
+    r = solo.client.get("/v1/me/orgs")
+    assert r.status_code == 200, r.text
+    assert r.json()["resolved_by"] == "single" and r.json()["resolved_org_id"] == str(world.org)
+    second, slug = uuid.uuid4(), f"acme{uuid.uuid4().hex[:8]}"
+    world.sql(
+        "INSERT INTO orgs (id, name, tier, slug) VALUES (:i, 'Acme', 'SUBDOMAIN', :s)", i=second, s=slug
+    )
+    world.sql(
+        "INSERT INTO org_memberships (org_id, user_id, org_role, status) VALUES (:o, :u, 'MEMBER', 'ACTIVE')",
+        o=second, u=world.users["solo"],
+    )  # fmt: skip
+    picker = solo.client.get("/v1/me/orgs").json()
+    assert len(picker["orgs"]) == 2 and picker["resolved_org_id"] is None
+    sub = solo.client.get("/v1/me/orgs", headers={"Host": f"{slug}.shasmi.app"}).json()
+    assert (sub["resolved_by"], sub["resolved_org_id"]) == ("subdomain", str(second))
+    stranger = solo.client.get("/v1/me/orgs", headers={"Host": "other.shasmi.app"}).json()
+    assert stranger["resolved_org_id"] is None
+    solo.client.cookies.clear()
+    assert solo.client.get("/v1/me/orgs").status_code == 401

@@ -1480,6 +1480,105 @@
         "title": "MarkupPatch",
         "type": "object"
       },
+      "MyOrg": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "org_id": {
+            "format": "uuid",
+            "title": "Org Id",
+            "type": "string"
+          },
+          "org_role": {
+            "enum": [
+              "OWNER",
+              "ADMIN",
+              "BILLING",
+              "MEMBER",
+              "EXTERNAL"
+            ],
+            "title": "Org Role",
+            "type": "string"
+          },
+          "slug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slug"
+          },
+          "tier": {
+            "enum": [
+              "SHARED",
+              "SUBDOMAIN",
+              "DEDICATED"
+            ],
+            "title": "Tier",
+            "type": "string"
+          }
+        },
+        "required": [
+          "org_id",
+          "name",
+          "tier",
+          "org_role"
+        ],
+        "title": "MyOrg",
+        "type": "object"
+      },
+      "MyOrgs": {
+        "additionalProperties": false,
+        "description": "Your organisations, and the one to open (null: show a picker).",
+        "properties": {
+          "orgs": {
+            "items": {
+              "$ref": "#/components/schemas/MyOrg"
+            },
+            "maxItems": 500,
+            "title": "Orgs",
+            "type": "array"
+          },
+          "resolved_by": {
+            "anyOf": [
+              {
+                "enum": [
+                  "subdomain",
+                  "single"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved By"
+          },
+          "resolved_org_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved Org Id"
+          }
+        },
+        "required": [
+          "orgs"
+        ],
+        "title": "MyOrgs",
+        "type": "object"
+      },
       "Node": {
         "additionalProperties": false,
         "description": "A BOQ node. Net-cost fields are left out for callers without net-cost access.",
@@ -4010,6 +4109,75 @@
         "summary": "Health",
         "tags": [
           "ops"
+        ]
+      }
+    },
+    "/v1/me/orgs": {
+      "get": {
+        "description": "Your active organisations and which one this address opens.",
+        "operationId": "session_my_orgs",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyOrgs"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "My Orgs",
+        "tags": [
+          "session"
         ]
       }
     },

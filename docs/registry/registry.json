@@ -749,6 +749,18 @@
    "exported": true
   },
   {
+   "id": "py:shasmi.adapters.db.org_repo.my_orgs",
+   "lang": "py",
+   "kind": "function",
+   "name": "my_orgs",
+   "qualname": "shasmi.adapters.db.org_repo.my_orgs",
+   "module": "shasmi.adapters.db.org_repo",
+   "file": "src/shasmi/adapters/db/org_repo.py",
+   "signature": "(s: Session) -> list[dict[str, Any]]",
+   "doc": "Orgs where the bound user (app.user_id) is an ACTIVE member, by name. No other user's rows.",
+   "exported": true
+  },
+  {
    "id": "py:shasmi.adapters.db.project_repo.change_insert",
    "lang": "py",
    "kind": "function",
@@ -2244,6 +2256,58 @@
    "allow_duplicate": "route glue, one per operation; the command it sends differs"
   },
   {
+   "id": "py:shasmi.api.routes.me.MyOrg",
+   "lang": "py",
+   "kind": "class",
+   "name": "MyOrg",
+   "qualname": "shasmi.api.routes.me.MyOrg",
+   "module": "shasmi.api.routes.me",
+   "file": "src/shasmi/api/routes/me.py",
+   "signature": "(StrictModel)",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.me.MyOrgs",
+   "lang": "py",
+   "kind": "class",
+   "name": "MyOrgs",
+   "qualname": "shasmi.api.routes.me.MyOrgs",
+   "module": "shasmi.api.routes.me",
+   "file": "src/shasmi/api/routes/me.py",
+   "signature": "(StrictModel)",
+   "doc": "Your organisations, and the one to open (null: show a picker).",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.api.routes.me.my_orgs",
+   "lang": "py",
+   "kind": "route",
+   "name": "my_orgs",
+   "qualname": "shasmi.api.routes.me.my_orgs",
+   "module": "shasmi.api.routes.me",
+   "file": "src/shasmi/api/routes/me.py",
+   "signature": "(request: Request, response: Response, info: Annotated[SessionInfo, Depends(live_session)]) -> MyOrgs",
+   "doc": "Your active organisations and which one this address opens.",
+   "exported": true,
+   "route": {
+    "method": "GET",
+    "path": "/me/orgs"
+   }
+  },
+  {
+   "id": "py:shasmi.api.routes.me.resolve",
+   "lang": "py",
+   "kind": "function",
+   "name": "resolve",
+   "qualname": "shasmi.api.routes.me.resolve",
+   "module": "shasmi.api.routes.me",
+   "file": "src/shasmi/api/routes/me.py",
+   "signature": "(orgs: list[MyOrg], host: str) -> tuple[UUID | None, str | None]",
+   "doc": "The org to open from the request's host and the caller's memberships.",
+   "exported": false
+  },
+  {
    "id": "py:shasmi.api.routes.projects.FxChanged",
    "lang": "py",
    "kind": "class",
@@ -2437,18 +2501,6 @@
    "exported": false
   },
   {
-   "id": "py:shasmi.api.routes.session._live",
-   "lang": "py",
-   "kind": "function",
-   "name": "_live",
-   "qualname": "shasmi.api.routes.session._live",
-   "module": "shasmi.api.routes.session",
-   "file": "src/shasmi/api/routes/session.py",
-   "signature": "(request: Request) -> SessionInfo",
-   "doc": "",
-   "exported": false
-  },
-  {
    "id": "py:shasmi.api.routes.session._out",
    "lang": "py",
    "kind": "function",
@@ -2468,13 +2520,25 @@
    "qualname": "shasmi.api.routes.session.current_session",
    "module": "shasmi.api.routes.session",
    "file": "src/shasmi/api/routes/session.py",
-   "signature": "(request: Request, response: Response, info: Annotated[SessionInfo, Depends(_live)]) -> SessionOut",
+   "signature": "(request: Request, response: Response, info: Annotated[SessionInfo, Depends(live_session)]) -> SessionOut",
    "doc": "The live session and its CSRF token (401 when signed out or expired).",
    "exported": true,
    "route": {
     "method": "GET",
     "path": "/session"
    }
+  },
+  {
+   "id": "py:shasmi.api.routes.session.live_session",
+   "lang": "py",
+   "kind": "function",
+   "name": "live_session",
+   "qualname": "shasmi.api.routes.session.live_session",
+   "module": "shasmi.api.routes.session",
+   "file": "src/shasmi/api/routes/session.py",
+   "signature": "(request: Request) -> SessionInfo",
+   "doc": "Dependency: the caller's live session (401 when signed out or expired); no org, no CSRF.",
+   "exported": true
   },
   {
    "id": "py:shasmi.api.routes.session.sign_in",
@@ -2500,7 +2564,7 @@
    "qualname": "shasmi.api.routes.session.sign_out",
    "module": "shasmi.api.routes.session",
    "file": "src/shasmi/api/routes/session.py",
-   "signature": "(request: Request, response: Response, info: Annotated[SessionInfo, Depends(_live)]) -> SignedOut",
+   "signature": "(request: Request, response: Response, info: Annotated[SessionInfo, Depends(live_session)]) -> SignedOut",
    "doc": "End this session (safe to repeat).",
    "exported": true,
    "route": {
