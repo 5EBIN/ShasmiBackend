@@ -144,15 +144,19 @@ def _org_from_path(request: Request) -> UUID:
 
 
 def current_caller(request: Request) -> Caller:
-    """Dependency: verified session -> CSRF -> Caller for the org in the path. Membership is checked
-    when the unit of work opens; nothing here trusts the client for the org, user or role."""
+    """Dependency: verified session -> CSRF -> Caller for the org in the path. A session opens only the
+    org it was signed in for (0011): any other org in the path is 404, as if it didn't exist. Membership
+    is checked again when the unit of work opens; nothing here trusts the client for the org or role."""
     p = _platform(request)
     secret = p.settings.session_secret
     sid = unsign_session_id(secret, request.cookies.get(SESSION_COOKIE))
     info = p.sessions.check(sid)
+    org = _org_from_path(request)
+    if info.org_id is None or org != info.org_id:
+        raise ShasmiError(ProblemType.NOT_FOUND, "Not found")
     check_csrf(request, secret, info.id)
     return Caller(
-        org_id=_org_from_path(request),
+        org_id=org,
         user_id=info.user_id,
         kind=ActorKind.USER,
         aal="aal2" if info.aal == "aal2" else "aal1",

@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from shasmi.adapters.db import session_repo
 from shasmi.core.problems import ProblemType, ShasmiError
-from shasmi.platform.db.tenancy import bind_identity
+from shasmi.platform.db.tenancy import bind_identity, bind_tenant
 from shasmi.platform.ids import new_id
 from shasmi.ports.protocols import ClockPort, VerifiedIdentity
 
@@ -42,6 +42,7 @@ class SessionInfo:
     aal: str
     device_id: UUID | None
     created_at: datetime
+    org_id: UUID | None = None  # the one org this session opens (None: org-less, e.g. sign-up)
 
 
 def sign_session_id(secret: bytes, sid: UUID) -> str:
@@ -75,8 +76,12 @@ class SessionStore:
     ) -> None:
         self._sessions, self._clock, self._policy = sessions, clock, policy or SessionPolicy()
 
-    def start(self, identity: VerifiedIdentity, *, device_id: UUID | None = None) -> SessionInfo:
-        """After the BFF verified the Supabase token: find or provision the user by `sub`, open a session."""
+    def start(
+        self, identity: VerifiedIdentity, *, company: str | None = None, device_id: UUID | None = None
+    ) -> SessionInfo:
+        """After the BFF verified the Supabase token: find or provision the user by `sub`, open a session
+        for the one company named by its code (0011). Not a member of it, or no such company: 403, the
+        same answer either way. Without a company the session opens no org route."""
         now = self._clock.now()
         with self._sessions.begin() as s:
             bind_identity(s, sub=identity.subject, email=identity.email)
@@ -84,14 +89,21 @@ class SessionStore:
             if user is None:
                 user = new_id()
                 session_repo.provision_user(s, user, identity.email.split("@", 1)[0][:80] or "user")
+            org = None
+            if company is not None:
+                bind_tenant(s, org_id=None, user_id=user, sub=identity.subject, email=identity.email)
+                org = session_repo.member_org(s, company)
+                if org is None:
+                    raise ShasmiError(ProblemType.AUTHZ_DENIED, "You can't sign in to this company")
             sid = UUIDv4()
             absolute = now + self._policy.absolute
             session_repo.session_insert(
                 s,
-                {"id": sid, "user_id": user, "idp_session_id": identity.session_id, "aal": identity.aal,
-                 "device_id": device_id, "now": now, "idle": now + self._policy.idle, "absolute": absolute},
+                {"id": sid, "user_id": user, "org_id": org, "idp_session_id": identity.session_id,
+                 "aal": identity.aal, "device_id": device_id, "now": now, "idle": now + self._policy.idle,
+                 "absolute": absolute},
             )  # fmt: skip
-        return SessionInfo(sid, user, identity.aal, device_id, now)
+        return SessionInfo(sid, user, identity.aal, device_id, now, org)
 
     def check(self, sid: UUID | None) -> SessionInfo:
         """The live session, sliding its idle expiry; 401 if missing, revoked or expired."""
@@ -114,7 +126,9 @@ class SessionStore:
                 )
         if row is None or not live or expired:
             raise _unauthenticated()
-        return SessionInfo(row["id"], row["user_id"], row["aal"], row["device_id"], row["created_at"])
+        return SessionInfo(
+            row["id"], row["user_id"], row["aal"], row["device_id"], row["created_at"], row["org_id"]
+        )
 
     def end(self, sid: UUID) -> None:
         """Sign out this session."""

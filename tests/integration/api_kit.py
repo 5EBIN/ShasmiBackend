@@ -35,7 +35,11 @@ class Api:
             f"sub-{world.users[name]}", f"{name}@it.test", "idp", aal, datetime.now(UTC) + timedelta(hours=1)
         )
         app.state.adapters.identity.issue(token, ident)
-        r = self.client.post("/v1/session", json={"access_token": token}, headers={"Idempotency-Key": "s"})
+        r = self.client.post(
+            "/v1/session",
+            json={"access_token": token, "company": world.slug},
+            headers={"Idempotency-Key": "s"},
+        )
         assert r.status_code == 201, r.text
         self.csrf = r.json()["csrf_token"]
 

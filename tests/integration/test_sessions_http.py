@@ -59,7 +59,7 @@ def app(rt: Runtime) -> tuple[FastAPI, SessionStore]:
 def signed_in(
     app: FastAPI, store: SessionStore, world: World, name: str
 ) -> tuple[TestClient, str, uuid.UUID]:
-    info = store.start(identity(f"sub-{world.users[name]}", f"{name}@it.test"))
+    info = store.start(identity(f"sub-{world.users[name]}", f"{name}@it.test"), company=world.slug)
     resp = Response()
     csrf = set_session_cookie(resp, HttpSettings(SECRET), info)
     client = TestClient(app, base_url="https://testserver")
@@ -78,7 +78,7 @@ def test_first_sign_in_provisions_by_sub_not_email(app: tuple[FastAPI, SessionSt
 def test_require_over_http(world: World, app: tuple[FastAPI, SessionStore]) -> None:
     fa, store = app
     world.user("est")
-    world.user("sus", status="SUSPENDED")
+    world.user("sus")
     world.role("EST", "cost.net.read", "variation.raise")
     p1, p2 = world.project("H1"), world.project("H2")
     world.grant("est", "EST", "PROJECT", p1)
@@ -89,11 +89,14 @@ def test_require_over_http(world: World, app: tuple[FastAPI, SessionStore]) -> N
     assert ok.status_code == 200 and ok.json()["classes"] == ["NET_COST"]
     assert c.get(f"{base}/{p2}/cost").status_code == 404  # not visible
     assert (
-        c.get(f"/v1/orgs/{uuid.uuid4()}/projects/{p1}/cost").status_code == 403
-    )  # not a member there (AT-11)
+        c.get(f"/v1/orgs/{uuid.uuid4()}/projects/{p1}/cost").status_code == 404
+    )  # not this session's org (AT-11; one company per session, migration 0011)
     assert c.post(f"{base}/{p1}/variations").status_code == 403  # no CSRF token (AT-5)
     assert c.post(f"{base}/{p1}/variations", headers={CSRF_HEADER: csrf}).status_code == 200
-    s, _, _ = signed_in(fa, store, world, "sus")
+    s, _, _ = signed_in(
+        fa, store, world, "sus"
+    )  # suspended after signing in (a suspended person can't sign in)
+    world.sql("UPDATE org_memberships SET status = 'SUSPENDED' WHERE user_id = :u", u=world.users["sus"])
     r = s.get(f"{base}/{p1}/cost")
     assert r.status_code == 403 and r.headers["content-type"] == "application/problem+json"  # AT-1
     assert TestClient(fa, base_url="https://testserver").get(f"{base}/{p1}/cost").status_code == 401

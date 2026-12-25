@@ -1147,6 +1147,30 @@
    "exported": true
   },
   {
+   "id": "py:shasmi.adapters.db.session_repo._uuid",
+   "lang": "py",
+   "kind": "function",
+   "name": "_uuid",
+   "qualname": "shasmi.adapters.db.session_repo._uuid",
+   "module": "shasmi.adapters.db.session_repo",
+   "file": "src/shasmi/adapters/db/session_repo.py",
+   "signature": "(s: Session, stmt: TextClause, params: dict[str, Any]) -> UUID | None",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.adapters.db.session_repo.member_org",
+   "lang": "py",
+   "kind": "function",
+   "name": "member_org",
+   "qualname": "shasmi.adapters.db.session_repo.member_org",
+   "module": "shasmi.adapters.db.session_repo",
+   "file": "src/shasmi/adapters/db/session_repo.py",
+   "signature": "(s: Session, code: str) -> UUID | None",
+   "doc": "The org with this company code if the bound user is an active member of it, else None (0011).",
+   "exported": true
+  },
+  {
    "id": "py:shasmi.adapters.db.session_repo.provision_user",
    "lang": "py",
    "kind": "function",
@@ -2421,7 +2445,7 @@
    "module": "shasmi.api.routes.session",
    "file": "src/shasmi/api/routes/session.py",
    "signature": "(StrictModel)",
-   "doc": "A Supabase access token from the sign-in the client just completed.",
+   "doc": "A Supabase access token from the sign-in the client just completed, and the one company to open.",
    "exported": true
   },
   {
@@ -7509,7 +7533,7 @@
    "module": "shasmi.platform.http",
    "file": "src/shasmi/platform/http.py",
    "signature": "(request: Request) -> Caller",
-   "doc": "Dependency: verified session -> CSRF -> Caller for the org in the path. Membership is checked",
+   "doc": "Dependency: verified session -> CSRF -> Caller for the org in the path. A session opens only the",
    "exported": true
   },
   {
@@ -7820,8 +7844,8 @@
    "qualname": "shasmi.platform.sessions.SessionStore.start",
    "module": "shasmi.platform.sessions",
    "file": "src/shasmi/platform/sessions.py",
-   "signature": "(self, identity: VerifiedIdentity, *, device_id: UUID | None=None) -> SessionInfo",
-   "doc": "After the BFF verified the Supabase token: find or provision the user by `sub`, open a session.",
+   "signature": "(self, identity: VerifiedIdentity, *, company: str | None=None, device_id: UUID | None=None) -> SessionInfo",
+   "doc": "After the BFF verified the Supabase token: find or provision the user by `sub`, open a session",
    "exported": true
   },
   {

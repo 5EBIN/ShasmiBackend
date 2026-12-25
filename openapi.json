@@ -3614,6 +3614,18 @@
             "title": "Csrf Token",
             "type": "string"
           },
+          "org_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Org Id"
+          },
           "started_at": {
             "format": "date-time",
             "title": "Started At",
@@ -3636,7 +3648,7 @@
       },
       "SignIn": {
         "additionalProperties": false,
-        "description": "A Supabase access token from the sign-in the client just completed.",
+        "description": "A Supabase access token from the sign-in the client just completed, and the one company to open.\nA person in two companies signs in to each separately; an unknown company and one you're not in get\nthe same 403.",
         "properties": {
           "access_token": {
             "maxLength": 8192,
@@ -3644,9 +3656,17 @@
             "pattern": "^[A-Za-z0-9_\\-]+\\.[A-Za-z0-9_\\-]+\\.[A-Za-z0-9_\\-]+$",
             "title": "Access Token",
             "type": "string"
+          },
+          "company": {
+            "description": "The company's code: its subdomain on the web, typed on the desktop app",
+            "maxLength": 63,
+            "minLength": 2,
+            "title": "Company",
+            "type": "string"
           }
         },
         "required": [
+          "company",
           "access_token"
         ],
         "title": "SignIn",

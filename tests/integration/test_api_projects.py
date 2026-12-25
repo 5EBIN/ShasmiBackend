@@ -97,7 +97,7 @@ def test_net_cost_hidden_and_other_org_hidden(world: World, app: FastAPI) -> Non
     assert qs.get(f"/projects/{uuid.uuid4()}").status_code == 404
     other = Api(app, world, "est")
     other.org = uuid.uuid4()
-    assert other.get(f"/projects/{p['id']}").status_code == 403  # not a member of that org
+    assert other.get(f"/projects/{p['id']}").status_code == 404  # not this session's org
 
 
 def test_fx_rates(world: World, app: FastAPI) -> None:

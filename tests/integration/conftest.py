@@ -93,6 +93,11 @@ class World:
     roles: dict[str, uuid.UUID] = field(default_factory=dict)
     projects: dict[str, uuid.UUID] = field(default_factory=dict)
 
+    @property
+    def slug(self) -> str:
+        """The org's company code (sign-in is for one company, migration 0011)."""
+        return f"it-{self.org.hex[:12]}"
+
     def sql(self, stmt: str, **params: object) -> None:
         with self.admin.begin() as c:
             c.execute(text("SET search_path = shasmi, extensions"))
@@ -186,7 +191,7 @@ class World:
 @pytest.fixture
 def world(admin_engine: Engine) -> World:
     w = World(admin_engine)
-    w.sql("INSERT INTO orgs (id, name, currency) VALUES (:o, 'it org', 'AED')", o=w.org)
+    w.sql("INSERT INTO orgs (id, name, currency, slug) VALUES (:o, 'it org', 'AED', :s)", o=w.org, s=w.slug)
     w.sql("INSERT INTO org_settings (org_id) VALUES (:o)", o=w.org)
     return w
 
