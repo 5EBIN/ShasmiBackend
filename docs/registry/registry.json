@@ -352,6 +352,18 @@
    "exported": true
   },
   {
+   "id": "py:shasmi.adapters.db.admin_repo.member_candidates",
+   "lang": "py",
+   "kind": "function",
+   "name": "member_candidates",
+   "qualname": "shasmi.adapters.db.admin_repo.member_candidates",
+   "module": "shasmi.adapters.db.admin_repo",
+   "file": "src/shasmi/adapters/db/admin_repo.py",
+   "signature": "(s: Session, org: UUID, q: str, limit: int=20) -> list[dict[str, Any]]",
+   "doc": "Active members whose name or email contains `q` (LIKE wildcards in q are taken literally).",
+   "exported": true
+  },
+  {
    "id": "py:shasmi.adapters.db.admin_repo.member_get",
    "lang": "py",
    "kind": "function",
@@ -3138,6 +3150,18 @@
    "file": "src/shasmi/api/routes/admin.py",
    "signature": "(grant_id: UUID, request: Request, caller: Annotated[Caller, require('support.grant', hold=False)]) -> JSONResponse",
    "doc": "End support access early.",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.api.routes.admin.search_member_candidates",
+   "lang": "py",
+   "kind": "function",
+   "name": "search_member_candidates",
+   "qualname": "shasmi.api.routes.admin.search_member_candidates",
+   "module": "shasmi.api.routes.admin",
+   "file": "src/shasmi/api/routes/admin.py",
+   "signature": "(project_id: UUID, request: Request, caller: Annotated[Caller, require('project.members.manage', project='project_id', hold=False)], q: Annotated[str, Query(min_length=3, max_length=80, description='Part of a name or email')]) -> w.CandidateList",
+   "doc": "Find active company members to add to this project: name and email only, at most 20, and every",
    "exported": false
   },
   {
@@ -7272,6 +7296,30 @@
    "file": "src/shasmi/modules/admin/schemas.py",
    "signature": "(StrictModel)",
    "doc": "Seats in use and left (billing itself comes later).",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.admin.schemas.Candidate",
+   "lang": "py",
+   "kind": "class",
+   "name": "Candidate",
+   "qualname": "shasmi.modules.admin.schemas.Candidate",
+   "module": "shasmi.modules.admin.schemas",
+   "file": "src/shasmi/modules/admin/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "An active member a project administrator can add: name and email only.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.admin.schemas.CandidateList",
+   "lang": "py",
+   "kind": "class",
+   "name": "CandidateList",
+   "qualname": "shasmi.modules.admin.schemas.CandidateList",
+   "module": "shasmi.modules.admin.schemas",
+   "file": "src/shasmi/modules/admin/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "At most 20 matches.",
    "exported": true
   },
   {

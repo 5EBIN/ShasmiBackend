@@ -35,12 +35,13 @@ from shasmi.modules.admin import schemas as w
 from shasmi.modules.admin.commands import TIER_ONLY_KEYS, ProjectGrant, SupportCommand
 from shasmi.modules.admin.review import PLAN_FEATURES, access_review, capabilities, preview
 from shasmi.modules.admin.templates import TEMPLATES
+from shasmi.platform.audit import AuditEntry
 from shasmi.platform.authz import public_route
 from shasmi.platform.authz.admin import SOD_PAIRS
 from shasmi.platform.authz.catalogue import PERMISSIONS
 from shasmi.platform.authz.grants import Resource
 from shasmi.platform.http import Authorized, require
-from shasmi.platform.uow import Caller, UnitOfWork
+from shasmi.platform.uow import Caller, UnitOfWork, transaction
 
 __all__ = ["me", "projects", "routes"]
 
@@ -387,6 +388,36 @@ def list_project_members(
     flt = {"scope": project_of(auth), "revoked": include_revoked, "limit": limit, "offset": offset}
     rows = admin_repo.assignment_list(uow.session, org, flt)
     return _sql_page(w.AssignmentList, rows, offset, limit)
+
+
+@projects.get(P + "/member-candidates")
+def search_member_candidates(
+    project_id: UUID,
+    request: Request,
+    caller: Annotated[Caller, require("project.members.manage", project="project_id", hold=False)],
+    q: Annotated[str, Query(min_length=3, max_length=80, description="Part of a name or email")],
+) -> w.CandidateList:
+    """Find active company members to add to this project: name and email only, at most 20, and every
+    search is logged (so project administrators can add people without the company member list)."""
+
+    def run(uow: UnitOfWork) -> list[dict[str, Any]]:
+        uow.require("project.members.manage", uow.project(project_id))
+        rows = admin_repo.member_candidates(uow.session, caller.org_id, q.strip(), limit=20)
+        uow.audit(
+            AuditEntry(
+                action="project.members.manage",
+                actor_kind=caller.kind,
+                actor_user_id=caller.user_id,
+                subject_type="project",
+                subject_id=project_id,
+                detail={"search": "member-candidates", "query_length": len(q.strip()), "results": len(rows)},
+                ip=str(caller.client_ip) if caller.client_ip else None,
+            )
+        )
+        return rows
+
+    rows = transaction(request.app.state.platform.runtime, caller, run, commit=True)
+    return w.CandidateList.model_validate({"people": rows})
 
 
 @projects.post(P + "/members", status_code=201, openapi_extra=IDEMPOTENT, response_model=w.Assignment)

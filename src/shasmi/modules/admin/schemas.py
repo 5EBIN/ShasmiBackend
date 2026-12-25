@@ -19,6 +19,8 @@ __all__ = [
     "AssignmentFilter",
     "AssignmentList",
     "BillingInfo",
+    "Candidate",
+    "CandidateList",
     "Capabilities",
     "Change",
     "ChangeList",
@@ -718,3 +720,17 @@ class ProjectMoved(StrictModel):
     """A project after a move."""
 
     project: ProjectRef
+
+
+class Candidate(StrictModel):
+    """An active member a project administrator can add: name and email only."""
+
+    user_id: UUID
+    name: str
+    email: str
+
+
+class CandidateList(StrictModel):
+    """At most 20 matches."""
+
+    people: list[Candidate]

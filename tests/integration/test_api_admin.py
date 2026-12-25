@@ -323,3 +323,38 @@ def test_invitations(world: World, app: FastAPI) -> None:
     assert [i["id"] for i in listed] == [made["invitation"]["id"]]
     assert _ok(admin.post(f"/admin/invitations/{listed[0]['id']}/withdraw"))["withdrawn"] is True
     assert _ok(admin.get("/admin/invitations"))["items"] == []
+
+
+SEARCHES = (
+    "SELECT count(*) FROM shasmi.audit_events WHERE org_id = :o AND detail->>'search' = 'member-candidates'"
+)
+
+
+def test_project_admin_finds_people_to_add(world: World, app: FastAPI) -> None:
+    _org(world)
+    p1, p2 = world.project("P-1"), world.project("P-2")
+    world.user("pa")
+    world.user("quinn_gone", status="SUSPENDED")
+    world.role("PA", "project.read", "project.members.manage")
+    world.grant("pa", "PA", "PROJECT", p1)
+    pa = Api(app, world, "pa")
+    found = _ok(pa.get(f"/projects/{p1}/member-candidates", q="qs@it"))["people"]
+    assert found == [{"user_id": str(world.users["qs"]), "name": "qs", "email": "qs@it.test"}]
+    assert _ok(pa.get(f"/projects/{p1}/member-candidates", q="quinn"))["people"] == []  # suspended
+    assert _ok(pa.get(f"/projects/{p1}/member-candidates", q="%%%"))["people"] == []  # wildcards are literal
+    assert pa.get(f"/projects/{p1}/member-candidates", q="qs").status_code == 422  # 3 characters at least
+    assert pa.get(f"/projects/{p2}/member-candidates", q="qs@it").status_code == 404  # not their project
+    assert Api(app, world, "est").get(f"/projects/{p1}/member-candidates", q="qs@it").status_code == 404
+    for i in range(22):
+        world.user(f"crowd{i:02d}")
+    assert len(_ok(pa.get(f"/projects/{p1}/member-candidates", q="crowd"))["people"]) == 20
+    logged = Api(app, world, "owner", "aal2").get(
+        "/admin/audit/changes"
+    )  # authz log is separate; audit chain below
+    assert logged.status_code == 200
+    with world.admin.begin() as c:
+        n = c.execute(
+            text(SEARCHES),
+            {"o": world.org},
+        ).scalar_one()
+    assert n == 4  # every search that ran is logged (refused ones never reach the search)

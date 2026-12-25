@@ -43,6 +43,7 @@ __all__ = [
     "limit_update",
     "live_assignments",
     "live_delegations",
+    "member_candidates",
     "member_get",
     "member_list",
     "member_tiers",
@@ -149,6 +150,13 @@ SELECT u.id AS user_id, u.name, u.email, m.org_role AS tier, m.status, m.joined_
   FROM shasmi.org_memberships m JOIN shasmi.users u ON u.id = m.user_id
  WHERE m.org_id = :org AND m.user_id = :user
 """)
+_CANDIDATES = text(r"""
+SELECT u.id AS user_id, u.name, u.email
+  FROM shasmi.org_memberships m JOIN shasmi.users u ON u.id = m.user_id
+ WHERE m.org_id = :org AND m.status = 'ACTIVE' AND u.is_active
+   AND (u.name ILIKE :pattern ESCAPE '\' OR u.email ILIKE :pattern ESCAPE '\')
+ ORDER BY lower(u.name), u.id LIMIT :limit
+""")
 _TIERS = text(
     "SELECT user_id, org_role AS tier FROM shasmi.org_memberships WHERE org_id = :org AND status = 'ACTIVE'"
 )
@@ -183,6 +191,12 @@ def member_list(s: Session, org: UUID, flt: Mapping[str, Any]) -> list[dict[str,
 def member_get(s: Session, org: UUID, user: UUID) -> dict[str, Any] | None:
     """One member (any status)."""
     return first_row(s, _MEMBER, {"org": org, "user": user})
+
+
+def member_candidates(s: Session, org: UUID, q: str, limit: int = 20) -> list[dict[str, Any]]:
+    """Active members whose name or email contains `q` (LIKE wildcards in q are taken literally)."""
+    safe = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return all_rows(s, _CANDIDATES, {"org": org, "pattern": f"%{safe}%", "limit": limit})
 
 
 def member_tiers(s: Session, org: UUID) -> dict[UUID, str]:
