@@ -198,9 +198,15 @@ def world(admin_engine: Engine) -> World:
     return w
 
 
+# The app clock starts at the real time of this run. SQL that checks liveness with Postgres now() (MFA
+# exceptions, grants, device grace) runs on the database server's clock, which no fake can move, so a
+# fixed date here turns into an expiry failure once real time passes it plus the window under test.
+NOW = datetime.now(UTC).replace(microsecond=0)
+
+
 @pytest.fixture
 def clock() -> FakeClock:
-    return FakeClock(datetime(2026, 12, 23, 8, 0, tzinfo=UTC))
+    return FakeClock(NOW)
 
 
 @pytest.fixture

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import uuid
-from datetime import UTC, datetime, timedelta
+from datetime import timedelta
 
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -20,13 +20,12 @@ from shasmi.sync import checkout
 from shasmi.sync.package import export_package
 from shasmi.sync.replay import upload
 
-from .conftest import World, caller
+from .conftest import NOW, World, caller
 from .test_bus import rename
 
 PERM = "variation.raise"
 BUS = CommandBus()
 BUS.register("project.rename", 1, permission=PERM, handler=rename)
-NOW = datetime(2026, 12, 23, 8, 0, tzinfo=UTC)
 
 
 class Dev:
