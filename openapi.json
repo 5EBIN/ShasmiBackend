@@ -8634,7 +8634,7 @@
       },
       "NotificationSettings": {
         "additionalProperties": false,
-        "description": "The company's email list: every event it has chosen on or off. Unlisted events send no email.",
+        "description": "The company's email list: every event that can send email, on or off. Others never send email.",
         "properties": {
           "events": {
             "items": {
@@ -49292,7 +49292,7 @@
     },
     "/v1/orgs/{org_id}/settings/notifications": {
       "get": {
-        "description": "Which events send email (none until the company picks).",
+        "description": "Which events send email (the ETag is the list's version, \"1\" before the company changes it).",
         "operationId": "settings_get_notifications",
         "parameters": [
           {
@@ -49370,11 +49370,10 @@
         "summary": "Get Notifications",
         "tags": [
           "settings"
-        ],
-        "x-shasmi-stub": "T7"
+        ]
       },
       "put": {
-        "description": "Replace the company's email list.",
+        "description": "Replace the company's email list (events left out go back to their default).",
         "operationId": "settings_set_notifications",
         "parameters": [
           {
@@ -49568,8 +49567,7 @@
         "summary": "Set Notifications",
         "tags": [
           "settings"
-        ],
-        "x-shasmi-stub": "T7"
+        ]
       }
     },
     "/v1/orgs/{org_id}/suggestions/{suggestion_id}/accept": {

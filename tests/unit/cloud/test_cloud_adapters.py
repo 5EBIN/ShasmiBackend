@@ -8,6 +8,7 @@ import uuid
 from datetime import UTC
 from email.message import EmailMessage
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -20,7 +21,7 @@ from shasmi.adapters.cloud.storage import S3Storage
 from shasmi.api.app import create_app
 from shasmi.core.problems import ProblemType, ShasmiError
 from shasmi.platform import jobs
-from shasmi.ports.fakes import FakeStorage
+from shasmi.ports.fakes import FakeNotify, FakeStorage
 from shasmi.ports.storage_keys import org_key
 from shasmi.profiles import Profile, build
 from shasmi.profiles.settings import CloudSettings, SettingsError, is_loopback
@@ -144,6 +145,19 @@ def test_smtp_sends_a_filled_template_over_starttls_with_login() -> None:
     assert "Tower A" in msg.get_content()
 
 
+def test_smtp_notice_templates_and_a_stable_message_id_for_resends() -> None:
+    StubSmtp.sent.clear()
+    data = {"who": "Sara", "what": "the estimate lock for Tower A", "project": "Tower A", "link": "L"}
+    for _ in range(2):  # the relay resent the same event
+        _notify().send(ORG, uuid.uuid4(), "approval.requested", data, dedupe="e1.u1")
+    a, b = StubSmtp.sent
+    assert a["Message-ID"] == b["Message-ID"] == "<e1.u1@shasmi.example>"
+    assert a["Subject"] == "Sara asks you to approve the estimate lock for Tower A"
+    _notify().send(ORG, uuid.uuid4(), "job.done", {"what": "export", "project": "Tower A"})
+    assert StubSmtp.sent[-1]["Message-ID"] is None  # no dedupe key, no Message-ID from us
+    StubSmtp.sent.clear()
+
+
 def test_smtp_implicit_tls_and_no_recipient_sends_nothing() -> None:
     _notify("ssl").send(ORG, uuid.uuid4(), "job.done", {"what": "print"})
     assert StubSmtp.calls[0] == "connect smtp.example:587 ssl=True"
@@ -259,7 +273,9 @@ def test_relay_with_no_handlers_takes_nothing_and_the_cli_has_both_loops() -> No
     from shasmi.cli import main  # noqa: PLC0415
     from shasmi.modules.event_registry import event_handlers  # noqa: PLC0415
 
-    assert event_handlers(None) == {}
+    adapters = SimpleNamespace(notify=FakeNotify())
+    mail = {"approval.requested", "approval.decided", "post_contract.ipc_certified"}
+    assert set(event_handlers(adapters, None)) == mail  # type: ignore[arg-type]  # the email notices (T7)
     for command in ("worker", "relay"):
         with pytest.raises(SystemExit) as e:
             main([command, "--help"])

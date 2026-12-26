@@ -8,7 +8,6 @@ and the cost code links are one document per project: their version is the ETag 
 
 from __future__ import annotations
 
-import json
 from decimal import Decimal
 from typing import Annotated, Any, Literal
 from uuid import UUID
@@ -25,6 +24,7 @@ from shasmi.api.routes._http import (
     Limit,
     On,
     dispatch,
+    etag_from_body,
     if_match,
     next_cursor,
     offset_of,
@@ -54,7 +54,7 @@ from shasmi.modules.boq.depth import (
     PrintLayout,
 )
 from shasmi.modules.boq.hours import hours_of
-from shasmi.modules.boq.layout import VERSION_KEY, layout_body
+from shasmi.modules.boq.layout import layout_body
 from shasmi.modules.boq.pricing import estimate_of
 from shasmi.modules.library.versions import (
     LibraryVersion,
@@ -88,19 +88,6 @@ def _pc_etag(body: Any) -> Any:
 
 def _version(body: Any) -> Any:
     return body.get("version")
-
-
-def _etag_from_body(reply: JSONResponse) -> JSONResponse:
-    """Move the version a document command put in its body into the ETag header."""
-    data = json.loads(bytes(reply.body))
-    version = data.pop(VERSION_KEY, None) if isinstance(data, dict) else None
-    out = JSONResponse(data, status_code=reply.status_code)
-    for k, v in reply.headers.items():
-        if k.lower() not in {"content-length", "content-type"}:
-            out.headers[k] = v
-    if version is not None and reply.status_code < 300:
-        out.headers["ETag"] = f'"{version}"'
-    return out
 
 
 @routes.post(P + "/price-codes", status_code=201, openapi_extra=IDEMPOTENT, response_model=PriceCodeChange)
@@ -190,7 +177,7 @@ def set_print_layout(
 ) -> JSONResponse:
     """Set page breaks, page totals, collection pages and the summary page."""
     on = On(project_id, expected_version=if_match(request))
-    return _etag_from_body(dispatch(request, caller, "print_layout.set", body, on))
+    return etag_from_body(dispatch(request, caller, "print_layout.set", body, on))
 
 
 @routes.post(P + "/crews", status_code=201, openapi_extra=IDEMPOTENT, response_model=Crew)
@@ -284,7 +271,7 @@ def set_cost_code_links(
 ) -> JSONResponse:
     """Replace the cost codes on the project's items and resources (seam; If-Match "1" before the first)."""
     on = On(project_id, expected_version=if_match(request))
-    return _etag_from_body(dispatch(request, caller, "costcode.links.set", body, on))
+    return etag_from_body(dispatch(request, caller, "costcode.links.set", body, on))
 
 
 @org_routes.post(

@@ -28,6 +28,7 @@ from shasmi.modules.approvals.schemas import Decide, Reason
 from shasmi.modules.boq.pricing import reprice
 from shasmi.modules.library.copy import How, Side, copy_resources
 from shasmi.modules.library.schemas import Promotion, PromotionCreate
+from shasmi.modules.notifications.events import Subject, Verdict, emit_decided, emit_requested
 from shasmi.platform.authz.decide import Decision
 from shasmi.platform.bus import CommandBus, CommandResult
 from shasmi.platform.envelope import Command
@@ -117,6 +118,8 @@ def _create(uow: UnitOfWork, cmd: Command, d: Decision) -> CommandResult:
          "source": source["id"], "code": res["resource_code"], "rate": res["base_rate"]},
     )  # fmt: skip
     approval_repo.contributors_insert(s, org, aid, [me])
+    label = str(res["resource_code"])
+    emit_requested(uow, cmd, Subject("LIBRARY_RATE", aid, None, label), "library.rate.approve")
     body = {"rev": _rev(uow, master["id"]), "promotion": promotion_body(uow, aid, d.field_classes)}
     return CommandResult(body, 201, "approval_request", aid, {"resource_code": res["resource_code"]})
 
@@ -145,6 +148,10 @@ def _decide(uow: UnitOfWork, row: dict[str, Any], state: str, reason: str | None
         raise ShasmiError(ProblemType.AUTHZ_DENIED, "You can't decide this request", refused)
 
 
+def _told(uow: UnitOfWork, cmd: Command, row: dict[str, Any], verdict: Verdict) -> None:
+    emit_decided(uow, cmd, Subject("LIBRARY_RATE", row["id"], None, str(row["resource_code"])), verdict)
+
+
 def _approve(uow: UnitOfWork, cmd: Command, d: Decision) -> CommandResult:
     p = _kit.parse(Decide, cmd)
     row = _open(uow, cmd)
@@ -165,6 +172,7 @@ def _approve(uow: UnitOfWork, cmd: Command, d: Decision) -> CommandResult:
             ProblemType.CONFLICT_STALE_VERSION, "The resource changed after this request", "propose it again"
         )
     _decide(uow, row, "APPROVED", p.reason, mine)
+    _told(uow, cmd, row, Verdict(row["requested_by"], True, p.reason))
     code = row["resource_code"]
     if row["library_resource_id"] is not None:
         library_repo.rate_history_insert(
@@ -191,6 +199,7 @@ def _reject(uow: UnitOfWork, cmd: Command, d: Decision) -> CommandResult:
     p = _kit.parse(Reason, cmd)
     row = _open(uow, cmd)
     _decide(uow, row, "REJECTED", p.reason, False)
+    _told(uow, cmd, row, Verdict(row["requested_by"], False, p.reason))
     body = {"rev": _rev(uow, row["master_id"]), "promotion": promotion_body(uow, row["id"], d.field_classes)}
     return CommandResult(body, 200, "approval_request", row["id"], {"state": "REJECTED", "reason": p.reason})
 

@@ -28,6 +28,7 @@ from shasmi.core.problems import ProblemType, ShasmiError
 from shasmi.modules import _kit
 from shasmi.modules._kit import Change
 from shasmi.modules.boq.pricing import policy_of, reprice
+from shasmi.modules.notifications.events import Subject, Verdict, emit_decided, emit_requested
 from shasmi.modules.procurement import leveling
 from shasmi.modules.procurement.schemas import (
     Alternate,
@@ -633,6 +634,8 @@ def _soft_award(uow: UnitOfWork, cmd: Command, d: Decision) -> CommandResult:
     for a in dict.fromkeys(p.alternate_ids):
         procurement_repo.award_insert(s, base | {"id": new_id(), "alternate_id": a})
     procurement_repo.package_set_status(s, org, pkg["id"], "SOFT_AWARDED")
+    award = Subject("AWARD", pkg["id"], project["id"], str(pkg["name"]))
+    emit_requested(uow, cmd, award, "award.approve")
     body = {
         "rev": revision_repo.current_rev(uow.session, uow.caller.org_id, project["id"]),
         "award_id": str(aid),
@@ -785,6 +788,8 @@ def _award(uow: UnitOfWork, cmd: Command, d: Decision) -> CommandResult:
     base_keys = {k for k, kind in lv.keys.items() if kind != "ALTERNATE"}
     all_done = base_keys <= {str(k) for k in done} | set(keys)
     procurement_repo.package_set_status(s, org, pkg["id"], "AWARDED" if all_done else "LEVELING")
+    award = Subject("AWARD", pkg["id"], project["id"], str(pkg["name"]))
+    emit_decided(uow, cmd, award, Verdict(soft["recommended_by"], True, p.reason if selfish else None))
     pushed = sum(1 for k in keys if lv.keys[k] != "ALTERNATE" and _rate(lv, qid, k) is not None)
     pushed = pushed if p.push_rates else 0
     body = {

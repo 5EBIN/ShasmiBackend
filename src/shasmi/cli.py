@@ -39,7 +39,7 @@ def _loop(command: str, once: bool, idle: float) -> int:
     log = logging.getLogger(f"shasmi.{command}")
     c = cloud(os.environ)
     rt = worker_runtime(c)
-    events, kinds = event_handlers(c.adapters), job_handlers(c.adapters)
+    events, kinds = event_handlers(c.adapters, rt, c.settings.app_url), job_handlers(c.adapters)
     relay = command == "relay"
 
     def one() -> dict[str, int]:

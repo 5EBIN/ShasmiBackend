@@ -9,6 +9,7 @@ PUT/PATCH/DELETE carry If-Match with the root's version as a strong ETag ("3"); 
 from __future__ import annotations
 
 import base64
+import json
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -23,6 +24,7 @@ from pydantic import BaseModel
 from shasmi.api.contract import PROBLEM_SCHEMA
 from shasmi.core.problems import ProblemType, ShasmiError
 from shasmi.modules._kit import TARGET
+from shasmi.modules.boq.layout import VERSION_KEY
 from shasmi.modules.registry import BUS
 from shasmi.platform import idempotency
 from shasmi.platform.bus import IdempotentRequest
@@ -44,6 +46,7 @@ __all__ = [
     "Member",
     "On",
     "dispatch",
+    "etag_from_body",
     "if_match",
     "next_cursor",
     "not_built",
@@ -149,6 +152,19 @@ def next_cursor(offset: int, limit: int, got: int) -> str | None:
     if got < limit:
         return None
     return base64.urlsafe_b64encode(f"o{offset + limit}".encode()).decode().rstrip("=")
+
+
+def etag_from_body(reply: JSONResponse) -> JSONResponse:
+    """Move the version a document command put in its body into the ETag header."""
+    data = json.loads(bytes(reply.body))
+    version = data.pop(VERSION_KEY, None) if isinstance(data, dict) else None
+    out = JSONResponse(data, status_code=reply.status_code)
+    for k, v in reply.headers.items():
+        if k.lower() not in {"content-length", "content-type"}:
+            out.headers[k] = v
+    if version is not None and reply.status_code < 300:
+        out.headers["ETag"] = f'"{version}"'
+    return out
 
 
 def if_match(request: Request) -> int:

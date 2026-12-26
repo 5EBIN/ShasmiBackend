@@ -24,7 +24,7 @@ Required: `SHASMI_DB_DSN` (app login, a member of `shasmi_app`, no password in t
 `shasmi_worker`). Optional: `SHASMI_DB_POOLER`, `SHASMI_DB_POOL_SIZE`, `SHASMI_STORAGE_ENDPOINT`,
 `SHASMI_STORAGE_REGION` (default me-central-1), `SHASMI_STORAGE_ACCESS_KEY_ID`, `SHASMI_SMTP_PORT`,
 `SHASMI_SMTP_TLS` (`ssl`, `starttls`, `none` on loopback only), `SHASMI_SMTP_USER`,
-`SHASMI_TRUSTED_PROXIES`, `SHASMI_FLAGS`. Secrets (each also as `NAME_FILE`): `SHASMI_SESSION_SECRET`,
+`SHASMI_TRUSTED_PROXIES`, `SHASMI_FLAGS`, `SHASMI_APP_URL` (the web app, for links in email notices). Secrets (each also as `NAME_FILE`): `SHASMI_SESSION_SECRET`,
 `SHASMI_DB_PASSWORD`, `SHASMI_WORKER_DB_PASSWORD`, `SHASMI_STORAGE_SECRET_ACCESS_KEY`,
 `SHASMI_SMTP_PASSWORD`. Plain http and SMTP without TLS are refused except on a loopback host.
 

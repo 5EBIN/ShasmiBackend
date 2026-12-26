@@ -90,6 +90,7 @@ class CloudSettings:
     smtp: SmtpConfig
     trusted_proxies: tuple[IPv4Network | IPv6Network, ...] = ()
     flags: str = ""
+    app_url: str | None = None  # the web app's address, for links in email notices
 
     @property
     def jwks_url(self) -> str:
@@ -137,4 +138,5 @@ class CloudSettings:
             smtp=smtp,
             trusted_proxies=proxies,
             flags=env.get("SHASMI_FLAGS", ""),
+            app_url=_url(env, "SHASMI_APP_URL", required=False),
         )

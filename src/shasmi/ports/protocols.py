@@ -199,8 +199,16 @@ class ImportParserPort(Protocol):
 class NotifyPort(Protocol):
     """Email and in-app notices."""
 
-    def send(self, org_id: UUID, to_user: UUID, template: str, data: Mapping[str, str]) -> None:
-        """Send one notice."""
+    def send(
+        self,
+        org_id: UUID,
+        to_user: UUID,
+        template: str,
+        data: Mapping[str, str],
+        *,
+        dedupe: str | None = None,
+    ) -> None:
+        """Send one notice; `dedupe` (when given) is the same for every resend of the same notice."""
         ...
 
 

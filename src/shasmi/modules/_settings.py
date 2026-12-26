@@ -1,6 +1,6 @@
 """Wire models for company settings that are Sebin's calls (Sprint 3 T0): contract defaults and which
-events send email. Nothing is preset: every value is null and no event sends email until the company
-chooses."""
+events send email. Contract rule values are null until set; the email list starts from the defaults in
+`shasmi.modules.notifications.events.MAIL_EVENTS` (Sprint 3 decision 4)."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from shasmi.modules.post_contract.schemas import ContractRules
 
 __all__ = ["PLANNED_COMMANDS", "ContractDefaults", "NotificationSetting", "NotificationSettings"]
 
-PLANNED_COMMANDS: tuple[str, ...] = ("org.notifications.set",)  # track T7 (contract defaults: post_contract)
+PLANNED_COMMANDS: tuple[str, ...] = ()  # T7 built org.notifications.set (contract defaults: post_contract)
 
 
 class ContractDefaults(StrictModel):
@@ -31,6 +31,6 @@ class NotificationSetting(StrictModel):
 
 
 class NotificationSettings(StrictModel):
-    """The company's email list: every event it has chosen on or off. Unlisted events send no email."""
+    """The company's email list: every event that can send email, on or off. Others never send email."""
 
     events: Annotated[list[NotificationSetting], Field(max_length=200)]

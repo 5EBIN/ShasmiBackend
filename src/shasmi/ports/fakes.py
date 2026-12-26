@@ -209,10 +209,20 @@ class FakeNotify:
 
     def __init__(self) -> None:
         self.sent: list[tuple[UUID, UUID, str, dict[str, str]]] = []
+        self.keys: list[str | None] = []
 
-    def send(self, org_id: UUID, to_user: UUID, template: str, data: Mapping[str, str]) -> None:
-        """Record a notice."""
+    def send(
+        self,
+        org_id: UUID,
+        to_user: UUID,
+        template: str,
+        data: Mapping[str, str],
+        *,
+        dedupe: str | None = None,
+    ) -> None:
+        """Record a notice (and its dedupe key in `keys`)."""
         self.sent.append((org_id, to_user, template, dict(data)))
+        self.keys.append(dedupe)
 
 
 class FakeSync:

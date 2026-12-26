@@ -8,7 +8,7 @@ the org is in SELF_APPROVE mode and they say so with a reason; the DB guard trig
 from __future__ import annotations
 
 import hashlib
-from typing import Any
+from typing import Any, Final
 from uuid import UUID
 
 from shasmi.adapters.db import approval_repo, project_repo
@@ -16,6 +16,7 @@ from shasmi.core.problems import ProblemType, ShasmiError
 from shasmi.modules import _kit
 from shasmi.modules._kit import Change
 from shasmi.modules.approvals.schemas import Approval, Decide, Reason
+from shasmi.modules.notifications.events import Subject, Verdict, emit_decided, emit_requested
 from shasmi.modules.projects.commands import project_body
 from shasmi.platform.authz.decide import Decision
 from shasmi.platform.bus import CommandBus, CommandResult
@@ -25,7 +26,7 @@ from shasmi.platform.uow import UnitOfWork
 
 __all__ = ["approval_body", "register"]
 
-KIND = "ESTIMATE_LOCK"
+KIND: Final = "ESTIMATE_LOCK"
 
 
 def approval_body(uow: UnitOfWork, project: UUID, approval: UUID, *, lock: bool = False) -> dict[str, Any]:
@@ -57,6 +58,7 @@ def _request(uow: UnitOfWork, cmd: Command, d: Decision) -> CommandResult:
     )  # fmt: skip
     people = {*approval_repo.project_contributors(uow.session, org, pid), uow.caller.user_id}
     approval_repo.contributors_insert(uow.session, org, aid, sorted(people, key=str))
+    emit_requested(uow, cmd, Subject(KIND, aid, pid, str(project["name"])), "estimate.lock")
     return CommandResult({"approval": approval_body(uow, pid, aid)}, 201, "approval_request", aid)
 
 
@@ -98,6 +100,8 @@ def _decide(uow: UnitOfWork, cmd: Command, approve: bool) -> CommandResult:
     )  # fmt: skip
     if refused is not None:
         raise ShasmiError(ProblemType.AUTHZ_DENIED, "You can't decide this request", refused)
+    subject = Subject(KIND, row["id"], pid, str(project["name"]))
+    emit_decided(uow, cmd, subject, Verdict(row["requested_by"], approve, reason))
     if approve:
         project_repo.project_set_locked(uow.session, org, pid, uow.now())
         _kit.record_change(uow, cmd, pid, Change("Locked the estimate", {"locked_at": None}))

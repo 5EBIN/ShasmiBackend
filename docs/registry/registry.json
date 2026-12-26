@@ -370,8 +370,8 @@
    "qualname": "shasmi.adapters.cloud.notify.SmtpNotify.send",
    "module": "shasmi.adapters.cloud.notify",
    "file": "src/shasmi/adapters/cloud/notify.py",
-   "signature": "(self, org_id: UUID, to_user: UUID, template: str, data: Mapping[str, str]) -> None",
-   "doc": "Send one notice.",
+   "signature": "(self, org_id: UUID, to_user: UUID, template: str, data: Mapping[str, str], *, dedupe: str | None=None) -> None",
+   "doc": "Send one notice. `dedupe` makes the Message-ID, so a resend of the same notice is the same mail.",
    "exported": true
   },
   {
@@ -2919,6 +2919,42 @@
    "exported": true
   },
   {
+   "id": "py:shasmi.adapters.db.notification_repo.active_members",
+   "lang": "py",
+   "kind": "function",
+   "name": "active_members",
+   "qualname": "shasmi.adapters.db.notification_repo.active_members",
+   "module": "shasmi.adapters.db.notification_repo",
+   "file": "src/shasmi/adapters/db/notification_repo.py",
+   "signature": "(s: Session, org: UUID) -> list[UUID]",
+   "doc": "Every ACTIVE member of the company.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.adapters.db.notification_repo.mail_settings",
+   "lang": "py",
+   "kind": "function",
+   "name": "mail_settings",
+   "qualname": "shasmi.adapters.db.notification_repo.mail_settings",
+   "module": "shasmi.adapters.db.notification_repo",
+   "file": "src/shasmi/adapters/db/notification_repo.py",
+   "signature": "(s: Session, org: UUID) -> list[dict[str, Any]]",
+   "doc": "The company's chosen email switches (event_key, mail_enabled, version).",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.adapters.db.notification_repo.mail_settings_replace",
+   "lang": "py",
+   "kind": "function",
+   "name": "mail_settings_replace",
+   "qualname": "shasmi.adapters.db.notification_repo.mail_settings_replace",
+   "module": "shasmi.adapters.db.notification_repo",
+   "file": "src/shasmi/adapters/db/notification_repo.py",
+   "signature": "(s: Session, org: UUID, values: Mapping[str, bool], who: Mapping[str, Any]) -> None",
+   "doc": "Write one row per event; `who` holds by, at and the document's new version.",
+   "exported": true
+  },
+  {
    "id": "py:shasmi.adapters.db.procurement_repo._contact",
    "lang": "py",
    "kind": "function",
@@ -4445,6 +4481,30 @@
    "exported": true
   },
   {
+   "id": "py:shasmi.adapters.db.user_repo._text",
+   "lang": "py",
+   "kind": "function",
+   "name": "_text",
+   "qualname": "shasmi.adapters.db.user_repo._text",
+   "module": "shasmi.adapters.db.user_repo",
+   "file": "src/shasmi/adapters/db/user_repo.py",
+   "signature": "(s: Session, stmt: TextClause, user: UUID) -> str | None",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.adapters.db.user_repo.display_name",
+   "lang": "py",
+   "kind": "function",
+   "name": "display_name",
+   "qualname": "shasmi.adapters.db.user_repo.display_name",
+   "module": "shasmi.adapters.db.user_repo",
+   "file": "src/shasmi/adapters/db/user_repo.py",
+   "signature": "(s: Session, user: UUID) -> str | None",
+   "doc": "A person's name as a notice shows it, or None.",
+   "exported": true
+  },
+  {
    "id": "py:shasmi.adapters.db.user_repo.notice_email",
    "lang": "py",
    "kind": "function",
@@ -5298,6 +5358,18 @@
    "file": "src/shasmi/api/routes/_http.py",
    "signature": "(request: Request, caller: Caller, type_: str, body: BaseModel | None, on: On | None=None) -> JSONResponse",
    "doc": "Run one command through the bus and send its response (replays add Idempotent-Replayed).",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.api.routes._http.etag_from_body",
+   "lang": "py",
+   "kind": "function",
+   "name": "etag_from_body",
+   "qualname": "shasmi.api.routes._http.etag_from_body",
+   "module": "shasmi.api.routes._http",
+   "file": "src/shasmi/api/routes/_http.py",
+   "signature": "(reply: JSONResponse) -> JSONResponse",
+   "doc": "Move the version a document command put in its body into the ETag header.",
    "exported": true
   },
   {
@@ -6707,18 +6779,6 @@
    "file": "src/shasmi/api/routes/cashflow.py",
    "signature": "(body: CashflowPlan, caller: Annotated[Caller, require('cashflow.edit', project=PR, hold=False)]) -> JSONResponse",
    "doc": "Replace the planned value per month.",
-   "exported": false
-  },
-  {
-   "id": "py:shasmi.api.routes.depth._etag_from_body",
-   "lang": "py",
-   "kind": "function",
-   "name": "_etag_from_body",
-   "qualname": "shasmi.api.routes.depth._etag_from_body",
-   "module": "shasmi.api.routes.depth",
-   "file": "src/shasmi/api/routes/depth.py",
-   "signature": "(reply: JSONResponse) -> JSONResponse",
-   "doc": "Move the version a document command put in its body into the ETag header.",
    "exported": false
   },
   {
@@ -8569,8 +8629,8 @@
    "qualname": "shasmi.api.routes.settings.get_notifications",
    "module": "shasmi.api.routes.settings",
    "file": "src/shasmi/api/routes/settings.py",
-   "signature": "(auth: Annotated[Authorized, require(KEY)]) -> NotificationSettings",
-   "doc": "Which events send email (none until the company picks).",
+   "signature": "(auth: Annotated[Authorized, require(KEY)]) -> JSONResponse",
+   "doc": "Which events send email (the ETag is the list's version, \"1\" before the company changes it).",
    "exported": false
   },
   {
@@ -8593,8 +8653,8 @@
    "qualname": "shasmi.api.routes.settings.set_notifications",
    "module": "shasmi.api.routes.settings",
    "file": "src/shasmi/api/routes/settings.py",
-   "signature": "(body: NotificationSettings, caller: Annotated[Caller, require(KEY, hold=False)]) -> JSONResponse",
-   "doc": "Replace the company's email list.",
+   "signature": "(body: NotificationSettings, request: Request, caller: Annotated[Caller, require(KEY, hold=False)]) -> JSONResponse",
+   "doc": "Replace the company's email list (events left out go back to their default).",
    "exported": false
   },
   {
@@ -11671,7 +11731,7 @@
    "module": "shasmi.modules._settings",
    "file": "src/shasmi/modules/_settings.py",
    "signature": "(StrictModel)",
-   "doc": "The company's email list: every event it has chosen on or off. Unlisted events send no email.",
+   "doc": "The company's email list: every event that can send email, on or off. Others never send email.",
    "exported": true
   },
   {
@@ -15164,8 +15224,8 @@
    "qualname": "shasmi.modules.event_registry.event_handlers",
    "module": "shasmi.modules.event_registry",
    "file": "src/shasmi/modules/event_registry.py",
-   "signature": "(adapters: Any) -> dict[str, EventHandler]",
-   "doc": "One handler per topic, wired to the profile's adapters.",
+   "signature": "(adapters: Any, rt: Runtime, app_url: str | None=None) -> dict[str, EventHandler]",
+   "doc": "One handler per topic, wired to the profile's adapters and the worker's database runtime.",
    "exported": true
   },
   {
@@ -15513,6 +15573,18 @@
    "module": "shasmi.modules.library.promotions",
    "file": "src/shasmi/modules/library/promotions.py",
    "signature": "(uow: UnitOfWork, project: UUID) -> int",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.modules.library.promotions._told",
+   "lang": "py",
+   "kind": "function",
+   "name": "_told",
+   "qualname": "shasmi.modules.library.promotions._told",
+   "module": "shasmi.modules.library.promotions",
+   "file": "src/shasmi/modules/library/promotions.py",
+   "signature": "(uow: UnitOfWork, cmd: Command, row: dict[str, Any], verdict: Verdict) -> None",
    "doc": "",
    "exported": false
   },
@@ -15925,6 +15997,318 @@
    "doc": "Register the library version and price book commands (seams).",
    "exported": true,
    "allow_duplicate": "each module registers its own commands"
+  },
+  {
+   "id": "py:shasmi.modules.notifications.events.ApprovalDecided",
+   "lang": "py",
+   "kind": "class",
+   "name": "ApprovalDecided",
+   "qualname": "shasmi.modules.notifications.events.ApprovalDecided",
+   "module": "shasmi.modules.notifications.events",
+   "file": "src/shasmi/modules/notifications/events.py",
+   "signature": "(_Payload)",
+   "doc": "An approval was decided.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.notifications.events.ApprovalRequested",
+   "lang": "py",
+   "kind": "class",
+   "name": "ApprovalRequested",
+   "qualname": "shasmi.modules.notifications.events.ApprovalRequested",
+   "module": "shasmi.modules.notifications.events",
+   "file": "src/shasmi/modules/notifications/events.py",
+   "signature": "(_Payload)",
+   "doc": "Someone asked for an approval. `permission` on the project (or the company when no project) is",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.notifications.events.IpcCertified",
+   "lang": "py",
+   "kind": "class",
+   "name": "IpcCertified",
+   "qualname": "shasmi.modules.notifications.events.IpcCertified",
+   "module": "shasmi.modules.notifications.events",
+   "file": "src/shasmi/modules/notifications/events.py",
+   "signature": "(_Payload)",
+   "doc": "Track T3's event: an IPC was certified. `net_certified` is the amount due this certificate as a",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.notifications.events.MailEvent",
+   "lang": "py",
+   "kind": "class",
+   "name": "MailEvent",
+   "qualname": "shasmi.modules.notifications.events.MailEvent",
+   "module": "shasmi.modules.notifications.events",
+   "file": "src/shasmi/modules/notifications/events.py",
+   "signature": "",
+   "doc": "One event that can send email: its label in settings and whether it sends before a company picks.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.notifications.events.Subject",
+   "lang": "py",
+   "kind": "class",
+   "name": "Subject",
+   "qualname": "shasmi.modules.notifications.events.Subject",
+   "module": "shasmi.modules.notifications.events",
+   "file": "src/shasmi/modules/notifications/events.py",
+   "signature": "",
+   "doc": "What a request is about: its kind, the request (or the package, for an award), its project (None",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.notifications.events.Verdict",
+   "lang": "py",
+   "kind": "class",
+   "name": "Verdict",
+   "qualname": "shasmi.modules.notifications.events.Verdict",
+   "module": "shasmi.modules.notifications.events",
+   "file": "src/shasmi/modules/notifications/events.py",
+   "signature": "",
+   "doc": "A decision on a request: who asked, whether it was approved, and the reason given (if any).",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.notifications.events._Payload",
+   "lang": "py",
+   "kind": "class",
+   "name": "_Payload",
+   "qualname": "shasmi.modules.notifications.events._Payload",
+   "module": "shasmi.modules.notifications.events",
+   "file": "src/shasmi/modules/notifications/events.py",
+   "signature": "(BaseModel)",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.modules.notifications.events._emit",
+   "lang": "py",
+   "kind": "function",
+   "name": "_emit",
+   "qualname": "shasmi.modules.notifications.events._emit",
+   "module": "shasmi.modules.notifications.events",
+   "file": "src/shasmi/modules/notifications/events.py",
+   "signature": "(uow: UnitOfWork, cmd: Command, topic: str, body: _Payload, project: UUID | None) -> None",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.modules.notifications.events.emit_decided",
+   "lang": "py",
+   "kind": "function",
+   "name": "emit_decided",
+   "qualname": "shasmi.modules.notifications.events.emit_decided",
+   "module": "shasmi.modules.notifications.events",
+   "file": "src/shasmi/modules/notifications/events.py",
+   "signature": "(uow: UnitOfWork, cmd: Command, subject: Subject, verdict: Verdict) -> None",
+   "doc": "Write approval.decided for the caller's decision (in the command's transaction).",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.notifications.events.emit_requested",
+   "lang": "py",
+   "kind": "function",
+   "name": "emit_requested",
+   "qualname": "shasmi.modules.notifications.events.emit_requested",
+   "module": "shasmi.modules.notifications.events",
+   "file": "src/shasmi/modules/notifications/events.py",
+   "signature": "(uow: UnitOfWork, cmd: Command, subject: Subject, permission: str) -> None",
+   "doc": "Write approval.requested for the caller's request (in the command's transaction).",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.notifications.mail._cap",
+   "lang": "py",
+   "kind": "function",
+   "name": "_cap",
+   "qualname": "shasmi.modules.notifications.mail._cap",
+   "module": "shasmi.modules.notifications.mail",
+   "file": "src/shasmi/modules/notifications/mail.py",
+   "signature": "(people: list[UUID], topic: str) -> list[UUID]",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.modules.notifications.mail._certified",
+   "lang": "py",
+   "kind": "function",
+   "name": "_certified",
+   "qualname": "shasmi.modules.notifications.mail._certified",
+   "module": "shasmi.modules.notifications.mail",
+   "file": "src/shasmi/modules/notifications/mail.py",
+   "signature": "(app_url: str | None) -> Plan",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.modules.notifications.mail._decided",
+   "lang": "py",
+   "kind": "function",
+   "name": "_decided",
+   "qualname": "shasmi.modules.notifications.mail._decided",
+   "module": "shasmi.modules.notifications.mail",
+   "file": "src/shasmi/modules/notifications/mail.py",
+   "signature": "(app_url: str | None) -> Plan",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.modules.notifications.mail._handler",
+   "lang": "py",
+   "kind": "function",
+   "name": "_handler",
+   "qualname": "shasmi.modules.notifications.mail._handler",
+   "module": "shasmi.modules.notifications.mail",
+   "file": "src/shasmi/modules/notifications/mail.py",
+   "signature": "(rt: Runtime, notify: NotifyPort, topic: str, plan: Plan) -> EventHandler",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.modules.notifications.mail._link",
+   "lang": "py",
+   "kind": "function",
+   "name": "_link",
+   "qualname": "shasmi.modules.notifications.mail._link",
+   "module": "shasmi.modules.notifications.mail",
+   "file": "src/shasmi/modules/notifications/mail.py",
+   "signature": "(app_url: str | None, project: UUID | None) -> str",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.modules.notifications.mail._project_name",
+   "lang": "py",
+   "kind": "function",
+   "name": "_project_name",
+   "qualname": "shasmi.modules.notifications.mail._project_name",
+   "module": "shasmi.modules.notifications.mail",
+   "file": "src/shasmi/modules/notifications/mail.py",
+   "signature": "(uow: UnitOfWork, project: UUID | None) -> str",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.modules.notifications.mail._requested",
+   "lang": "py",
+   "kind": "function",
+   "name": "_requested",
+   "qualname": "shasmi.modules.notifications.mail._requested",
+   "module": "shasmi.modules.notifications.mail",
+   "file": "src/shasmi/modules/notifications/mail.py",
+   "signature": "(app_url: str | None) -> Plan",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.modules.notifications.mail._resource",
+   "lang": "py",
+   "kind": "function",
+   "name": "_resource",
+   "qualname": "shasmi.modules.notifications.mail._resource",
+   "module": "shasmi.modules.notifications.mail",
+   "file": "src/shasmi/modules/notifications/mail.py",
+   "signature": "(uow: UnitOfWork, project: UUID | None) -> Resource",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.modules.notifications.mail._who",
+   "lang": "py",
+   "kind": "function",
+   "name": "_who",
+   "qualname": "shasmi.modules.notifications.mail._who",
+   "module": "shasmi.modules.notifications.mail",
+   "file": "src/shasmi/modules/notifications/mail.py",
+   "signature": "(uow: UnitOfWork) -> str",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.modules.notifications.mail.holders",
+   "lang": "py",
+   "kind": "function",
+   "name": "holders",
+   "qualname": "shasmi.modules.notifications.mail.holders",
+   "module": "shasmi.modules.notifications.mail",
+   "file": "src/shasmi/modules/notifications/mail.py",
+   "signature": "(uow: UnitOfWork, keys: tuple[str, ...], resource: Resource) -> list[UUID]",
+   "doc": "Active members whose grants give any of `keys` on `resource` (who could act, before context rules",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.notifications.mail.mail_handlers",
+   "lang": "py",
+   "kind": "function",
+   "name": "mail_handlers",
+   "qualname": "shasmi.modules.notifications.mail.mail_handlers",
+   "module": "shasmi.modules.notifications.mail",
+   "file": "src/shasmi/modules/notifications/mail.py",
+   "signature": "(rt: Runtime, notify: NotifyPort, app_url: str | None=None) -> dict[str, EventHandler]",
+   "doc": "One relay handler per notice topic.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.notifications.settings._set",
+   "lang": "py",
+   "kind": "function",
+   "name": "_set",
+   "qualname": "shasmi.modules.notifications.settings._set",
+   "module": "shasmi.modules.notifications.settings",
+   "file": "src/shasmi/modules/notifications/settings.py",
+   "signature": "(uow: UnitOfWork, cmd: Command, d: Decision) -> CommandResult",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.modules.notifications.settings._state",
+   "lang": "py",
+   "kind": "function",
+   "name": "_state",
+   "qualname": "shasmi.modules.notifications.settings._state",
+   "module": "shasmi.modules.notifications.settings",
+   "file": "src/shasmi/modules/notifications/settings.py",
+   "signature": "(uow: UnitOfWork) -> tuple[dict[str, bool], int]",
+   "doc": "",
+   "exported": false
+  },
+  {
+   "id": "py:shasmi.modules.notifications.settings.mail_enabled",
+   "lang": "py",
+   "kind": "function",
+   "name": "mail_enabled",
+   "qualname": "shasmi.modules.notifications.settings.mail_enabled",
+   "module": "shasmi.modules.notifications.settings",
+   "file": "src/shasmi/modules/notifications/settings.py",
+   "signature": "(uow: UnitOfWork, event_key: str) -> bool",
+   "doc": "Whether `event_key` sends email for the caller's company.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.notifications.settings.notifications_body",
+   "lang": "py",
+   "kind": "function",
+   "name": "notifications_body",
+   "qualname": "shasmi.modules.notifications.settings.notifications_body",
+   "module": "shasmi.modules.notifications.settings",
+   "file": "src/shasmi/modules/notifications/settings.py",
+   "signature": "(uow: UnitOfWork) -> tuple[dict[str, Any], int]",
+   "doc": "The email list as the API returns it (every known event), and its version.",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.modules.notifications.settings.register",
+   "lang": "py",
+   "kind": "function",
+   "name": "register",
+   "qualname": "shasmi.modules.notifications.settings.register",
+   "module": "shasmi.modules.notifications.settings",
+   "file": "src/shasmi/modules/notifications/settings.py",
+   "signature": "(bus: CommandBus) -> None",
+   "doc": "The email list command (CRITICAL, like the company's other rules).",
+   "exported": true
   },
   {
    "id": "py:shasmi.modules.order._midpoint",
@@ -23189,8 +23573,8 @@
    "qualname": "shasmi.ports.fakes.FakeNotify.send",
    "module": "shasmi.ports.fakes",
    "file": "src/shasmi/ports/fakes.py",
-   "signature": "(self, org_id: UUID, to_user: UUID, template: str, data: Mapping[str, str]) -> None",
-   "doc": "Record a notice.",
+   "signature": "(self, org_id: UUID, to_user: UUID, template: str, data: Mapping[str, str], *, dedupe: str | None=None) -> None",
+   "doc": "Record a notice (and its dedupe key in `keys`).",
    "exported": true
   },
   {
@@ -23765,8 +24149,8 @@
    "qualname": "shasmi.ports.protocols.NotifyPort.send",
    "module": "shasmi.ports.protocols",
    "file": "src/shasmi/ports/protocols.py",
-   "signature": "(self, org_id: UUID, to_user: UUID, template: str, data: Mapping[str, str]) -> None",
-   "doc": "Send one notice.",
+   "signature": "(self, org_id: UUID, to_user: UUID, template: str, data: Mapping[str, str], *, dedupe: str | None=None) -> None",
+   "doc": "Send one notice; `dedupe` (when given) is the same for every resend of the same notice.",
    "exported": true
   },
   {
