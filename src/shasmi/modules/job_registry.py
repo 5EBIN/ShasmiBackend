@@ -8,6 +8,7 @@ from shasmi.modules.boq import recalc
 from shasmi.modules.library import template
 from shasmi.modules.reports import jobs as report_jobs
 from shasmi.modules.revisions import alternatives
+from shasmi.modules.takeoff import jobs as takeoff_jobs
 from shasmi.platform.jobs import JobHandler
 
 __all__ = ["job_handlers"]
@@ -22,7 +23,7 @@ def _reports(adapters: Any) -> dict[str, JobHandler]:
 def job_handlers(adapters: Any) -> dict[str, JobHandler]:
     """One handler per job kind, wired to the profile's adapters (reports need storage, parser, render)."""
     handlers: dict[str, JobHandler] = {}
-    for module in (recalc.JOB_HANDLERS, template.JOBS, _reports(adapters)):
+    for module in (recalc.JOB_HANDLERS, template.JOBS, _reports(adapters), takeoff_jobs.handlers(adapters)):
         if handlers.keys() & module.keys():
             raise ValueError(f"two modules claim job kinds {sorted(handlers.keys() & module.keys())}")
         handlers |= module

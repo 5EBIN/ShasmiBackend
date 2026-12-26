@@ -1002,6 +1002,34 @@
         "title": "BillingInfo",
         "type": "object"
       },
+      "Calibration": {
+        "additionalProperties": false,
+        "description": "Two points on the sheet a known distance apart (in the viewport's unit); the server sets the scale.",
+        "properties": {
+          "a": {
+            "$ref": "#/components/schemas/Point"
+          },
+          "b": {
+            "$ref": "#/components/schemas/Point"
+          },
+          "length": {
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Length",
+            "type": "string",
+            "x-kind": "d_qty",
+            "x-precision": 20,
+            "x-scale": 6
+          }
+        },
+        "required": [
+          "a",
+          "b",
+          "length"
+        ],
+        "title": "Calibration",
+        "type": "object"
+      },
       "Candidate": {
         "additionalProperties": false,
         "description": "An active member a project administrator can add: name and email only.",
@@ -13992,6 +14020,17 @@
         "additionalProperties": false,
         "description": "A drawing sheet (one page of an uploaded PDF) and its revision chain.",
         "properties": {
+          "file_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Name"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -14001,9 +14040,41 @@
             "title": "Measurement Count",
             "type": "integer"
           },
+          "page_height": {
+            "anyOf": [
+              {
+                "format": "decimal",
+                "pattern": "^-?\\d+(\\.\\d+)?$",
+                "type": "string",
+                "x-kind": "d_factor",
+                "x-precision": 14,
+                "x-scale": 8
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Height"
+          },
           "page_no": {
             "title": "Page No",
             "type": "integer"
+          },
+          "page_width": {
+            "anyOf": [
+              {
+                "format": "decimal",
+                "pattern": "^-?\\d+(\\.\\d+)?$",
+                "type": "string",
+                "x-kind": "d_factor",
+                "x-precision": 14,
+                "x-scale": 8
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Width"
           },
           "rev_no": {
             "anyOf": [
@@ -14019,6 +14090,18 @@
           "sheet_no": {
             "title": "Sheet No",
             "type": "string"
+          },
+          "superseded_by_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Superseded By Id"
           },
           "supersedes_id": {
             "anyOf": [
@@ -15207,6 +15290,84 @@
           "reason"
         ],
         "title": "SupportSignIn",
+        "type": "object"
+      },
+      "TakeoffJob": {
+        "additionalProperties": false,
+        "description": "A takeoff background job (split a drawing set, overlay a revision, apply quantities, export).\n\nPoll it at /takeoff/jobs/{job_id}; a finished export names its file in `result`.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "TAKEOFF_SPLIT",
+              "TAKEOFF_REVISE",
+              "TAKEOFF_APPLY",
+              "TAKEOFF_EXPORT"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JobResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "enum": [
+              "QUEUED",
+              "RUNNING",
+              "DONE",
+              "FAILED",
+              "CANCELLED"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "status",
+          "created_at"
+        ],
+        "title": "TakeoffJob",
         "type": "object"
       },
       "TemplateApply": {
@@ -16508,8 +16669,18 @@
       },
       "Viewport": {
         "additionalProperties": false,
-        "description": "A scaled area of a sheet; a sheet can have several (plan, section, detail).",
+        "description": "A scaled area of a sheet; a sheet can have several (plan, section, detail).\n\n`scale` is drawing units per page width. Send it, or a `calibration`, or a drawing `ratio` (1:ratio,\nwith unit m, cm, mm, ft or in) and the server works the scale out; responses carry only the scale.",
         "properties": {
+          "calibration": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Calibration"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "corners": {
             "items": {
               "$ref": "#/components/schemas/Point"
@@ -16536,6 +16707,22 @@
             "minLength": 1,
             "title": "Name",
             "type": "string"
+          },
+          "ratio": {
+            "anyOf": [
+              {
+                "format": "decimal",
+                "pattern": "^-?\\d+(\\.\\d+)?$",
+                "type": "string",
+                "x-kind": "d_factor",
+                "x-precision": 14,
+                "x-scale": 8
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ratio"
           },
           "scale": {
             "anyOf": [
@@ -32059,7 +32246,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Job"
+                  "$ref": "#/components/schemas/TakeoffJob"
                 }
               }
             },
@@ -32125,8 +32312,7 @@
         "tags": [
           "takeoff"
         ],
-        "x-max-bytes": 104857600,
-        "x-shasmi-stub": "T4"
+        "x-max-bytes": 104857600
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/estimate-lock": {
@@ -37644,13 +37830,12 @@
         "summary": "List Measurements",
         "tags": [
           "takeoff"
-        ],
-        "x-shasmi-stub": "T4"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/measurements/apply": {
       "post": {
-        "description": "Set the linked BOQ items' quantities from their measurements.",
+        "description": "Set the linked BOQ items' quantities from their measurements (queued; poll the job).",
         "operationId": "takeoff_apply_measurements",
         "parameters": [
           {
@@ -37704,7 +37889,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Job"
+                  "$ref": "#/components/schemas/TakeoffJob"
                 }
               }
             },
@@ -37761,8 +37946,7 @@
         "summary": "Apply Measurements",
         "tags": [
           "takeoff"
-        ],
-        "x-shasmi-stub": "T4"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/measurements/{measurement_id}": {
@@ -37973,8 +38157,7 @@
         "summary": "Delete Measurement",
         "tags": [
           "takeoff"
-        ],
-        "x-shasmi-stub": "T4"
+        ]
       },
       "patch": {
         "description": "Change, relink or confirm a measurement.",
@@ -38193,8 +38376,7 @@
         "summary": "Patch Measurement",
         "tags": [
           "takeoff"
-        ],
-        "x-shasmi-stub": "T4"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/member-candidates": {
@@ -38792,8 +38974,7 @@
         "summary": "List Models",
         "tags": [
           "takeoff"
-        ],
-        "x-shasmi-stub": "T4"
+        ]
       },
       "post": {
         "description": "Keep a DWG or IFC model file for a later reader (seam).",
@@ -38921,8 +39102,7 @@
         "tags": [
           "takeoff"
         ],
-        "x-max-bytes": 104857600,
-        "x-shasmi-stub": "T4"
+        "x-max-bytes": 104857600
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/move": {
@@ -46280,13 +46460,12 @@
         "summary": "List Sheets",
         "tags": [
           "takeoff"
-        ],
-        "x-shasmi-stub": "T4"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/sheets/{sheet_id}": {
       "get": {
-        "description": "One sheet with its viewports.",
+        "description": "One sheet with its viewports. The ETag is its version.",
         "operationId": "takeoff_get_sheet",
         "parameters": [
           {
@@ -46386,8 +46565,7 @@
         "summary": "Get Sheet",
         "tags": [
           "takeoff"
-        ],
-        "x-shasmi-stub": "T4"
+        ]
       },
       "patch": {
         "description": "Renumber a sheet or set its viewports and calibrated scales.",
@@ -46606,8 +46784,7 @@
         "summary": "Patch Sheet",
         "tags": [
           "takeoff"
-        ],
-        "x-shasmi-stub": "T4"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/sheets/{sheet_id}/compare": {
@@ -46731,8 +46908,113 @@
         "summary": "Compare Sheet",
         "tags": [
           "takeoff"
+        ]
+      }
+    },
+    "/v1/orgs/{org_id}/projects/{project_id}/sheets/{sheet_id}/file": {
+      "get": {
+        "description": "The PDF the sheet is a page of (page_no says which), for the viewer.",
+        "operationId": "takeoff_get_sheet_file",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sheet_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Sheet Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
         ],
-        "x-shasmi-stub": "T4"
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "The drawing file"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Get Sheet File",
+        "tags": [
+          "takeoff"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/sheets/{sheet_id}/measurements": {
@@ -46858,8 +47140,7 @@
         "summary": "Create Measurement",
         "tags": [
           "takeoff"
-        ],
-        "x-shasmi-stub": "T4"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/sheets/{sheet_id}/revisions": {
@@ -46941,7 +47222,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Job"
+                  "$ref": "#/components/schemas/TakeoffJob"
                 }
               }
             },
@@ -47007,8 +47288,7 @@
         "tags": [
           "takeoff"
         ],
-        "x-max-bytes": 104857600,
-        "x-shasmi-stub": "T4"
+        "x-max-bytes": 104857600
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/suggestions": {
@@ -47183,7 +47463,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Job"
+                  "$ref": "#/components/schemas/TakeoffJob"
                 }
               }
             },
@@ -47248,13 +47528,229 @@
         "summary": "Export Measurements",
         "tags": [
           "takeoff"
+        ]
+      }
+    },
+    "/v1/orgs/{org_id}/projects/{project_id}/takeoff/exports/{job_id}/file": {
+      "get": {
+        "description": "Download a finished takeoff export (only its requester can).",
+        "operationId": "takeoff_download_export",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Job Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
         ],
-        "x-shasmi-stub": "T4"
+        "responses": {
+          "200": {
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "The export file"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Download Export",
+        "tags": [
+          "takeoff"
+        ]
+      }
+    },
+    "/v1/orgs/{org_id}/projects/{project_id}/takeoff/jobs/{job_id}": {
+      "get": {
+        "description": "One takeoff job of this project; a finished export names its file (only for its requester).",
+        "operationId": "takeoff_get_takeoff_job",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Job Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TakeoffJob"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error (RFC 9457)"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Get Takeoff Job",
+        "tags": [
+          "takeoff"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/takeoff/legend": {
       "get": {
-        "description": "The live legend: measured totals by BOQ item or label.",
+        "description": "The live legend: measured totals by BOQ item or label, on current sheets (deductions negative).",
         "operationId": "takeoff_get_legend",
         "parameters": [
           {
@@ -47344,13 +47840,12 @@
         "summary": "Get Legend",
         "tags": [
           "takeoff"
-        ],
-        "x-shasmi-stub": "T4"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/takeoff/tool-sets": {
       "get": {
-        "description": "The project's saved measuring tool sets.",
+        "description": "The project's saved measuring tool sets. The ETag is their version (\"1\" before the first save).",
         "operationId": "takeoff_get_tool_sets",
         "parameters": [
           {
@@ -47440,8 +47935,7 @@
         "summary": "Get Tool Sets",
         "tags": [
           "takeoff"
-        ],
-        "x-shasmi-stub": "T4"
+        ]
       },
       "put": {
         "description": "Replace the project's saved tool sets.",
@@ -47650,8 +48144,7 @@
         "summary": "Set Tool Sets",
         "tags": [
           "takeoff"
-        ],
-        "x-shasmi-stub": "T4"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/template/apply": {

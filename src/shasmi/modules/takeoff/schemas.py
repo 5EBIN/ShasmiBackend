@@ -14,9 +14,11 @@ from uuid import UUID
 from pydantic import Field
 
 from shasmi.api.types import Factor, Qty, Ratio, StrictModel
+from shasmi.modules._jobs import JobResult, JobStatus
 
 __all__ = [
     "ApplyQuantities",
+    "Calibration",
     "Legend",
     "LegendRow",
     "Measurement",
@@ -30,6 +32,7 @@ __all__ = [
     "Sheet",
     "SheetList",
     "SheetPatch",
+    "TakeoffJob",
     "ToolSet",
     "ToolSets",
     "Viewport",
@@ -46,14 +49,28 @@ class Point(StrictModel):
     y: Ratio
 
 
+class Calibration(StrictModel):
+    """Two points on the sheet a known distance apart (in the viewport's unit); the server sets the scale."""
+
+    a: Point
+    b: Point
+    length: Qty
+
+
 class Viewport(StrictModel):
-    """A scaled area of a sheet; a sheet can have several (plan, section, detail)."""
+    """A scaled area of a sheet; a sheet can have several (plan, section, detail).
+
+    `scale` is drawing units per page width. Send it, or a `calibration`, or a drawing `ratio` (1:ratio,
+    with unit m, cm, mm, ft or in) and the server works the scale out; responses carry only the scale.
+    """
 
     id: UUID | None = None
     name: Annotated[str, Field(min_length=1, max_length=60)]
     corners: Annotated[list[Point], Field(min_length=2, max_length=2)]
     scale: Factor | None = None
     unit: Unit | None = None
+    calibration: Calibration | None = None
+    ratio: Factor | None = None
 
 
 class Sheet(StrictModel):
@@ -68,6 +85,10 @@ class Sheet(StrictModel):
     measurement_count: int
     unreviewed_count: int
     version: int
+    file_name: str | None = None
+    page_width: Factor | None = None
+    page_height: Factor | None = None
+    superseded_by_id: UUID | None = None
 
 
 class SheetList(StrictModel):
@@ -208,3 +229,18 @@ class ModelList(StrictModel):
 
     items: list[ModelFile]
     next_cursor: str | None
+
+
+class TakeoffJob(StrictModel):
+    """A takeoff background job (split a drawing set, overlay a revision, apply quantities, export).
+
+    Poll it at /takeoff/jobs/{job_id}; a finished export names its file in `result`.
+    """
+
+    id: UUID
+    kind: Literal["TAKEOFF_SPLIT", "TAKEOFF_REVISE", "TAKEOFF_APPLY", "TAKEOFF_EXPORT"]
+    status: JobStatus
+    created_at: datetime
+    finished_at: datetime | None = None
+    error: str | None = None
+    result: JobResult | None = None
