@@ -4338,7 +4338,7 @@
    "qualname": "shasmi.api.routes.admin.get_access_review",
    "module": "shasmi.api.routes.admin",
    "file": "src/shasmi/api/routes/admin.py",
-   "signature": "(auth: Annotated[Authorized, require('org.audit.read')], f: Annotated[w.ReviewFilter, Query()], limit: Limit=100, cursor: Cursor=None) -> w.AccessReview",
+   "signature": "(auth: Annotated[Authorized, require('org.audit.read')], f: Annotated[w.ReviewFilter, Query()]) -> w.AccessReview",
    "doc": "Who can do what where: every live role grant, delegation and tier, external and expiring first.",
    "exported": false
   },
@@ -4434,7 +4434,7 @@
    "qualname": "shasmi.api.routes.admin.list_assignments",
    "module": "shasmi.api.routes.admin",
    "file": "src/shasmi/api/routes/admin.py",
-   "signature": "(auth: Annotated[Authorized, require('org.members.manage')], f: Annotated[w.AssignmentFilter, Query()], limit: Limit=100, cursor: Cursor=None) -> w.AssignmentList",
+   "signature": "(auth: Annotated[Authorized, require('org.members.manage')], f: Annotated[w.AssignmentFilter, Query()]) -> w.AssignmentList",
    "doc": "Who holds which role where.",
    "exported": false
   },
@@ -4446,7 +4446,7 @@
    "qualname": "shasmi.api.routes.admin.list_audit_events",
    "module": "shasmi.api.routes.admin",
    "file": "src/shasmi/api/routes/admin.py",
-   "signature": "(auth: Annotated[Authorized, require('org.audit.read')], f: Annotated[w.AuditFilter, Query()], limit: Limit=50, cursor: Cursor=None) -> w.AuditEventList",
+   "signature": "(auth: Annotated[Authorized, require('org.audit.read')], f: Annotated[w.AuditFilter, Query()]) -> w.AuditEventList",
    "doc": "The audit trail, newest first: every change, sign-up, join and support visit, with who did it.",
    "exported": false
   },
@@ -9845,7 +9845,7 @@
    "qualname": "shasmi.modules.admin.schemas.AssignmentFilter",
    "module": "shasmi.modules.admin.schemas",
    "file": "src/shasmi/modules/admin/schemas.py",
-   "signature": "(StrictModel)",
+   "signature": "(PageQuery)",
    "doc": "Filters for the assignment list.",
    "exported": true
   },
@@ -9893,7 +9893,7 @@
    "qualname": "shasmi.modules.admin.schemas.AuditFilter",
    "module": "shasmi.modules.admin.schemas",
    "file": "src/shasmi/modules/admin/schemas.py",
-   "signature": "(StrictModel)",
+   "signature": "(PageQuery)",
    "doc": "Narrow the audit trail: by person, kind of actor, action prefix (like \"boq.\") and time.",
    "exported": true
   },
@@ -10354,6 +10354,18 @@
    "exported": true
   },
   {
+   "id": "py:shasmi.modules.admin.schemas.PageQuery",
+   "lang": "py",
+   "kind": "class",
+   "name": "PageQuery",
+   "qualname": "shasmi.modules.admin.schemas.PageQuery",
+   "module": "shasmi.modules.admin.schemas",
+   "file": "src/shasmi/modules/admin/schemas.py",
+   "signature": "(StrictModel)",
+   "doc": "Paging for a list whose filters are a query model. The model sees the whole query string and refuses",
+   "exported": true
+  },
+  {
    "id": "py:shasmi.modules.admin.schemas.Permission",
    "lang": "py",
    "kind": "class",
@@ -10541,7 +10553,7 @@
    "qualname": "shasmi.modules.admin.schemas.ReviewFilter",
    "module": "shasmi.modules.admin.schemas",
    "file": "src/shasmi/modules/admin/schemas.py",
-   "signature": "(StrictModel)",
+   "signature": "(PageQuery)",
    "doc": "Filters for the access review: a person, a key (\"who can certify IPCs?\") or a project.",
    "exported": true
   },

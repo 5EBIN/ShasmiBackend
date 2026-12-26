@@ -58,6 +58,7 @@ __all__ = [
     "MfaRecoveryCreate",
     "MfaRecoveryList",
     "MfaStatus",
+    "PageQuery",
     "Permission",
     "PermissionList",
     "PlanInfo",
@@ -121,7 +122,16 @@ Cidr = Annotated[str, Field(min_length=3, max_length=49), AfterValidator(_cidr)]
 Day = Annotated[int, Field(ge=1, le=7)]
 
 
-class AssignmentFilter(StrictModel):
+class PageQuery(StrictModel):
+    """Paging for a list whose filters are a query model. The model sees the whole query string and refuses
+    unknown inputs, so `limit` and `cursor` live in it too (FastAPI "Query Parameter Models",
+    https://fastapi.tiangolo.com/tutorial/query-param-models/). Same bounds as `api.routes._http`."""
+
+    limit: Annotated[int, Field(ge=1, le=200)] = 100
+    cursor: Annotated[str | None, Field(max_length=64, pattern=r"^[A-Za-z0-9_\-]+$")] = None
+
+
+class AssignmentFilter(PageQuery):
     """Filters for the assignment list."""
 
     user_id: UUID | None = None
@@ -130,7 +140,7 @@ class AssignmentFilter(StrictModel):
     include_revoked: bool = False
 
 
-class ReviewFilter(StrictModel):
+class ReviewFilter(PageQuery):
     """Filters for the access review: a person, a key ("who can certify IPCs?") or a project."""
 
     user_id: UUID | None = None
@@ -905,8 +915,10 @@ class AuditEventList(StrictModel):
     next_cursor: str | None = None
 
 
-class AuditFilter(StrictModel):
+class AuditFilter(PageQuery):
     """Narrow the audit trail: by person, kind of actor, action prefix (like "boq.") and time."""
+
+    limit: Annotated[int, Field(ge=1, le=200)] = 50
 
     actor_user_id: UUID | None = None
     actor_kind: Literal["USER", "WORKER", "AI", "SUPPORT", "SYSTEM"] | None = None

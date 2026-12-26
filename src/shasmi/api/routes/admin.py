@@ -361,15 +361,13 @@ def move_project(
 def list_assignments(
     auth: Annotated[Authorized, require("org.members.manage")],
     f: Annotated[w.AssignmentFilter, Query()],
-    limit: Limit = 100,
-    cursor: Cursor = None,
 ) -> w.AssignmentList:
     """Who holds which role where."""
     uow, org = _s(auth)
-    offset = offset_of(cursor)
+    offset = offset_of(f.cursor)
     flt = {"user": f.user_id, "role": f.role_id, "scope": f.scope_id, "revoked": f.include_revoked}
-    rows = admin_repo.assignment_list(uow.session, org, flt | {"limit": limit, "offset": offset})
-    return _sql_page(w.AssignmentList, rows, offset, limit)
+    rows = admin_repo.assignment_list(uow.session, org, flt | {"limit": f.limit, "offset": offset})
+    return _sql_page(w.AssignmentList, rows, offset, f.limit)
 
 
 @routes.post(A + "/assignments", status_code=201, openapi_extra=IDEMPOTENT, response_model=w.Assignment)
@@ -872,16 +870,14 @@ Table = Literal[
 def list_audit_events(
     auth: Annotated[Authorized, require("org.audit.read")],
     f: Annotated[w.AuditFilter, Query()],
-    limit: Limit = 50,
-    cursor: Cursor = None,
 ) -> w.AuditEventList:
     """The audit trail, newest first: every change, sign-up, join and support visit, with who did it."""
     uow, org = _s(auth)
-    offset = offset_of(cursor)
+    offset = offset_of(f.cursor)
     filters = {"actor": f.actor_user_id, "kind": f.actor_kind, "action": f.action,
                "since": f.since, "until": f.until}  # fmt: skip
-    rows = admin_repo.audit_events(uow.session, org, filters=filters, limit=limit, offset=offset)
-    return _sql_page(w.AuditEventList, rows, offset, limit)
+    rows = admin_repo.audit_events(uow.session, org, filters=filters, limit=f.limit, offset=offset)
+    return _sql_page(w.AuditEventList, rows, offset, f.limit)
 
 
 @routes.get(A + "/audit/changes")
@@ -902,8 +898,6 @@ def list_permission_changes(
 def get_access_review(
     auth: Annotated[Authorized, require("org.audit.read")],
     f: Annotated[w.ReviewFilter, Query()],
-    limit: Limit = 100,
-    cursor: Cursor = None,
 ) -> w.AccessReview:
     """Who can do what where: every live role grant, delegation and tier, external and expiring first.
     Filter by person, by key ("who can certify IPCs?") or by project."""
@@ -917,7 +911,7 @@ def get_access_review(
         else:
             project = uow.project(project_id)
     rows = access_review(uow, user=f.user_id, key=f.key, project=project)
-    return _page(w.AccessReview, rows, offset_of(cursor), limit)
+    return _page(w.AccessReview, rows, offset_of(f.cursor), f.limit)
 
 
 # ---- seams: SSO, plan, billing --------------------------------------------------------------------

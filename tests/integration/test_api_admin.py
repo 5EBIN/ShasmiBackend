@@ -386,3 +386,22 @@ def test_project_admin_sees_only_roles_they_may_give(world: World, app: FastAPI)
     assert qty["id"] in {r["id"] for r in roles}
     assert pa.get(f"/projects/{p2}/grantable-roles").status_code == 404
     assert Api(app, world, "est").get(f"/projects/{p1}/grantable-roles").status_code == 404
+
+
+def test_filtered_lists_take_limit_and_cursor(world: World, app: FastAPI) -> None:
+    """The spec gives these lists `limit` and `cursor` beside their filters; the web app sends both (found by
+    the S8 browser suite: the filter model refused them as extra inputs, so the screens never loaded)."""
+    _org(world)
+    owner = Api(app, world, "owner", "aal2")
+    _give(owner, world.users["est"], _role(owner, "VIEW", "project.read")["id"])
+    for path, kw in (
+        ("/admin/assignments", {"include_revoked": "false"}),
+        ("/admin/audit/events", {"actor_kind": "USER"}),
+        ("/admin/access-review", {"key": "project.read"}),
+    ):
+        first = _ok(owner.get(path, limit=1, **kw))
+        assert len(first["items"]) == 1, path
+        if first.get("next_cursor"):
+            _ok(owner.get(path, limit=1, cursor=first["next_cursor"], **kw))
+        assert owner.get(path, limit=0, **kw).status_code == 422, path  # bounds still hold
+        assert owner.get(path, nope="1", **kw).status_code == 422, path  # unknown inputs still refused
