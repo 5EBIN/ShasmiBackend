@@ -229,6 +229,7 @@ class LevelRow(StrictModel):
     """One BOQ item (or alternate) across every bidder, with our own rate beside them."""
 
     boq_item_id: UUID | None = None
+    resource_id: UUID | None = None
     alternate_id: UUID | None = None
     ref: str | None = None
     description: str
@@ -247,6 +248,7 @@ class Leveling(StrictModel):
     totals: dict[str, Amount]
     plug_totals: dict[str, Amount]
     qualification_totals: dict[str, Amount]
+    missing: dict[str, int] = Field(default_factory=dict)  # rows each bidder neither priced nor had plugged
 
 
 class SoftAward(StrictModel):
@@ -266,6 +268,8 @@ class AwardCreate(StrictModel):
     item_ids: Annotated[list[UUID], Field(max_length=5000)] = Field(default_factory=list)
     alternate_ids: Annotated[list[UUID], Field(max_length=50)] = Field(default_factory=list)
     push_rates: bool = True
+    self_approve: bool = False  # the recommender awarding: only in an org in SELF_APPROVE mode, with a reason
+    reason: Annotated[str, Field(min_length=1, max_length=2000)] | None = None
 
 
 class Award(StrictModel):

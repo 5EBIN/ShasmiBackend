@@ -858,6 +858,24 @@
             "format": "uuid",
             "title": "Quote Id",
             "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "self_approve": {
+            "default": false,
+            "title": "Self Approve",
+            "type": "boolean"
           }
         },
         "required": [
@@ -5523,6 +5541,18 @@
             ],
             "title": "Ref"
           },
+          "resource_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource Id"
+          },
           "unit": {
             "anyOf": [
               {
@@ -5556,6 +5586,13 @@
               }
             ],
             "title": "Currency"
+          },
+          "missing": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Missing",
+            "type": "object"
           },
           "package_id": {
             "format": "uuid",
@@ -29582,8 +29619,7 @@
         "summary": "List Commitments",
         "tags": [
           "procurement"
-        ],
-        "x-shasmi-stub": "T2"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/commitments/{commitment_id}": {
@@ -29688,8 +29724,7 @@
         "summary": "Get Commitment",
         "tags": [
           "procurement"
-        ],
-        "x-shasmi-stub": "T2"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/commitments/{commitment_id}/certificates": {
@@ -40393,25 +40428,12 @@
         "summary": "List Packages",
         "tags": [
           "procurement"
-        ],
-        "x-shasmi-stub": "T2"
+        ]
       },
       "post": {
         "description": "Make a subcontract or material package from BOQ items.",
         "operationId": "procurement_create_package",
         "parameters": [
-          {
-            "description": "The organisation (every org route checks membership)",
-            "in": "path",
-            "name": "org_id",
-            "required": true,
-            "schema": {
-              "description": "The organisation (every org route checks membership)",
-              "format": "uuid",
-              "title": "Org Id",
-              "type": "string"
-            }
-          },
           {
             "description": "The project",
             "in": "path",
@@ -40421,6 +40443,18 @@
               "description": "The project",
               "format": "uuid",
               "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
               "type": "string"
             }
           },
@@ -40508,8 +40542,7 @@
         "summary": "Create Package",
         "tags": [
           "procurement"
-        ],
-        "x-shasmi-stub": "T2"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/packages/{package_id}": {
@@ -40614,13 +40647,24 @@
         "summary": "Get Package",
         "tags": [
           "procurement"
-        ],
-        "x-shasmi-stub": "T2"
+        ]
       },
       "patch": {
         "description": "Change a package's name, currency, due date or status.",
         "operationId": "procurement_patch_package",
         "parameters": [
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
           {
             "in": "path",
             "name": "package_id",
@@ -40640,18 +40684,6 @@
               "description": "The organisation (every org route checks membership)",
               "format": "uuid",
               "title": "Org Id",
-              "type": "string"
-            }
-          },
-          {
-            "description": "The project",
-            "in": "path",
-            "name": "project_id",
-            "required": true,
-            "schema": {
-              "description": "The project",
-              "format": "uuid",
-              "title": "Project Id",
               "type": "string"
             }
           },
@@ -40834,8 +40866,7 @@
         "summary": "Patch Package",
         "tags": [
           "procurement"
-        ],
-        "x-shasmi-stub": "T2"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/packages/{package_id}/alternates": {
@@ -40843,6 +40874,18 @@
         "description": "Add an alternate beside the base bid.",
         "operationId": "procurement_create_alternate",
         "parameters": [
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
           {
             "in": "path",
             "name": "package_id",
@@ -40862,18 +40905,6 @@
               "description": "The organisation (every org route checks membership)",
               "format": "uuid",
               "title": "Org Id",
-              "type": "string"
-            }
-          },
-          {
-            "description": "The project",
-            "in": "path",
-            "name": "project_id",
-            "required": true,
-            "schema": {
-              "description": "The project",
-              "format": "uuid",
-              "title": "Project Id",
               "type": "string"
             }
           },
@@ -40961,8 +40992,7 @@
         "summary": "Create Alternate",
         "tags": [
           "procurement"
-        ],
-        "x-shasmi-stub": "T2"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/packages/{package_id}/award": {
@@ -40970,6 +41000,18 @@
         "description": "Award to a quote: make the subcontract or purchase order and push the rates into the BOQ.",
         "operationId": "procurement_award_package",
         "parameters": [
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
           {
             "in": "path",
             "name": "package_id",
@@ -40989,18 +41031,6 @@
               "description": "The organisation (every org route checks membership)",
               "format": "uuid",
               "title": "Org Id",
-              "type": "string"
-            }
-          },
-          {
-            "description": "The project",
-            "in": "path",
-            "name": "project_id",
-            "required": true,
-            "schema": {
-              "description": "The project",
-              "format": "uuid",
-              "title": "Project Id",
               "type": "string"
             }
           },
@@ -41088,8 +41118,7 @@
         "summary": "Award Package",
         "tags": [
           "procurement"
-        ],
-        "x-shasmi-stub": "T2"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/packages/{package_id}/bids": {
@@ -41352,6 +41381,18 @@
         "operationId": "procurement_set_package_items",
         "parameters": [
           {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
             "in": "path",
             "name": "package_id",
             "required": true,
@@ -41370,18 +41411,6 @@
               "description": "The organisation (every org route checks membership)",
               "format": "uuid",
               "title": "Org Id",
-              "type": "string"
-            }
-          },
-          {
-            "description": "The project",
-            "in": "path",
-            "name": "project_id",
-            "required": true,
-            "schema": {
-              "description": "The project",
-              "format": "uuid",
-              "title": "Project Id",
               "type": "string"
             }
           },
@@ -41564,8 +41593,7 @@
         "summary": "Set Package Items",
         "tags": [
           "procurement"
-        ],
-        "x-shasmi-stub": "T2"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/packages/{package_id}/leveling": {
@@ -41670,8 +41698,7 @@
         "summary": "Get Leveling",
         "tags": [
           "procurement"
-        ],
-        "x-shasmi-stub": "T2"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/packages/{package_id}/quotes": {
@@ -41806,13 +41833,24 @@
         "summary": "List Quotes",
         "tags": [
           "procurement"
-        ],
-        "x-shasmi-stub": "T2"
+        ]
       },
       "post": {
         "description": "Enter a quote from a directory vendor (lines, inclusions, exclusions, qualifications).",
         "operationId": "procurement_create_quote",
         "parameters": [
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
           {
             "in": "path",
             "name": "package_id",
@@ -41832,18 +41870,6 @@
               "description": "The organisation (every org route checks membership)",
               "format": "uuid",
               "title": "Org Id",
-              "type": "string"
-            }
-          },
-          {
-            "description": "The project",
-            "in": "path",
-            "name": "project_id",
-            "required": true,
-            "schema": {
-              "description": "The project",
-              "format": "uuid",
-              "title": "Project Id",
               "type": "string"
             }
           },
@@ -41931,8 +41957,7 @@
         "summary": "Create Quote",
         "tags": [
           "procurement"
-        ],
-        "x-shasmi-stub": "T2"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/packages/{package_id}/soft-award": {
@@ -41940,6 +41965,18 @@
         "description": "Recommend a bidder (soft award) before the final award.",
         "operationId": "procurement_soft_award",
         "parameters": [
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
           {
             "in": "path",
             "name": "package_id",
@@ -41959,18 +41996,6 @@
               "description": "The organisation (every org route checks membership)",
               "format": "uuid",
               "title": "Org Id",
-              "type": "string"
-            }
-          },
-          {
-            "description": "The project",
-            "in": "path",
-            "name": "project_id",
-            "required": true,
-            "schema": {
-              "description": "The project",
-              "format": "uuid",
-              "title": "Project Id",
               "type": "string"
             }
           },
@@ -42058,8 +42083,7 @@
         "summary": "Soft Award",
         "tags": [
           "procurement"
-        ],
-        "x-shasmi-stub": "T2"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/price-codes": {
@@ -43261,13 +43285,24 @@
         "summary": "Get Quote",
         "tags": [
           "procurement"
-        ],
-        "x-shasmi-stub": "T2"
+        ]
       },
       "patch": {
         "description": "Normalise a quote (currency rate, discount) or reject it.",
         "operationId": "procurement_patch_quote",
         "parameters": [
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
           {
             "in": "path",
             "name": "quote_id",
@@ -43287,18 +43322,6 @@
               "description": "The organisation (every org route checks membership)",
               "format": "uuid",
               "title": "Org Id",
-              "type": "string"
-            }
-          },
-          {
-            "description": "The project",
-            "in": "path",
-            "name": "project_id",
-            "required": true,
-            "schema": {
-              "description": "The project",
-              "format": "uuid",
-              "title": "Project Id",
               "type": "string"
             }
           },
@@ -43481,8 +43504,7 @@
         "summary": "Patch Quote",
         "tags": [
           "procurement"
-        ],
-        "x-shasmi-stub": "T2"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/quotes/{quote_id}/lines/{line_id}": {
@@ -43713,8 +43735,7 @@
         "summary": "Patch Quote Line",
         "tags": [
           "procurement"
-        ],
-        "x-shasmi-stub": "T2"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/rate-analyses": {
@@ -49510,8 +49531,7 @@
         "summary": "List Vendors",
         "tags": [
           "procurement"
-        ],
-        "x-shasmi-stub": "T2"
+        ]
       },
       "post": {
         "description": "Add a subcontractor or supplier to the directory.",
@@ -49613,8 +49633,7 @@
         "summary": "Create Vendor",
         "tags": [
           "procurement"
-        ],
-        "x-shasmi-stub": "T2"
+        ]
       }
     },
     "/v1/orgs/{org_id}/vendors/{vendor_id}": {
@@ -49707,8 +49726,7 @@
         "summary": "Get Vendor",
         "tags": [
           "procurement"
-        ],
-        "x-shasmi-stub": "T2"
+        ]
       },
       "patch": {
         "description": "Change a directory entry, or mark it inactive.",
@@ -49915,8 +49933,7 @@
         "summary": "Patch Vendor",
         "tags": [
           "procurement"
-        ],
-        "x-shasmi-stub": "T2"
+        ]
       }
     },
     "/v1/session": {
