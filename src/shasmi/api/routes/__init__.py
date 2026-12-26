@@ -8,13 +8,20 @@ from shasmi.api.routes import (
     admin,
     approvals,
     boq,
+    cashflow,
+    depth,
+    estimates,
     library,
+    post_contract,
+    procurement,
     projects,
     ra,
     reports,
     session,
+    settings,
     suggestions,
     sync,
+    takeoff,
 )
 
 __all__ = ["include_routes"]
@@ -27,5 +34,7 @@ def include_routes(app: FastAPI) -> None:
         ra.routes, reports.routes,
         approvals.routes, admin.me, admin.routes, admin.projects,
         sync.projects, sync.routes, suggestions.projects, suggestions.routes,
+        estimates.routes, procurement.routes, procurement.org_routes, post_contract.routes, settings.routes,
+        takeoff.routes, cashflow.routes, depth.routes, depth.org_routes,
     ):  # fmt: skip
         app.include_router(r)

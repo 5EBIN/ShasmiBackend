@@ -36,7 +36,17 @@ from shasmi.platform.uow import UnitOfWork
 __all__ = ["NODE_FIELDS", "PLANNED_COMMANDS", "node_body", "node_scope", "register"]
 
 # Planned in Sprint 2 S0 (routes answered 501); S1 built boq.recalc.request (shasmi.modules.boq.recalc).
-PLANNED_COMMANDS: tuple[str, ...] = ()
+PLANNED_COMMANDS: tuple[str, ...] = (
+    "price_code.create",
+    "price_code.update",
+    "price_code.delete",
+    "price_code.assign",
+    "print_layout.set",
+    "crew.create",
+    "crew.update",
+    "costcode.links.set",
+    "costcode.create",
+)  # Sprint 3 T0: track T10 (boq.depth)
 
 NODE_FIELDS = NET_COST_FIELDS | {
     "plug_rate": "NET_COST",

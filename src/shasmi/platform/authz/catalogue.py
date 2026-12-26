@@ -67,6 +67,16 @@ PERMISSIONS = {  # plain assignment: the RBAC gate reads it with ast
     "finance.read": Perm(scope="PROJECT", tier="HIGH", external_ok=False, module="post_contract"),
     "payment.record": Perm(scope="PROJECT", tier="HIGH", external_ok=False, module="post_contract"),
     "tender.docs.issue": Perm(scope="PROJECT", tier="HIGH", external_ok=False, module="procurement"),
+    # 0022: Sprint 3 contracts v3 (bid leveling, contract and IPC, takeoff, cash flow, cost codes).
+    "procurement.edit": Perm(scope="PROJECT", tier="LOW", external_ok=False, module="procurement"),
+    "vendor.manage": Perm(scope="ORG", tier="LOW", external_ok=False, module="procurement"),
+    "contract.edit": Perm(scope="PROJECT", tier="HIGH", external_ok=False, module="post_contract"),
+    "contract.lock": Perm(scope="PROJECT", tier="CRITICAL", external_ok=False, module="post_contract"),
+    "measurement.record": Perm(scope="PROJECT", tier="LOW", external_ok=False, module="post_contract"),
+    "claim.manage": Perm(scope="PROJECT", tier="HIGH", external_ok=False, module="post_contract"),
+    "takeoff.edit": Perm(scope="PROJECT", tier="LOW", external_ok=False, module="takeoff"),
+    "cashflow.edit": Perm(scope="PROJECT", tier="HIGH", external_ok=False, module="schedule"),
+    "costcode.manage": Perm(scope="ORG", tier="LOW", external_ok=False, module="boq"),
 }
 
 # Approval keys: whoever holds one is on the MFA floor (platform/authz/mfa.py).

@@ -34,7 +34,10 @@ from shasmi.platform.uow import UnitOfWork
 __all__ = ["PLANNED_COMMANDS", "RESOURCE_FIELDS", "recipe_body", "register", "resource_body"]
 
 # Planned in Sprint 2 S0: S2 built and registered them (promotions, template), so none is left.
-PLANNED_COMMANDS: tuple[str, ...] = ()
+PLANNED_COMMANDS: tuple[str, ...] = (
+    "library.version.publish",
+    "library.price_book.create",
+)  # Sprint 3 T0: track T10 (library.versions)
 
 RESOURCE_FIELDS = NET_COST_FIELDS | {"base_rate": "NET_COST"}
 
