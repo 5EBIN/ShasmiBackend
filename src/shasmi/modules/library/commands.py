@@ -10,7 +10,7 @@ from __future__ import annotations
 from typing import Any
 from uuid import UUID
 
-from shasmi.adapters.db import resource_repo
+from shasmi.adapters.db import depth_repo, resource_repo
 from shasmi.core.problems import ProblemType, ShasmiError
 from shasmi.modules import _kit
 from shasmi.modules._kit import Change
@@ -34,10 +34,7 @@ from shasmi.platform.uow import UnitOfWork
 __all__ = ["PLANNED_COMMANDS", "RESOURCE_FIELDS", "recipe_body", "register", "resource_body"]
 
 # Planned in Sprint 2 S0: S2 built and registered them (promotions, template), so none is left.
-PLANNED_COMMANDS: tuple[str, ...] = (
-    "library.version.publish",
-    "library.price_book.create",
-)  # Sprint 3 T0: track T10 (library.versions)
+PLANNED_COMMANDS: tuple[str, ...] = ()  # Sprint 3 T10 built library.versions (publish, price books)
 
 RESOURCE_FIELDS = NET_COST_FIELDS | {"base_rate": "NET_COST"}
 
@@ -72,6 +69,8 @@ def _resource(
     )
     if row is None:
         raise ShasmiError(ProblemType.NOT_FOUND, "Not found")
+    if depth_repo.is_crew_resource(uow.session, uow.caller.org_id, row["id"]):
+        raise ShasmiError(ProblemType.VALIDATION, "This resource is a crew", "change it on the crew (T10)")
     return project, row
 
 

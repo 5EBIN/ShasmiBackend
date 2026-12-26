@@ -9,7 +9,7 @@ tests/engine/test_engine_perf.py); the ripple can replace it later without chang
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from typing import Any
 from uuid import UUID
@@ -119,9 +119,10 @@ def _item(
     n: Mapping[str, Any],
     splits: Mapping[UUID, dict[Category, Decimal]],
     ws: Mapping[UUID, list[WorksheetLine]],
+    codes: Mapping[UUID, Decimal],
 ) -> Item:
     basis = n["rate_override_basis"]
-    return Item(
+    item = Item(
         item_id=str(n["id"]),
         parent_id=str(n["parent_id"]),
         qty=n["qty"],
@@ -139,6 +140,11 @@ def _item(
         addition_pct=n["addition_pct"],
         omitted=n["status"] == "OMITTED",
     )
+    code_rate = codes.get(n["id"])
+    if code_rate is None:
+        return item
+    # An item on a price code (T10) is priced at the code's rate, like a typed plug rate in its own category.
+    return replace(item, mode=PricingMode.PLUG, plug_rate=code_rate, lines=())
 
 
 def _estimate(project: Mapping[str, Any], rows: estimate_repo.EstimateRows) -> Estimate:
@@ -146,11 +152,12 @@ def _estimate(project: Mapping[str, Any], rows: estimate_repo.EstimateRows) -> E
     for sp in rows.split_plugs:
         splits.setdefault(sp["boq_item_id"], {})[Category(sp["category"])] = sp["rate"]
     ws = _worksheets(rows)
+    codes = {pc["node_id"]: pc["rate"] for pc in rows.price_codes}
     nodes: dict[str, Node] = {}
     items: dict[str, Item] = {}
     for n in rows.nodes:
         if n["node_type"] == "ITEM":
-            items[str(n["id"])] = _item(n, splits, ws)
+            items[str(n["id"])] = _item(n, splits, ws, codes)
         else:
             parent = str(n["parent_id"]) if n["parent_id"] else None
             nodes[str(n["id"])] = Node(str(n["id"]), NodeType(n["node_type"]), parent)

@@ -146,9 +146,12 @@ def test_exports_and_prints_reconcile_with_the_app(world: World, app: FastAPI, w
         [c.value for c in r]
         for r in load_workbook(io.BytesIO(_file(b, res).content)).active.iter_rows(min_row=4)
     ]
-    codes = [r[0] for r in rs[:-1]]
+    total_at = next(i for i, r in enumerate(rs) if r[1] == "Total net resource cost")
+    codes = [r[0] for r in rs[:total_at]]
     assert codes == ["L1001", "M1002"]
-    assert Decimal(str(rs[-1][5])) == sum(Decimal(str(r[5])) for r in rs[:-1])
+    assert Decimal(str(rs[total_at][5])) == sum(Decimal(str(r[5])) for r in rs[:total_at])
+    # T10: then the hour totals of the build-ups (L1001 is labour in hours: 7.25 x 2.5 x 1.05)
+    assert [(r[1], Decimal(str(r[3]))) for r in rs[total_at + 1 :]] == [("Labour hours", Decimal("19.03125"))]
 
 
 def test_redaction_requester_only_and_stale_prices(world: World, app: FastAPI, work: Any) -> None:

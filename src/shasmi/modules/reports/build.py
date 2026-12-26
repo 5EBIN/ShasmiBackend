@@ -17,11 +17,13 @@ from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
-from shasmi.adapters.db import boq_repo, estimate_repo, report_repo
+from shasmi.adapters.db import boq_repo, depth_repo, estimate_repo, report_repo
 from shasmi.core.money import Kind, RoundingMode
 from shasmi.core.problems import ProblemType, ShasmiError
 from shasmi.engine import Flag, ItemResult, LineType, RoundingPolicy, Workbook
+from shasmi.modules.boq.hours import hours_of
 from shasmi.modules.boq.pricing import estimate_of, policy_of
+from shasmi.modules.reports.paging import Layout, Printed, paginate
 from shasmi.platform.uow import UnitOfWork
 from shasmi.ports.documents import Column, Report, Row
 
@@ -131,6 +133,8 @@ class _Builder:
         self.lines = {str(w["id"]): w for w in self.rows_in.worksheet_lines}
         self._names: dict[str, tuple[str, str]] | None = None
         self.out: list[Row] = []
+        self.origin: dict[int, Any] = {}  # printed row -> the BOQ node it shows (page breaks, T10)
+        self.spans: list[tuple[int, int | None]] = []  # per printed bill: its first row and its total row
 
     def _subtrees(self) -> set[Any]:
         under: set[Any] = set()
@@ -200,7 +204,11 @@ class _Builder:
     def _bills(self, priced: bool) -> tuple[list[Column], int | None]:
         cols = self._bill_columns(priced)
         width = len(cols)
-        tops = [self._node(b, 0, priced, width) for b in self.bills]
+        tops = []
+        for b in self.bills:
+            start = len(self.out)
+            tops.append(self._node(b, 0, priced, width))
+            self.spans.append((start, tops[-1]))
         if priced:
             self._grand("Total carried to tender summary", [t for t in tops if t is not None], width, 5)
         return cols, 5 if priced else None
@@ -209,6 +217,7 @@ class _Builder:
         """Print a node; returns the row index its parent adds up (an item row or a total row)."""
         key, kind = str(n["id"]), n["node_type"]
         text = [n["ref_code"], n["description"]]
+        self.origin[len(self.out)] = n["id"]
         if kind == "NOTE":
             self._add(Row("NOTE", (*text, *([None] * (width - 2))), depth))
             return None
@@ -341,6 +350,11 @@ class _Builder:
         total = sum((p.extend(p.cache(Kind.QTY, q), self.wb.rates[c].rate) for c, q in qty.items()), _ZERO)
         cells_t = (None, "Total net resource cost", None, None, None, f.amt(total))
         self._add(Row("TOTAL", cells_t, sums=tuple(sums), expected=f.amt(total), grand=True))
+        crews = depth_repo.crew_resources(self.uow.session, self.uow.caller.org_id, self.project["id"])
+        hrs = hours_of(self.wb, self.rows_in, crews, only=frozenset(str(i) for i in wanted))
+        for label, value in (("Labour hours", hrs.labour), ("Plant hours", hrs.plant)):
+            if value:  # T10: hour totals from the build-ups (resources measured in hours)
+                self._add(Row("NOTE", (None, label, "hr", f.qty(value), None, None)))
         return cols, 5
 
 
@@ -359,9 +373,27 @@ def build_report(
     uow: UnitOfWork, project: Mapping[str, Any], sel: Selection, allowed: frozenset[str]
 ) -> Report:
     """The report as printed text, checked against the app's caches and reconciled."""
-    report = _Builder(uow, project, sel, allowed).report()
+    b = _Builder(uow, project, sel, allowed)
+    report = b.report()
+    if sel.report in {"BOQ", "PRICED_BOQ"}:
+        printed = Printed(b.spans, b.origin, b.f.amt, sel.report == "PRICED_BOQ")
+        report = paginate(report, printed, _layout(uow, project))
     reconcile(report, policy_of(project))
     return report
+
+
+def _layout(uow: UnitOfWork, project: Mapping[str, Any]) -> Layout:
+    row = depth_repo.print_layout_get(uow.session, uow.caller.org_id, project["id"])
+    if row is None:
+        return Layout()
+    st = dict(row["settings"])
+    return Layout(
+        page_breaks=frozenset(row["page_breaks"]),
+        page_totals=bool(st.get("page_totals")),
+        collection_pages=bool(st.get("collection_pages")),
+        summary_page=bool(st.get("summary_page")),
+        rows_per_page=st.get("rows_per_page"),
+    )
 
 
 def reconcile(report: Report, policy: RoundingPolicy | None = None) -> None:

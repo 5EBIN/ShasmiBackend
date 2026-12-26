@@ -1,7 +1,8 @@
 """PDF prints (RenderPort) with ReportLab (BSD-3-Clause), pure Python, so it packages for Electron.
 
-A report prints as one table: the column header repeats on every page, numbers are right-aligned as
-the report gives them, descriptions wrap and indent by depth, totals are bold, pages are numbered.
+A report prints as tables (a row can start a new page): the column header repeats on every page,
+numbers are right-aligned as the report gives them, descriptions wrap and indent by depth, totals are
+bold, pages are numbered.
 Cell text is escaped before it reaches ReportLab's paragraph markup, so a description can't inject
 markup, links or images.
 """
@@ -17,9 +18,9 @@ from reportlab.lib import colors
 from reportlab.lib.pagesizes import A3, A4, landscape, portrait
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
-from reportlab.platypus import LongTable, Paragraph, SimpleDocTemplate, Spacer, TableStyle
+from reportlab.platypus import LongTable, PageBreak, Paragraph, SimpleDocTemplate, Spacer, TableStyle
 
-from shasmi.ports.documents import Report
+from shasmi.ports.documents import Report, Row
 
 __all__ = ["PdfRender"]
 
@@ -46,6 +47,47 @@ def _page_number(canvas: Any, doc: Any) -> None:
     canvas.restoreState()
 
 
+def _pages(report: Report) -> list[list[Row]]:
+    """The report's rows split where a row starts a new page."""
+    parts: list[list[Row]] = [[]]
+    for row in report.rows:
+        if row.page_break and parts[-1]:
+            parts.append([])
+        parts[-1].append(row)
+    return parts
+
+
+def _table(report: Report, rows: list[Row], widths: list[float]) -> LongTable:
+    """One table of rows under the repeated column header."""
+    data: list[list[object]] = [[_para(c.title, _BOLD) for c in report.columns]]
+    style: list[Any] = [
+        ("LINEBELOW", (0, 0), (-1, 0), 0.6, colors.black),
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("FONT", (0, 1), (-1, -1), "Helvetica", 8),
+    ]
+    for n, row in enumerate(rows, start=1):
+        strong = row.kind in {"TOTAL", "HEADING"}
+        cells: list[object] = []
+        for i, (col, value) in enumerate(zip(report.columns, row.cells, strict=True)):
+            if col.kind == "TEXT":
+                cells.append(_para(value or "", _BOLD if strong else _BODY, row.depth if i == 1 else 0))
+            else:
+                cells.append(value or "")
+        data.append(cells)
+        if strong:
+            style.append(("FONT", (0, n), (-1, n), "Helvetica-Bold", 8))
+        if row.kind == "TOTAL":
+            style.append(("LINEABOVE", (0, n), (-1, n), 0.4, colors.black))
+        if row.kind == "DETAIL":
+            style.append(("TEXTCOLOR", (0, n), (-1, n), colors.HexColor("#444444")))
+    for i, col in enumerate(report.columns):
+        if col.kind != "TEXT":
+            style.append(("ALIGN", (i, 0), (i, -1), "RIGHT"))
+    table = LongTable(data, colWidths=widths, repeatRows=1)
+    table.setStyle(TableStyle(style))
+    return table
+
+
 class PdfRender:
     """RenderPort. `template` is the layout (NORMAL or ADVANCED); context holds report, paper, orientation."""
 
@@ -63,38 +105,11 @@ class PdfRender:
         usable = size[0] - doc.leftMargin - doc.rightMargin
         shares = sum(c.width for c in report.columns)
         widths = [usable * c.width / shares for c in report.columns]
-        data: list[list[object]] = [[_para(c.title, _BOLD) for c in report.columns]]
-        style: list[Any] = [
-            ("LINEBELOW", (0, 0), (-1, 0), 0.6, colors.black),
-            ("VALIGN", (0, 0), (-1, -1), "TOP"),
-            ("FONT", (0, 1), (-1, -1), "Helvetica", 8),
-        ]
-        for n, row in enumerate(report.rows, start=1):
-            strong = row.kind in {"TOTAL", "HEADING"}
-            cells: list[object] = []
-            for i, (col, value) in enumerate(zip(report.columns, row.cells, strict=True)):
-                if col.kind == "TEXT":
-                    cells.append(_para(value or "", _BOLD if strong else _BODY, row.depth if i == 1 else 0))
-                else:
-                    cells.append(value or "")
-            data.append(cells)
-            if strong:
-                style.append(("FONT", (0, n), (-1, n), "Helvetica-Bold", 8))
-            if row.kind == "TOTAL":
-                style.append(("LINEABOVE", (0, n), (-1, n), 0.4, colors.black))
-            if row.kind == "DETAIL":
-                style.append(("TEXTCOLOR", (0, n), (-1, n), colors.HexColor("#444444")))
-        for i, col in enumerate(report.columns):
-            if col.kind != "TEXT":
-                style.append(("ALIGN", (i, 0), (i, -1), "RIGHT"))
-        table = LongTable(data, colWidths=widths, repeatRows=1)
-        table.setStyle(TableStyle(style))
-        story: list[Any] = [
-            _para(report.title, _TITLE),
-            _para(report.subtitle, _SUB),
-            Spacer(1, 4 * mm),
-            table,
-        ]
+        story: list[Any] = [_para(report.title, _TITLE), _para(report.subtitle, _SUB), Spacer(1, 4 * mm)]
+        for n, part in enumerate(_pages(report)):
+            if n:
+                story.append(PageBreak())  # a page break the bill's layout asked for (T10)
+            story.append(_table(report, part, widths))
         story += [Spacer(1, 3 * mm)] + [_para(note, _SUB) for note in report.notes]
         doc.build(story, onFirstPage=_page_number, onLaterPages=_page_number)
         return out.getvalue()

@@ -41,6 +41,7 @@ class Row:
     sums: tuple[int, ...] = ()
     expected: str | None = None
     grand: bool = False
+    page_break: bool = False  # starts a new printed page (bill pagination, T10)
 
 
 @dataclass(frozen=True, slots=True)

@@ -57,6 +57,11 @@ _MARKUPS = text("""
 SELECT id, scope_node_id, category, kind, value, label, sort_order, compound FROM shasmi.markup_rules
  WHERE org_id = :org AND project_id = :project AND deleted_at IS NULL
 """)
+_PRICE_CODES = text("""
+SELECT i.node_id, p.rate FROM shasmi.price_code_items i
+  JOIN shasmi.price_codes p ON p.id = i.price_code_id AND p.org_id = i.org_id AND p.deleted_at IS NULL
+ WHERE i.org_id = :org AND i.project_id = :project AND i.deleted_at IS NULL
+""")
 _ITEM_CACHE = text("""
 UPDATE shasmi.boq_nodes SET net_unit_rate = :net_rate, gross_unit_rate = :gross_rate, net_total = :net,
        gross_total = :gross, mlps_split = CAST(:split AS jsonb)
@@ -93,6 +98,7 @@ class EstimateRows:
         self.complex_lines = all_rows(s, _COMPLEX, p)
         self.fx = all_rows(s, _FX, p)
         self.markups = all_rows(s, _MARKUPS, p)
+        self.price_codes = all_rows(s, _PRICE_CODES, p)  # items on a price code take its rate (T10)
 
 
 def load_estimate(s: Session, org: UUID, project: UUID) -> EstimateRows:

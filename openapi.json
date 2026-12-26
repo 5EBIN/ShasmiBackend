@@ -24955,8 +24955,7 @@
         "summary": "List Cost Codes",
         "tags": [
           "core_depth"
-        ],
-        "x-shasmi-stub": "T10"
+        ]
       },
       "post": {
         "description": "Add a company cost code (seam).",
@@ -25058,8 +25057,7 @@
         "summary": "Create Cost Code",
         "tags": [
           "core_depth"
-        ],
-        "x-shasmi-stub": "T10"
+        ]
       }
     },
     "/v1/orgs/{org_id}/devices/{device_id}/quarantine": {
@@ -25265,8 +25263,7 @@
         "summary": "List Price Books",
         "tags": [
           "core_depth"
-        ],
-        "x-shasmi-stub": "T10"
+        ]
       },
       "post": {
         "description": "Add a regional price book (seam).",
@@ -25368,8 +25365,7 @@
         "summary": "Create Price Book",
         "tags": [
           "core_depth"
-        ],
-        "x-shasmi-stub": "T10"
+        ]
       }
     },
     "/v1/orgs/{org_id}/library/promotions": {
@@ -26286,8 +26282,7 @@
         "summary": "List Library Versions",
         "tags": [
           "core_depth"
-        ],
-        "x-shasmi-stub": "T10"
+        ]
       },
       "post": {
         "description": "Publish the company library as it is now (seam).",
@@ -26389,8 +26384,7 @@
         "summary": "Publish Library Version",
         "tags": [
           "core_depth"
-        ],
-        "x-shasmi-stub": "T10"
+        ]
       }
     },
     "/v1/orgs/{org_id}/me/capabilities": {
@@ -31292,21 +31286,9 @@
     },
     "/v1/orgs/{org_id}/projects/{project_id}/cost-code-links": {
       "put": {
-        "description": "Replace the cost codes on the project's items and resources (seam).",
+        "description": "Replace the cost codes on the project's items and resources (seam; If-Match \"1\" before the first).",
         "operationId": "core_depth_set_cost_code_links",
         "parameters": [
-          {
-            "description": "The organisation (every org route checks membership)",
-            "in": "path",
-            "name": "org_id",
-            "required": true,
-            "schema": {
-              "description": "The organisation (every org route checks membership)",
-              "format": "uuid",
-              "title": "Org Id",
-              "type": "string"
-            }
-          },
           {
             "description": "The project",
             "in": "path",
@@ -31316,6 +31298,18 @@
               "description": "The project",
               "format": "uuid",
               "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
               "type": "string"
             }
           },
@@ -31498,8 +31492,7 @@
         "summary": "Set Cost Code Links",
         "tags": [
           "core_depth"
-        ],
-        "x-shasmi-stub": "T10"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/crews": {
@@ -31624,25 +31617,12 @@
         "summary": "List Crews",
         "tags": [
           "core_depth"
-        ],
-        "x-shasmi-stub": "T10"
+        ]
       },
       "post": {
         "description": "Add a crew with its output rate and members.",
         "operationId": "core_depth_create_crew",
         "parameters": [
-          {
-            "description": "The organisation (every org route checks membership)",
-            "in": "path",
-            "name": "org_id",
-            "required": true,
-            "schema": {
-              "description": "The organisation (every org route checks membership)",
-              "format": "uuid",
-              "title": "Org Id",
-              "type": "string"
-            }
-          },
           {
             "description": "The project",
             "in": "path",
@@ -31652,6 +31632,18 @@
               "description": "The project",
               "format": "uuid",
               "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
               "type": "string"
             }
           },
@@ -31739,8 +31731,7 @@
         "summary": "Create Crew",
         "tags": [
           "core_depth"
-        ],
-        "x-shasmi-stub": "T10"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/crews/{crew_id}": {
@@ -31748,6 +31739,18 @@
         "description": "Change a crew; build-ups using it recompute their hours.",
         "operationId": "core_depth_patch_crew",
         "parameters": [
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
           {
             "in": "path",
             "name": "crew_id",
@@ -31767,18 +31770,6 @@
               "description": "The organisation (every org route checks membership)",
               "format": "uuid",
               "title": "Org Id",
-              "type": "string"
-            }
-          },
-          {
-            "description": "The project",
-            "in": "path",
-            "name": "project_id",
-            "required": true,
-            "schema": {
-              "description": "The project",
-              "format": "uuid",
-              "title": "Project Id",
               "type": "string"
             }
           },
@@ -31961,8 +31952,7 @@
         "summary": "Patch Crew",
         "tags": [
           "core_depth"
-        ],
-        "x-shasmi-stub": "T10"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/drawings": {
@@ -33182,7 +33172,7 @@
     },
     "/v1/orgs/{org_id}/projects/{project_id}/hours": {
       "get": {
-        "description": "Labour and plant hours and durations, by item or by resource.",
+        "description": "Labour and plant hours and durations, by item or by resource. Resources measured in days count, and\ncrews per hour give a duration in days, only with `hours_per_day` (the working day's length).",
         "operationId": "core_depth_get_hours",
         "parameters": [
           {
@@ -33221,6 +33211,23 @@
               ],
               "title": "By",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "hours_per_day",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^(1?[0-9]|2[0-4])(\\.[0-9]{1,2})?$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Hours Per Day"
             }
           },
           {
@@ -33316,8 +33323,7 @@
         "summary": "Get Hours",
         "tags": [
           "core_depth"
-        ],
-        "x-shasmi-stub": "T10"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/imports": {
@@ -34877,6 +34883,18 @@
         "operationId": "core_depth_set_item_price_code",
         "parameters": [
           {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
             "in": "path",
             "name": "node_id",
             "required": true,
@@ -34895,18 +34913,6 @@
               "description": "The organisation (every org route checks membership)",
               "format": "uuid",
               "title": "Org Id",
-              "type": "string"
-            }
-          },
-          {
-            "description": "The project",
-            "in": "path",
-            "name": "project_id",
-            "required": true,
-            "schema": {
-              "description": "The project",
-              "format": "uuid",
-              "title": "Project Id",
               "type": "string"
             }
           },
@@ -35089,8 +35095,7 @@
         "summary": "Set Item Price Code",
         "tags": [
           "core_depth"
-        ],
-        "x-shasmi-stub": "T10"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/items/{node_id}/pricing": {
@@ -42179,25 +42184,12 @@
         "summary": "List Price Codes",
         "tags": [
           "core_depth"
-        ],
-        "x-shasmi-stub": "T10"
+        ]
       },
       "post": {
         "description": "Add a stored rate items can take.",
         "operationId": "core_depth_create_price_code",
         "parameters": [
-          {
-            "description": "The organisation (every org route checks membership)",
-            "in": "path",
-            "name": "org_id",
-            "required": true,
-            "schema": {
-              "description": "The organisation (every org route checks membership)",
-              "format": "uuid",
-              "title": "Org Id",
-              "type": "string"
-            }
-          },
           {
             "description": "The project",
             "in": "path",
@@ -42207,6 +42199,18 @@
               "description": "The project",
               "format": "uuid",
               "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
               "type": "string"
             }
           },
@@ -42294,8 +42298,7 @@
         "summary": "Create Price Code",
         "tags": [
           "core_depth"
-        ],
-        "x-shasmi-stub": "T10"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/price-codes/{price_code_id}": {
@@ -42303,6 +42306,18 @@
         "description": "Remove a price code no item uses.",
         "operationId": "core_depth_delete_price_code",
         "parameters": [
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
           {
             "in": "path",
             "name": "price_code_id",
@@ -42322,18 +42337,6 @@
               "description": "The organisation (every org route checks membership)",
               "format": "uuid",
               "title": "Org Id",
-              "type": "string"
-            }
-          },
-          {
-            "description": "The project",
-            "in": "path",
-            "name": "project_id",
-            "required": true,
-            "schema": {
-              "description": "The project",
-              "format": "uuid",
-              "title": "Project Id",
               "type": "string"
             }
           },
@@ -42506,13 +42509,24 @@
         "summary": "Delete Price Code",
         "tags": [
           "core_depth"
-        ],
-        "x-shasmi-stub": "T10"
+        ]
       },
       "patch": {
         "description": "Change a price code; a new rate reprices every item on it.",
         "operationId": "core_depth_patch_price_code",
         "parameters": [
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
           {
             "in": "path",
             "name": "price_code_id",
@@ -42532,18 +42546,6 @@
               "description": "The organisation (every org route checks membership)",
               "format": "uuid",
               "title": "Org Id",
-              "type": "string"
-            }
-          },
-          {
-            "description": "The project",
-            "in": "path",
-            "name": "project_id",
-            "required": true,
-            "schema": {
-              "description": "The project",
-              "format": "uuid",
-              "title": "Project Id",
               "type": "string"
             }
           },
@@ -42726,13 +42728,12 @@
         "summary": "Patch Price Code",
         "tags": [
           "core_depth"
-        ],
-        "x-shasmi-stub": "T10"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/print-layout": {
       "get": {
-        "description": "Bill pagination for prints.",
+        "description": "Bill pagination for prints (the ETag is its version, \"1\" before one is set).",
         "operationId": "core_depth_get_print_layout",
         "parameters": [
           {
@@ -42822,25 +42823,12 @@
         "summary": "Get Print Layout",
         "tags": [
           "core_depth"
-        ],
-        "x-shasmi-stub": "T10"
+        ]
       },
       "put": {
         "description": "Set page breaks, page totals, collection pages and the summary page.",
         "operationId": "core_depth_set_print_layout",
         "parameters": [
-          {
-            "description": "The organisation (every org route checks membership)",
-            "in": "path",
-            "name": "org_id",
-            "required": true,
-            "schema": {
-              "description": "The organisation (every org route checks membership)",
-              "format": "uuid",
-              "title": "Org Id",
-              "type": "string"
-            }
-          },
           {
             "description": "The project",
             "in": "path",
@@ -42850,6 +42838,18 @@
               "description": "The project",
               "format": "uuid",
               "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
               "type": "string"
             }
           },
@@ -43032,8 +43032,7 @@
         "summary": "Set Print Layout",
         "tags": [
           "core_depth"
-        ],
-        "x-shasmi-stub": "T10"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/prints": {

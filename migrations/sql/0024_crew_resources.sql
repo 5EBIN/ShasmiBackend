@@ -1,4 +1,4 @@
--- 0023 (track T10): a crew prices through its own complex resource. Its members are the recipe lines
+-- 0024 (track T10): a crew prices through its own complex resource. Its members are the recipe lines
 -- and per is the crew output, so a worksheet uses a crew like any resource and the engine costs it unchanged.
 SET LOCAL ROLE shasmi_owner;
 SET LOCAL search_path = shasmi, extensions;
