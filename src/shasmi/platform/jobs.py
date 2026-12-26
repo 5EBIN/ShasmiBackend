@@ -13,7 +13,7 @@ import logging
 import threading
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Any
 from uuid import UUID
 
@@ -24,13 +24,17 @@ from shasmi.platform.envelope import ActorKind
 from shasmi.platform.uow import Caller, Runtime, UnitOfWork, transaction
 
 __all__ = [
+    "EventHandler",
     "Job",
     "JobHandler",
+    "OutboxEvent",
     "TransactionalJobQueue",
     "claim",
     "publish_outbox",
+    "relay_outbox",
     "run_claimed",
     "run_due",
+    "run_loop",
     "run_worker",
 ]
 
@@ -162,20 +166,23 @@ def run_due(rt: Runtime, handlers: Mapping[str, JobHandler], limit: int = 100) -
 _log = logging.getLogger("shasmi.worker")
 
 
-def run_worker(
-    rt: Runtime, handlers: Mapping[str, JobHandler], stop: threading.Event, *, idle: float = 2.0,
-    max_backoff: float = 30.0,
-) -> dict[str, int]:  # fmt: skip
-    """The worker process loop: passes of `run_due` until `stop` is set (SIGTERM sets it, so ECS's stop
-    grace period lets the running job finish). Sleeps `idle` seconds when nothing ran; after a database
-    error it backs off exponentially up to `max_backoff` and tries again. Returns the totals."""
+def run_loop(
+    one_pass: Callable[[], Mapping[str, int]],
+    stop: threading.Event,
+    idle: float,
+    max_backoff: float,
+    name: str,
+) -> dict[str, int]:
+    """A process loop (worker, relay): run `one_pass` until `stop` is set (SIGTERM). Sleep `idle` when
+    it did nothing; after an error, back off exponentially up to `max_backoff`, logging the error type
+    only. Returns the totals."""
     totals: dict[str, int] = {}
     delay = idle
     while not stop.is_set():
         try:
-            counts = run_due(rt, handlers)
-        except Exception as exc:  # outage or failover: log the type only, keep the process alive
-            _log.warning("worker pass failed: %s", type(exc).__name__)
+            counts = one_pass()
+        except Exception as exc:  # outage, failover or a failing handler: keep the process alive
+            _log.warning("%s pass failed: %s", name, type(exc).__name__)
             stop.wait(delay)
             delay = min(delay * 2, max_backoff)
             continue
@@ -185,6 +192,52 @@ def run_worker(
         if not counts:
             stop.wait(idle)
     return totals
+
+
+def run_worker(
+    rt: Runtime, handlers: Mapping[str, JobHandler], stop: threading.Event, *, idle: float = 2.0,
+    max_backoff: float = 30.0,
+) -> dict[str, int]:  # fmt: skip
+    """The worker process loop: passes of `run_due` until `stop` is set (SIGTERM sets it, so ECS's stop
+    grace period lets the running job finish). Returns the totals."""
+    return run_loop(lambda: run_due(rt, handlers), stop, idle, max_backoff, "worker")
+
+
+@dataclass(frozen=True, slots=True)
+class OutboxEvent:
+    """One event taken from the outbox. Handlers dedupe on `id`: after a crash it can arrive again."""
+
+    id: UUID
+    org_id: UUID
+    topic: str
+    payload: Mapping[str, Any]
+    created_at: datetime
+
+
+EventHandler = Callable[[OutboxEvent], None]
+
+
+def relay_outbox(rt: Runtime, handlers: Mapping[str, EventHandler], limit: int = 100) -> dict[str, int]:
+    """One relay pass (polling publisher): up to `limit` events, oldest first, one transaction each.
+
+    `rt` must use the worker login. Each event is marked published and handed to its topic's handler in
+    the same transaction, which commits only after the handler returns; if it raises, the mark rolls back,
+    the pass stops (later events wait, so order holds) and the error goes to the caller. Topics without
+    a handler are never taken. Returns {"SENT": n} or {} when nothing was pending.
+    """
+    if not handlers:
+        return {}
+    topics, sent = sorted(handlers), 0
+    while sent < limit:
+        with rt.sessions.begin() as s:
+            rows = command_repo.outbox_take(s, topics, 1, rt.clock.now())
+            if not rows:
+                break
+            r = rows[0]
+            payload = r["payload"] if isinstance(r["payload"], Mapping) else json.loads(r["payload"])
+            handlers[r["topic"]](OutboxEvent(r["id"], r["org_id"], r["topic"], payload, r["created_at"]))
+        sent += 1
+    return {"SENT": sent} if sent else {}
 
 
 class TransactionalJobQueue:

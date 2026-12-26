@@ -55,6 +55,10 @@ _OUTBOX_PENDING = text("""
 SELECT id, org_id, topic, payload FROM shasmi.outbox WHERE org_id = :org AND published_at IS NULL
  ORDER BY created_at, id LIMIT :limit FOR UPDATE SKIP LOCKED
 """)
+_OUTBOX_TAKE = text("""
+SELECT id, org_id, topic, payload, created_at
+  FROM shasmi_priv.outbox_take(CAST(:topics AS text[]), :limit, :at) ORDER BY created_at, id
+""")
 _OUTBOX_DONE = text("UPDATE shasmi.outbox SET published_at = :at WHERE id = ANY(:ids) AND org_id = :org")
 _JOB = text("""
 INSERT INTO shasmi.jobs
@@ -115,6 +119,12 @@ def outbox_insert(s: Session, row: dict[str, Any]) -> None:
 def outbox_pending(s: Session, org: UUID, limit: int) -> list[dict[str, Any]]:
     """Unpublished rows, oldest first, locked so two relays never publish the same row."""
     return all_rows(s, _OUTBOX_PENDING, {"org": org, "limit": limit})
+
+
+def outbox_take(s: Session, topics: list[str], limit: int, at: datetime) -> list[dict[str, Any]]:
+    """Mark the oldest unpublished events of `topics` published and return them, oldest first; only
+    shasmi_worker may call it (migration 0021). The mark rolls back with the caller's transaction."""
+    return all_rows(s, _OUTBOX_TAKE, {"topics": topics, "limit": limit, "at": at})
 
 
 def outbox_mark_published(s: Session, org: UUID, ids: list[UUID], at: datetime) -> None:

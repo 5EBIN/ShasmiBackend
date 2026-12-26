@@ -13,6 +13,7 @@ development and tests run on the local stack from `supabase/config.jsonc`.
 | Email | `SmtpNotify` | any SMTP relay | SES SMTP interface |
 | Secrets | `EnvSecrets` (`NAME` or `NAME_FILE`) | Docker/K8s secret files | ECS task `secrets` from Secrets Manager |
 | Jobs | `jobs` table, `shasmi worker` | same | same (ECS service) |
+| Events | outbox table, `shasmi relay` (one per database) | same | same (ECS service, one task) |
 | Off for now | LLM, embeddings, rerank, SSO, billing limits | | |
 
 ## Variables
@@ -46,5 +47,13 @@ export through the worker into Storage) skip unless the stack is running. The wh
 also runs on the stack's Postgres 17: `PGOPTIONS="-c createrole_self_grant=set,inherit"
 SHASMI_TEST_DSN=postgres:postgres@127.0.0.1:54322/postgres`.
 
-Not built yet: the outbox relay process (it needs a read path on `outbox` for the worker login; see the
-S4 report) and which events send email.
+## Outbox relay
+
+Commands write events to `shasmi.outbox` in their own transaction; `shasmi relay` is the polling
+publisher (https://microservices.io/patterns/data/polling-publisher.html). It takes one event at a time,
+oldest first, through `shasmi_priv.outbox_take` (migration 0021: owned by the NOLOGIN role shasmi_relay,
+EXECUTE for shasmi_worker only), hands it to its topic's handler in `modules/event_registry.py`, and
+commits the "published" mark only after the handler returns. A failing handler rolls the mark back and
+the relay retries with backoff, so later events wait and order holds. Delivery is at least once: handlers
+dedupe on the event id. Topics with no handler are never taken and stay queued. No handlers are
+registered yet; which events send email is still to be decided.

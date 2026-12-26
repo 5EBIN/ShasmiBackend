@@ -1999,6 +1999,18 @@
    "exported": true
   },
   {
+   "id": "py:shasmi.adapters.db.command_repo.outbox_take",
+   "lang": "py",
+   "kind": "function",
+   "name": "outbox_take",
+   "qualname": "shasmi.adapters.db.command_repo.outbox_take",
+   "module": "shasmi.adapters.db.command_repo",
+   "file": "src/shasmi/adapters/db/command_repo.py",
+   "signature": "(s: Session, topics: list[str], limit: int, at: datetime) -> list[dict[str, Any]]",
+   "doc": "Mark the oldest unpublished events of `topics` published and return them, oldest first; only",
+   "exported": false
+  },
+  {
    "id": "py:shasmi.adapters.db.estimate_repo.EstimateRows",
    "lang": "py",
    "kind": "class",
@@ -6488,6 +6500,18 @@
    "exported": false
   },
   {
+   "id": "py:shasmi.cli._loop",
+   "lang": "py",
+   "kind": "function",
+   "name": "_loop",
+   "qualname": "shasmi.cli._loop",
+   "module": "shasmi.cli",
+   "file": "src/shasmi/cli.py",
+   "signature": "(command: str, once: bool, idle: float) -> int",
+   "doc": "",
+   "exported": false
+  },
+  {
    "id": "py:shasmi.cli._serve",
    "lang": "py",
    "kind": "function",
@@ -6496,18 +6520,6 @@
    "module": "shasmi.cli",
    "file": "src/shasmi/cli.py",
    "signature": "(profile: Profile, host: str, port: int) -> None",
-   "doc": "",
-   "exported": false
-  },
-  {
-   "id": "py:shasmi.cli._worker",
-   "lang": "py",
-   "kind": "function",
-   "name": "_worker",
-   "qualname": "shasmi.cli._worker",
-   "module": "shasmi.cli",
-   "file": "src/shasmi/cli.py",
-   "signature": "(once: bool, idle: float) -> int",
    "doc": "",
    "exported": false
   },
@@ -11794,6 +11806,18 @@
    "exported": true
   },
   {
+   "id": "py:shasmi.modules.event_registry.event_handlers",
+   "lang": "py",
+   "kind": "function",
+   "name": "event_handlers",
+   "qualname": "shasmi.modules.event_registry.event_handlers",
+   "module": "shasmi.modules.event_registry",
+   "file": "src/shasmi/modules/event_registry.py",
+   "signature": "(adapters: Any) -> dict[str, EventHandler]",
+   "doc": "One handler per topic, wired to the profile's adapters.",
+   "exported": true
+  },
+  {
    "id": "py:shasmi.modules.facade.Facade",
    "lang": "py",
    "kind": "class",
@@ -15313,6 +15337,18 @@
    "exported": true
   },
   {
+   "id": "py:shasmi.platform.jobs.OutboxEvent",
+   "lang": "py",
+   "kind": "class",
+   "name": "OutboxEvent",
+   "qualname": "shasmi.platform.jobs.OutboxEvent",
+   "module": "shasmi.platform.jobs",
+   "file": "src/shasmi/platform/jobs.py",
+   "signature": "",
+   "doc": "One event taken from the outbox. Handlers dedupe on `id`: after a crash it can arrive again.",
+   "exported": true
+  },
+  {
    "id": "py:shasmi.platform.jobs.TransactionalJobQueue",
    "lang": "py",
    "kind": "class",
@@ -15385,6 +15421,18 @@
    "exported": true
   },
   {
+   "id": "py:shasmi.platform.jobs.relay_outbox",
+   "lang": "py",
+   "kind": "function",
+   "name": "relay_outbox",
+   "qualname": "shasmi.platform.jobs.relay_outbox",
+   "module": "shasmi.platform.jobs",
+   "file": "src/shasmi/platform/jobs.py",
+   "signature": "(rt: Runtime, handlers: Mapping[str, EventHandler], limit: int=100) -> dict[str, int]",
+   "doc": "One relay pass (polling publisher): up to `limit` events, oldest first, one transaction each.",
+   "exported": true
+  },
+  {
    "id": "py:shasmi.platform.jobs.run_claimed",
    "lang": "py",
    "kind": "function",
@@ -15406,6 +15454,18 @@
    "file": "src/shasmi/platform/jobs.py",
    "signature": "(rt: Runtime, handlers: Mapping[str, JobHandler], limit: int=100) -> dict[str, int]",
    "doc": "One worker pass. `rt` must use the worker login (a member of shasmi_worker).",
+   "exported": true
+  },
+  {
+   "id": "py:shasmi.platform.jobs.run_loop",
+   "lang": "py",
+   "kind": "function",
+   "name": "run_loop",
+   "qualname": "shasmi.platform.jobs.run_loop",
+   "module": "shasmi.platform.jobs",
+   "file": "src/shasmi/platform/jobs.py",
+   "signature": "(one_pass: Callable[[], Mapping[str, int]], stop: threading.Event, idle: float, max_backoff: float, name: str) -> dict[str, int]",
+   "doc": "A process loop (worker, relay): run `one_pass` until `stop` is set (SIGTERM). Sleep `idle` when",
    "exported": true
   },
   {

@@ -12,11 +12,13 @@ DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='shasmi_provisioner') THEN CREATE ROLE shasmi_provisioner NOLOGIN NOBYPASSRLS; END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='shasmi_worker')      THEN CREATE ROLE shasmi_worker NOLOGIN NOBYPASSRLS; END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='shasmi_purger')      THEN CREATE ROLE shasmi_purger NOLOGIN NOBYPASSRLS; END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='shasmi_relay')       THEN CREATE ROLE shasmi_relay NOLOGIN NOBYPASSRLS; END IF;
 END $$;
 GRANT shasmi_app TO shasmi_worker, shasmi_purger;
 ALTER ROLE shasmi_worker SET statement_timeout = '10min';
 ALTER ROLE shasmi_worker SET idle_in_transaction_session_timeout = '60s';
 GRANT shasmi_app TO shasmi_provisioner;
+GRANT shasmi_app TO shasmi_relay;  -- owns shasmi_priv.outbox_take (migration 0021)
 ALTER ROLE shasmi_app SET statement_timeout = '15s';
 ALTER ROLE shasmi_app SET idle_in_transaction_session_timeout = '30s';
 ALTER ROLE shasmi_app SET lock_timeout = '5s';

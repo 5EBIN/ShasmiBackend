@@ -252,3 +252,15 @@ def test_cloud_is_never_built_on_fakes() -> None:
     from starlette.testclient import TestClient  # noqa: PLC0415
 
     assert TestClient(create_app()).get("/health").json()["adapters"] == "fakes"
+
+
+def test_relay_with_no_handlers_takes_nothing_and_the_cli_has_both_loops() -> None:
+    assert jobs.relay_outbox(None, {}) == {}  # type: ignore[arg-type]  # never touches the database
+    from shasmi.cli import main  # noqa: PLC0415
+    from shasmi.modules.event_registry import event_handlers  # noqa: PLC0415
+
+    assert event_handlers(None) == {}
+    for command in ("worker", "relay"):
+        with pytest.raises(SystemExit) as e:
+            main([command, "--help"])
+        assert e.value.code == 0
