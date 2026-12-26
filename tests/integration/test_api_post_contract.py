@@ -11,6 +11,7 @@ from uuid import uuid4
 
 import pytest
 from fastapi import FastAPI
+from sqlalchemy import text
 
 from shasmi.modules.job_registry import job_handlers
 from shasmi.platform import jobs
@@ -363,3 +364,14 @@ def test_sums_milestones_print_and_subcontract(
     r = eng.post(f"{base}/{sc.json()['id']}/certify", {})
     assert r.status_code == 200 and r.json()["status"] == "CERTIFIED", r.text
     assert [c["status"] for c in solo.get(base).json()["items"]] == ["CERTIFIED"]
+
+
+def test_payment_ledger_is_insert_only_for_the_app(admin_engine: Any) -> None:
+    with admin_engine.connect() as c:
+        rights = c.execute(
+            text(
+                "SELECT has_table_privilege('shasmi_app', 'shasmi.ledger_events', p) FROM "
+                "unnest(ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE']) AS p"
+            )
+        ).scalars()
+        assert list(rights) == [True, True, False, False, False]
