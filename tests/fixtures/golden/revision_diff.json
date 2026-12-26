@@ -1,0 +1,220 @@
+{
+ "BOQ": {
+  "against_total": "132181.0500",
+  "base_total": "153293.8400",
+  "by_cause": {
+   "ADDED": "20828.7700",
+   "AMOUNT": "0",
+   "OTHER": "0.0000",
+   "QUANTITY": "-873.09",
+   "RATE": "2877.91",
+   "REMOVED": "-1720.8000",
+   "ROUNDING": "0.0000",
+   "STATUS": "0"
+  },
+  "items": [
+   {
+    "change": "ADDED",
+    "effect": "20828.7700",
+    "fields": [],
+    "key": "B2.3",
+    "new_qty": "410.500000",
+    "new_rate": "50.74000000",
+    "scope": "BOQ"
+   },
+   {
+    "change": "REMOVED",
+    "effect": "-1720.8000",
+    "fields": [],
+    "key": "B1.2",
+    "old_qty": "240.000000",
+    "old_rate": "7.17000000",
+    "scope": "BOQ"
+   },
+   {
+    "change": "CHANGED",
+    "effect": "1563.0500",
+    "fields": [
+     "qty",
+     "gross_unit_rate",
+     "gross_total"
+    ],
+    "key": "B1.1",
+    "new_qty": "91.125000",
+    "new_rate": "202.62000000",
+    "old_qty": "86.400000",
+    "old_rate": "195.61000000",
+    "scope": "BOQ"
+   },
+   {
+    "change": "CHANGED",
+    "effect": "985.3300",
+    "fields": [
+     "gross_unit_rate",
+     "gross_total"
+    ],
+    "key": "B2.1.2",
+    "new_qty": "1824.700000",
+    "new_rate": "13.92000000",
+    "old_qty": "1824.700000",
+    "old_rate": "13.38000000",
+    "scope": "BOQ"
+   },
+   {
+    "change": "CHANGED",
+    "effect": "-785.4800",
+    "fields": [
+     "qty",
+     "gross_unit_rate",
+     "gross_total"
+    ],
+    "key": "B2.1.1",
+    "new_qty": "887.600000",
+    "new_rate": "73.76000000",
+    "old_qty": "912.350000",
+    "old_rate": "72.62000000",
+    "scope": "BOQ"
+   },
+   {
+    "change": "CHANGED",
+    "effect": "241.9200",
+    "fields": [
+     "gross_unit_rate",
+     "gross_total"
+    ],
+    "key": "B2.2",
+    "new_qty": "64.000000",
+    "new_rate": "35.16000000",
+    "old_qty": "64.000000",
+    "old_rate": "31.38000000",
+    "scope": "BOQ"
+   }
+  ]
+ },
+ "BUILDUPS": {
+  "against_total": "132181.0500",
+  "base_total": "153293.8400",
+  "by_cause": {
+   "ADDED": "20828.7700",
+   "AMOUNT": "0",
+   "OTHER": "0.0000",
+   "QUANTITY": "-873.09",
+   "RATE": "2877.91",
+   "REMOVED": "-1720.8000",
+   "ROUNDING": "0.0000",
+   "STATUS": "0"
+  },
+  "items": [
+   {
+    "change": "CHANGED",
+    "effect": "834.84",
+    "fields": [
+     "line_amount"
+    ],
+    "key": "B1.1 / M1002",
+    "new_rate": "91.16145000",
+    "old_rate": "86.48437500",
+    "scope": "BUILDUPS"
+   },
+   {
+    "change": "CHANGED",
+    "effect": "651.42",
+    "fields": [
+     "line_amount"
+    ],
+    "key": "B2.1.2 / L1001",
+    "new_rate": "7.81200000",
+    "old_rate": "7.45500000",
+    "scope": "BUILDUPS"
+   },
+   {
+    "change": "CHANGED",
+    "effect": "299.39",
+    "fields": [
+     "line_amount"
+    ],
+    "key": "B2.1.1 / L1001",
+    "new_rate": "17.67000000",
+    "old_rate": "16.86250000",
+    "scope": "BUILDUPS"
+   },
+   {
+    "change": "CHANGED",
+    "effect": "290.39",
+    "fields": [
+     "line_amount"
+    ],
+    "key": "B1.1 / L1001",
+    "new_rate": "33.48000000",
+    "old_rate": "31.95000000",
+    "scope": "BUILDUPS"
+   },
+   {
+    "change": "CHANGED",
+    "effect": "230.66",
+    "fields": [
+     "line_amount"
+    ],
+    "key": "B2.1.2 / M1002",
+    "new_rate": "2.46391200",
+    "old_rate": "2.33750000",
+    "scope": "BUILDUPS"
+   },
+   {
+    "change": "CHANGED",
+    "effect": "87.20",
+    "fields": [
+     "line_amount"
+    ],
+    "key": "B2.1.1 / M1002",
+    "new_rate": "3.95280000",
+    "old_rate": "3.75000000",
+    "scope": "BUILDUPS"
+   }
+  ]
+ },
+ "RESOURCES": {
+  "against_total": "132181.0500",
+  "base_total": "153293.8400",
+  "by_cause": {
+   "ADDED": "20828.7700",
+   "AMOUNT": "0",
+   "OTHER": "0.0000",
+   "QUANTITY": "-873.09",
+   "RATE": "2877.91",
+   "REMOVED": "-1720.8000",
+   "ROUNDING": "0.0000",
+   "STATUS": "0"
+  },
+  "items": [
+   {
+    "change": "CHANGED",
+    "effect": "0.00",
+    "fields": [
+     "base_rate"
+    ],
+    "key": "L1001",
+    "new_qty": "0.000000",
+    "new_rate": "18.60000000",
+    "old_qty": "0.000000",
+    "old_rate": "17.75000000",
+    "scope": "RESOURCES"
+   },
+   {
+    "change": "CHANGED",
+    "effect": "0.00",
+    "fields": [
+     "base_rate"
+    ],
+    "key": "M1002",
+    "new_qty": "0.000000",
+    "new_rate": "329.40000000",
+    "old_qty": "0.000000",
+    "old_rate": "312.50000000",
+    "scope": "RESOURCES"
+   }
+  ]
+ },
+ "addendum_1": "153293.8400",
+ "tender_issue": "132181.0500"
+}
