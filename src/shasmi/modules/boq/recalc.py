@@ -30,7 +30,7 @@ __all__ = ["JOB_HANDLERS", "RECALC", "job_body", "register"]
 
 RECALC = "RECALC"
 PERMISSION = "boq.rate.edit"
-FILE_KINDS = frozenset({"EXPORT", "PRINT"})
+FILE_KINDS = frozenset({"EXPORT", "PRINT", "IPC_PRINT"})
 
 
 def job_body(

@@ -342,6 +342,7 @@ def test_sums_milestones_print_and_subcontract(
     polled = solo.get(f"{p}/jobs/{job.json()['id']}")  # the web polls the job before it downloads
     assert polled.status_code == 200, polled.text
     assert (polled.json()["kind"], polled.json()["status"]) == ("IPC_PRINT", "DONE")
+    assert polled.json()["result"]["download"].endswith(f"/jobs/{job.json()['id']}/file"), polled.json()
     f = solo.client.get(solo.url(f"{p}/jobs/{job.json()['id']}/file"))
     assert f.status_code == 200 and f.content.startswith(b"%PDF"), f.text[:200]
 
