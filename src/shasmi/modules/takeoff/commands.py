@@ -539,6 +539,6 @@ def register(bus: CommandBus) -> None:
     bus.register("takeoff.measurement.update", 1, permission=edit, handler=_update)
     bus.register("takeoff.measurement.delete", 1, permission=edit, handler=_delete)
     bus.register("takeoff.quantities.apply", 1, permission="boq.qty.edit", handler=_apply)
-    bus.register("takeoff.export", 1, permission="project.read", handler=_export)
+    bus.register("takeoff.export", 1, permission="takeoff.read", handler=_export)
     bus.register("takeoff.toolsets.set", 1, permission=edit, handler=_toolsets)
     bus.register("takeoff.model.upload", 1, permission=edit, handler=_model)

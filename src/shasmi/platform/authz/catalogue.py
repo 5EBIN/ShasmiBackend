@@ -75,6 +75,7 @@ PERMISSIONS = {  # plain assignment: the RBAC gate reads it with ast
     "measurement.record": Perm(scope="PROJECT", tier="LOW", external_ok=False, module="post_contract"),
     "claim.manage": Perm(scope="PROJECT", tier="HIGH", external_ok=False, module="post_contract"),
     "takeoff.edit": Perm(scope="PROJECT", tier="LOW", external_ok=False, module="takeoff"),
+    "takeoff.read": Perm(scope="PROJECT", tier="LOW", external_ok=False, module="takeoff"),  # 0027
     "cashflow.edit": Perm(scope="PROJECT", tier="HIGH", external_ok=False, module="schedule"),
     "costcode.manage": Perm(scope="ORG", tier="LOW", external_ok=False, module="boq"),
 }

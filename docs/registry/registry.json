@@ -8981,7 +8981,7 @@
    "qualname": "shasmi.api.routes.takeoff.compare_sheet",
    "module": "shasmi.api.routes.takeoff",
    "file": "src/shasmi/api/routes/takeoff.py",
-   "signature": "(sheet_id: UUID, request: Request, auth: Annotated[Authorized, require('project.read', project=PR)], against: Annotated[UUID | None, Query(description='Defaults to the sheet it supersedes')]=None) -> RevisionCompare",
+   "signature": "(sheet_id: UUID, request: Request, auth: Annotated[Authorized, require(VIEW, project=PR)], against: Annotated[UUID | None, Query(description='Defaults to the sheet it supersedes')]=None) -> RevisionCompare",
    "doc": "The revision overlay: removed and added regions, and measurements re-matched or still unreviewed.",
    "exported": false
   },
@@ -9017,7 +9017,7 @@
    "qualname": "shasmi.api.routes.takeoff.download_export",
    "module": "shasmi.api.routes.takeoff",
    "file": "src/shasmi/api/routes/takeoff.py",
-   "signature": "(job_id: UUID, request: Request, auth: Annotated[Authorized, require('project.read', project=PR)]) -> Response",
+   "signature": "(job_id: UUID, request: Request, auth: Annotated[Authorized, require(VIEW, project=PR)]) -> Response",
    "doc": "Download a finished takeoff export (only its requester can).",
    "exported": false
   },
@@ -9029,7 +9029,7 @@
    "qualname": "shasmi.api.routes.takeoff.export_measurements",
    "module": "shasmi.api.routes.takeoff",
    "file": "src/shasmi/api/routes/takeoff.py",
-   "signature": "(request: Request, caller: Annotated[Caller, require('project.read', project=PR, hold=False)], format: Annotated[Literal['xlsx', 'csv'], Query()]='xlsx') -> JSONResponse",
+   "signature": "(request: Request, caller: Annotated[Caller, require(VIEW, project=PR, hold=False)], format: Annotated[Literal['xlsx', 'csv'], Query()]='xlsx') -> JSONResponse",
    "doc": "Queue an xlsx or CSV export of every measurement.",
    "exported": false
   },
@@ -9041,7 +9041,7 @@
    "qualname": "shasmi.api.routes.takeoff.get_legend",
    "module": "shasmi.api.routes.takeoff",
    "file": "src/shasmi/api/routes/takeoff.py",
-   "signature": "(auth: Annotated[Authorized, require('project.read', project=PR)]) -> Legend",
+   "signature": "(auth: Annotated[Authorized, require(VIEW, project=PR)]) -> Legend",
    "doc": "The live legend: measured totals by BOQ item or label, on current sheets (deductions negative).",
    "exported": false
   },
@@ -9053,7 +9053,7 @@
    "qualname": "shasmi.api.routes.takeoff.get_sheet",
    "module": "shasmi.api.routes.takeoff",
    "file": "src/shasmi/api/routes/takeoff.py",
-   "signature": "(sheet_id: UUID, auth: Annotated[Authorized, require('project.read', project=PR)]) -> JSONResponse",
+   "signature": "(sheet_id: UUID, auth: Annotated[Authorized, require(VIEW, project=PR)]) -> JSONResponse",
    "doc": "One sheet with its viewports. The ETag is its version.",
    "exported": false
   },
@@ -9065,7 +9065,7 @@
    "qualname": "shasmi.api.routes.takeoff.get_sheet_file",
    "module": "shasmi.api.routes.takeoff",
    "file": "src/shasmi/api/routes/takeoff.py",
-   "signature": "(sheet_id: UUID, request: Request, auth: Annotated[Authorized, require('project.read', project=PR)]) -> Response",
+   "signature": "(sheet_id: UUID, request: Request, auth: Annotated[Authorized, require(VIEW, project=PR)]) -> Response",
    "doc": "The PDF the sheet is a page of (page_no says which), for the viewer.",
    "exported": false
   },
@@ -9077,7 +9077,7 @@
    "qualname": "shasmi.api.routes.takeoff.get_takeoff_job",
    "module": "shasmi.api.routes.takeoff",
    "file": "src/shasmi/api/routes/takeoff.py",
-   "signature": "(job_id: UUID, request: Request, auth: Annotated[Authorized, require('project.read', project=PR)]) -> TakeoffJob",
+   "signature": "(job_id: UUID, request: Request, auth: Annotated[Authorized, require(VIEW, project=PR)]) -> TakeoffJob",
    "doc": "One takeoff job of this project; a finished export names its file (only for its requester).",
    "exported": false
   },
@@ -9089,7 +9089,7 @@
    "qualname": "shasmi.api.routes.takeoff.get_tool_sets",
    "module": "shasmi.api.routes.takeoff",
    "file": "src/shasmi/api/routes/takeoff.py",
-   "signature": "(auth: Annotated[Authorized, require('project.read', project=PR)]) -> JSONResponse",
+   "signature": "(auth: Annotated[Authorized, require(VIEW, project=PR)]) -> JSONResponse",
    "doc": "The project's saved measuring tool sets. The ETag is their version (\"1\" before the first save).",
    "exported": false
   },
@@ -9101,7 +9101,7 @@
    "qualname": "shasmi.api.routes.takeoff.list_measurements",
    "module": "shasmi.api.routes.takeoff",
    "file": "src/shasmi/api/routes/takeoff.py",
-   "signature": "(auth: Annotated[Authorized, require('project.read', project=PR)], sheet_id: Annotated[UUID | None, Query()]=None, review_state: Annotated[Literal['CONFIRMED', 'UNREVIEWED', 'REMATCHED'] | None, Query()]=None, limit: Limit=200, cursor: Cursor=None) -> MeasurementList",
+   "signature": "(auth: Annotated[Authorized, require(VIEW, project=PR)], sheet_id: Annotated[UUID | None, Query()]=None, review_state: Annotated[Literal['CONFIRMED', 'UNREVIEWED', 'REMATCHED'] | None, Query()]=None, limit: Limit=200, cursor: Cursor=None) -> MeasurementList",
    "doc": "Measurements, by sheet or review state.",
    "exported": false
   },
@@ -9113,7 +9113,7 @@
    "qualname": "shasmi.api.routes.takeoff.list_models",
    "module": "shasmi.api.routes.takeoff",
    "file": "src/shasmi/api/routes/takeoff.py",
-   "signature": "(auth: Annotated[Authorized, require('project.read', project=PR)], limit: Limit=50, cursor: Cursor=None) -> ModelList",
+   "signature": "(auth: Annotated[Authorized, require(VIEW, project=PR)], limit: Limit=50, cursor: Cursor=None) -> ModelList",
    "doc": "The project's model files (seam).",
    "exported": false
   },
@@ -9125,7 +9125,7 @@
    "qualname": "shasmi.api.routes.takeoff.list_sheets",
    "module": "shasmi.api.routes.takeoff",
    "file": "src/shasmi/api/routes/takeoff.py",
-   "signature": "(auth: Annotated[Authorized, require('project.read', project=PR)], limit: Limit=50, cursor: Cursor=None) -> SheetList",
+   "signature": "(auth: Annotated[Authorized, require(VIEW, project=PR)], limit: Limit=50, cursor: Cursor=None) -> SheetList",
    "doc": "The project's drawing sheets (latest revision of each first).",
    "exported": false
   },
@@ -13629,7 +13629,7 @@
    "module": "shasmi.modules.admin.templates",
    "file": "src/shasmi/modules/admin/templates.py",
    "signature": "(self) -> tuple[str, ...]",
-   "doc": "The template's keys that exist in the catalogue now.",
+   "doc": "The template's keys that exist in the catalogue now, with the takeoff defaults (0027): internal",
    "exported": true
   },
   {

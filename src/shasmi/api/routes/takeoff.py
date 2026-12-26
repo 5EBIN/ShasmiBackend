@@ -69,6 +69,7 @@ SHEET = P + "/sheets/{sheet_id}"
 MEAS = P + "/measurements/{measurement_id}"
 PR = "project_id"
 EDIT = "takeoff.edit"
+VIEW = "takeoff.read"  # internal project roles (0027); external users never see takeoff
 MAX_DRAWING = 100 * 1024 * 1024
 _NS = uuid.UUID("2b0d7c1e-58f4-5a9b-8d3e-7c2a4e9f1b60")
 _UPLOAD: dict[str, Any] = {
@@ -172,7 +173,7 @@ def upload_drawing(
 
 @routes.get(P + "/sheets")
 def list_sheets(
-    auth: Annotated[Authorized, require("project.read", project=PR)], limit: Limit = 50, cursor: Cursor = None
+    auth: Annotated[Authorized, require(VIEW, project=PR)], limit: Limit = 50, cursor: Cursor = None
 ) -> SheetList:
     """The project's drawing sheets (latest revision of each first)."""
     offset = offset_of(cursor)
@@ -181,9 +182,7 @@ def list_sheets(
 
 
 @routes.get(SHEET, response_model=Sheet)
-def get_sheet(
-    sheet_id: UUID, auth: Annotated[Authorized, require("project.read", project=PR)]
-) -> JSONResponse:
+def get_sheet(sheet_id: UUID, auth: Annotated[Authorized, require(VIEW, project=PR)]) -> JSONResponse:
     """One sheet with its viewports. The ETag is its version."""
     body = tc.sheet_body(auth.uow, project_of(auth), sheet_id)
     return JSONResponse(body, headers={"ETag": f'"{body["version"]}"'} | _NO_STORE)
@@ -191,7 +190,7 @@ def get_sheet(
 
 @routes.get(SHEET + "/file", responses=_PDF, response_class=Response)
 def get_sheet_file(
-    sheet_id: UUID, request: Request, auth: Annotated[Authorized, require("project.read", project=PR)]
+    sheet_id: UUID, request: Request, auth: Annotated[Authorized, require(VIEW, project=PR)]
 ) -> Response:
     """The PDF the sheet is a page of (page_no says which), for the viewer."""
     row = _sheet_of(auth, sheet_id)
@@ -238,7 +237,7 @@ def upload_sheet_revision(
 def compare_sheet(
     sheet_id: UUID,
     request: Request,
-    auth: Annotated[Authorized, require("project.read", project=PR)],
+    auth: Annotated[Authorized, require(VIEW, project=PR)],
     against: Annotated[UUID | None, Query(description="Defaults to the sheet it supersedes")] = None,
 ) -> RevisionCompare:
     """The revision overlay: removed and added regions, and measurements re-matched or still unreviewed."""
@@ -286,7 +285,7 @@ def create_measurement(
 
 @routes.get(P + "/measurements")
 def list_measurements(
-    auth: Annotated[Authorized, require("project.read", project=PR)],
+    auth: Annotated[Authorized, require(VIEW, project=PR)],
     sheet_id: Annotated[UUID | None, Query()] = None,
     review_state: Annotated[Literal["CONFIRMED", "UNREVIEWED", "REMATCHED"] | None, Query()] = None,
     limit: Limit = 200,
@@ -340,7 +339,7 @@ def apply_measurements(
 
 
 @routes.get(P + "/takeoff/legend")
-def get_legend(auth: Annotated[Authorized, require("project.read", project=PR)]) -> Legend:
+def get_legend(auth: Annotated[Authorized, require(VIEW, project=PR)]) -> Legend:
     """The live legend: measured totals by BOQ item or label, on current sheets (deductions negative)."""
     uow = auth.uow
     rows = counted_totals(takeoff_repo.markups_counted(uow.session, uow.caller.org_id, project_of(auth)))
@@ -356,7 +355,7 @@ def get_legend(auth: Annotated[Authorized, require("project.read", project=PR)])
 )
 def export_measurements(
     request: Request,
-    caller: Annotated[Caller, require("project.read", project=PR, hold=False)],
+    caller: Annotated[Caller, require(VIEW, project=PR, hold=False)],
     format: Annotated[Literal["xlsx", "csv"], Query()] = "xlsx",
 ) -> JSONResponse:
     """Queue an xlsx or CSV export of every measurement."""
@@ -367,7 +366,7 @@ def export_measurements(
 
 @routes.get(P + "/takeoff/jobs/{job_id}")
 def get_takeoff_job(
-    job_id: UUID, request: Request, auth: Annotated[Authorized, require("project.read", project=PR)]
+    job_id: UUID, request: Request, auth: Annotated[Authorized, require(VIEW, project=PR)]
 ) -> TakeoffJob:
     """One takeoff job of this project; a finished export names its file (only for its requester)."""
     uow, project = auth.uow, project_of(auth)
@@ -387,7 +386,7 @@ def get_takeoff_job(
 
 @routes.get(P + "/takeoff/exports/{job_id}/file", responses=_FILE, response_class=Response)
 def download_export(
-    job_id: UUID, request: Request, auth: Annotated[Authorized, require("project.read", project=PR)]
+    job_id: UUID, request: Request, auth: Annotated[Authorized, require(VIEW, project=PR)]
 ) -> Response:
     """Download a finished takeoff export (only its requester can)."""
     uow = auth.uow
@@ -412,7 +411,7 @@ def _toolsets(uow: UnitOfWork, project: UUID) -> JSONResponse:
 
 
 @routes.get(P + "/takeoff/tool-sets", response_model=ToolSets)
-def get_tool_sets(auth: Annotated[Authorized, require("project.read", project=PR)]) -> JSONResponse:
+def get_tool_sets(auth: Annotated[Authorized, require(VIEW, project=PR)]) -> JSONResponse:
     """The project's saved measuring tool sets. The ETag is their version ("1" before the first save)."""
     return _toolsets(auth.uow, project_of(auth))
 
@@ -450,7 +449,7 @@ def upload_model(
 
 @routes.get(P + "/models")
 def list_models(
-    auth: Annotated[Authorized, require("project.read", project=PR)], limit: Limit = 50, cursor: Cursor = None
+    auth: Annotated[Authorized, require(VIEW, project=PR)], limit: Limit = 50, cursor: Cursor = None
 ) -> ModelList:
     """The project's model files (seam)."""
     uow, offset = auth.uow, offset_of(cursor)

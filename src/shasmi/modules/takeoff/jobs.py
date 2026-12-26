@@ -388,5 +388,5 @@ def handlers(adapters: Any) -> dict[str, JobHandler]:
         "TAKEOFF_SPLIT": JobHandler("takeoff.edit", _split(adapters)),
         "TAKEOFF_REVISE": JobHandler("takeoff.edit", _revise(adapters)),
         "TAKEOFF_APPLY": JobHandler("boq.qty.edit", _apply(adapters)),
-        "TAKEOFF_EXPORT": JobHandler("project.read", _export(adapters)),
+        "TAKEOFF_EXPORT": JobHandler("takeoff.read", _export(adapters)),
     }

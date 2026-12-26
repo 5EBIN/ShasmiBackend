@@ -1035,19 +1035,19 @@ a function. `python3 -I tools/registry/gen_registry.py who-calls <name>` lists c
 | `_toolsets (private)` | src/shasmi/api/routes/takeoff.py | `(uow: UnitOfWork, project: UUID) -> JSONResponse` |  |
 | `_version (private)` | src/shasmi/api/routes/takeoff.py | `(body: Any) -> Any` |  |
 | `apply_measurements (private)` | src/shasmi/api/routes/takeoff.py | `(body: ApplyQuantities, request: Request, caller: Annotated[Caller, require('boq.qty.edit…` | Set the linked BOQ items' quantities from their measurements (queued; poll the job). |
-| `compare_sheet (private)` | src/shasmi/api/routes/takeoff.py | `(sheet_id: UUID, request: Request, auth: Annotated[Authorized, require('project.read', pr…` | The revision overlay: removed and added regions, and measurements re-matched or still unr… |
+| `compare_sheet (private)` | src/shasmi/api/routes/takeoff.py | `(sheet_id: UUID, request: Request, auth: Annotated[Authorized, require(VIEW, project=PR)]…` | The revision overlay: removed and added regions, and measurements re-matched or still unr… |
 | `create_measurement (private)` | src/shasmi/api/routes/takeoff.py | `(sheet_id: UUID, body: MeasurementCreate, request: Request, caller: Annotated[Caller, req…` | Measure on a sheet (count, length, area, volume by depth, wall area, with cutouts). |
 | `delete_measurement (private)` | src/shasmi/api/routes/takeoff.py | `(measurement_id: UUID, request: Request, caller: Annotated[Caller, require(EDIT, project=…` | Remove a measurement. |
-| `download_export (private)` | src/shasmi/api/routes/takeoff.py | `(job_id: UUID, request: Request, auth: Annotated[Authorized, require('project.read', proj…` | Download a finished takeoff export (only its requester can). |
-| `export_measurements (private)` | src/shasmi/api/routes/takeoff.py | `(request: Request, caller: Annotated[Caller, require('project.read', project=PR, hold=Fal…` | Queue an xlsx or CSV export of every measurement. |
-| `get_legend (private)` | src/shasmi/api/routes/takeoff.py | `(auth: Annotated[Authorized, require('project.read', project=PR)]) -> Legend` | The live legend: measured totals by BOQ item or label, on current sheets (deductions nega… |
-| `get_sheet (private)` | src/shasmi/api/routes/takeoff.py | `(sheet_id: UUID, auth: Annotated[Authorized, require('project.read', project=PR)]) -> JSO…` | One sheet with its viewports. The ETag is its version. |
-| `get_sheet_file (private)` | src/shasmi/api/routes/takeoff.py | `(sheet_id: UUID, request: Request, auth: Annotated[Authorized, require('project.read', pr…` | The PDF the sheet is a page of (page_no says which), for the viewer. |
-| `get_takeoff_job (private)` | src/shasmi/api/routes/takeoff.py | `(job_id: UUID, request: Request, auth: Annotated[Authorized, require('project.read', proj…` | One takeoff job of this project; a finished export names its file (only for its requester… |
-| `get_tool_sets (private)` | src/shasmi/api/routes/takeoff.py | `(auth: Annotated[Authorized, require('project.read', project=PR)]) -> JSONResponse` | The project's saved measuring tool sets. The ETag is their version ("1" before the first … |
-| `list_measurements (private)` | src/shasmi/api/routes/takeoff.py | `(auth: Annotated[Authorized, require('project.read', project=PR)], sheet_id: Annotated[UU…` | Measurements, by sheet or review state. |
-| `list_models (private)` | src/shasmi/api/routes/takeoff.py | `(auth: Annotated[Authorized, require('project.read', project=PR)], limit: Limit=50, curso…` | The project's model files (seam). |
-| `list_sheets (private)` | src/shasmi/api/routes/takeoff.py | `(auth: Annotated[Authorized, require('project.read', project=PR)], limit: Limit=50, curso…` | The project's drawing sheets (latest revision of each first). |
+| `download_export (private)` | src/shasmi/api/routes/takeoff.py | `(job_id: UUID, request: Request, auth: Annotated[Authorized, require(VIEW, project=PR)]) …` | Download a finished takeoff export (only its requester can). |
+| `export_measurements (private)` | src/shasmi/api/routes/takeoff.py | `(request: Request, caller: Annotated[Caller, require(VIEW, project=PR, hold=False)], form…` | Queue an xlsx or CSV export of every measurement. |
+| `get_legend (private)` | src/shasmi/api/routes/takeoff.py | `(auth: Annotated[Authorized, require(VIEW, project=PR)]) -> Legend` | The live legend: measured totals by BOQ item or label, on current sheets (deductions nega… |
+| `get_sheet (private)` | src/shasmi/api/routes/takeoff.py | `(sheet_id: UUID, auth: Annotated[Authorized, require(VIEW, project=PR)]) -> JSONResponse` | One sheet with its viewports. The ETag is its version. |
+| `get_sheet_file (private)` | src/shasmi/api/routes/takeoff.py | `(sheet_id: UUID, request: Request, auth: Annotated[Authorized, require(VIEW, project=PR)]…` | The PDF the sheet is a page of (page_no says which), for the viewer. |
+| `get_takeoff_job (private)` | src/shasmi/api/routes/takeoff.py | `(job_id: UUID, request: Request, auth: Annotated[Authorized, require(VIEW, project=PR)]) …` | One takeoff job of this project; a finished export names its file (only for its requester… |
+| `get_tool_sets (private)` | src/shasmi/api/routes/takeoff.py | `(auth: Annotated[Authorized, require(VIEW, project=PR)]) -> JSONResponse` | The project's saved measuring tool sets. The ETag is their version ("1" before the first … |
+| `list_measurements (private)` | src/shasmi/api/routes/takeoff.py | `(auth: Annotated[Authorized, require(VIEW, project=PR)], sheet_id: Annotated[UUID \| None…` | Measurements, by sheet or review state. |
+| `list_models (private)` | src/shasmi/api/routes/takeoff.py | `(auth: Annotated[Authorized, require(VIEW, project=PR)], limit: Limit=50, cursor: Cursor=…` | The project's model files (seam). |
+| `list_sheets (private)` | src/shasmi/api/routes/takeoff.py | `(auth: Annotated[Authorized, require(VIEW, project=PR)], limit: Limit=50, cursor: Cursor=…` | The project's drawing sheets (latest revision of each first). |
 | `patch_measurement (private)` | src/shasmi/api/routes/takeoff.py | `(measurement_id: UUID, request: Request, body: Annotated[MeasurementPatch, Body(media_typ…` | Change, relink or confirm a measurement. |
 | `patch_sheet (private)` | src/shasmi/api/routes/takeoff.py | `(sheet_id: UUID, request: Request, body: Annotated[SheetPatch, Body(media_type=MERGE)], c…` | Renumber a sheet or set its viewports and calibrated scales. |
 | `set_tool_sets (private)` | src/shasmi/api/routes/takeoff.py | `(body: ToolSets, request: Request, caller: Annotated[Caller, require(EDIT, project=PR, ho…` | Replace the project's saved tool sets. |
@@ -1542,7 +1542,7 @@ a function. `python3 -I tools/registry/gen_registry.py who-calls <name>` lists c
 | symbol | file | signature | does |
 |---|---|---|---|
 | `Template` | src/shasmi/modules/admin/templates.py | `` | One role template. |
-| `Template.permissions` | src/shasmi/modules/admin/templates.py | `(self) -> tuple[str, ...]` | The template's keys that exist in the catalogue now. |
+| `Template.permissions` | src/shasmi/modules/admin/templates.py | `(self) -> tuple[str, ...]` | The template's keys that exist in the catalogue now, with the takeoff defaults (0027): in… |
 
 ## shasmi.modules.approvals.commands
 

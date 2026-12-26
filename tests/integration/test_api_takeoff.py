@@ -74,7 +74,7 @@ HOLE = [_pt("0.2", "0.2"), _pt("0.3", "0.2"), _pt("0.3", "0.3"), _pt("0.2", "0.3
 
 
 def _setup(world: World, app: FastAPI, work: Any) -> tuple[Boq, dict[str, Any], dict[str, Any]]:
-    estimator(world, "est", *ALL_EDIT, "takeoff.edit")
+    estimator(world, "est", *ALL_EDIT, "takeoff.edit", "takeoff.read")
     b = Boq(Api(app, world, "est"))
     bill = b.bill("Finishes", ref_code="1")
     item = b.child(bill["id"], qty="1", unit="m2", description="Floor screed", ref_code="A")
@@ -269,10 +269,16 @@ def test_export_tool_sets_models_and_permissions(world: World, app: FastAPI, wor
     assert [x["file_name"] for x in b.api.get(f"{b.p}/models").json()["items"]] == ["tower.ifc"]
 
     world.user("viewer")
-    world.role("VIEW", "project.read")
+    world.role("VIEW", "project.read", "takeoff.read")
     world.grant("viewer", "VIEW", "PROJECT", uuid.UUID(b.pid))
     v = Api(app, world, "viewer")
     assert v.get(f"{b.p}/takeoff/legend").status_code == 200
+    world.user("reader")
+    world.role("READ", "project.read")  # reads the project but holds no takeoff.read (0027)
+    world.grant("reader", "READ", "PROJECT", uuid.UUID(b.pid))
+    plain = Api(app, world, "reader")
+    assert plain.get(f"{b.p}/takeoff/legend").status_code == 403
+    assert plain.get(f"{b.p}/sheets").status_code == 403
     denied = v.post(f"{b.p}/sheets/{sheet['id']}/measurements", {"geometry": "COUNT", "points": RECT[:1]})
     assert denied.status_code == 403
     assert v.get(f"{b.p}/takeoff/exports/{xl.json()['id']}/file").status_code == 404  # requester only

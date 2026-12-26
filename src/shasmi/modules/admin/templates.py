@@ -31,8 +31,14 @@ class Template:
 
     @property
     def permissions(self) -> tuple[str, ...]:
-        """The template's keys that exist in the catalogue now."""
-        return tuple(sorted(k for k in set(self.keys) if k in PERMISSIONS))
+        """The template's keys that exist in the catalogue now, with the takeoff defaults (0027): internal
+        roles that edit quantities measure (takeoff.edit), internal roles that read projects see takeoff
+        (takeoff.read); external roles get neither."""
+        keys = set(self.keys)
+        if self.audience == "INTERNAL":
+            keys |= {"takeoff.edit"} if "boq.qty.edit" in keys else set()
+            keys |= {"takeoff.read"} if "project.read" in keys else set()
+        return tuple(sorted(k for k in keys if k in PERMISSIONS))
 
 
 TEMPLATES: tuple[Template, ...] = (
