@@ -59,7 +59,7 @@ def preview(uow: UnitOfWork, q: Any) -> Outcome:
         m = admin_repo.member_get(uow.session, uow.caller.org_id, q.user_id)
         if m is None:
             raise ShasmiError(ProblemType.NOT_FOUND, "Not found")
-        grants = authz_repo.load_grants(uow.session, uow.caller.org_id, q.user_id)
+        grants = authz_repo.load_grants(uow.session, uow.caller.org_id, q.user_id, uow.now())
         role_ids = frozenset(g.role_id for g in grants if g.role_id is not None)
         audience = tier_audience(m["tier"])
     try:

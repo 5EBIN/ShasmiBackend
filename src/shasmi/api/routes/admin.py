@@ -643,7 +643,7 @@ def list_mfa_exceptions(
     """People excused from a Required rule, live first, with the reason and the end date."""
     uow, org = _s(auth)
     offset = offset_of(cursor)
-    rows = mfa_repo.exception_list(uow.session, org, live=live, limit=limit, offset=offset)
+    rows = mfa_repo.exception_list(uow.session, org, uow.now(), live=live, page=(limit, offset))
     return _sql_page(w.MfaExceptionList, rows, offset, limit)
 
 

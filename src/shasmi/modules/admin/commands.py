@@ -373,7 +373,7 @@ def _give(uow: UnitOfWork, p: Any, kind: str, scope: UUID | None, *, admin: bool
     if p.valid_from and p.valid_until and p.valid_until <= p.valid_from:
         raise _bad("valid_until must be after valid_from")
     new = _grant(uow, kind, scope, role["permissions"], role_id=role["id"], audience=role["audience"])
-    check_sod(authz_repo.load_grants(s, org, p.user_id), new)
+    check_sod(authz_repo.load_grants(s, org, p.user_id, uow.now()), new)
     check_grantable(
         uow.principal().grants, new, manages_members=admin, top=admin and grants_anything(uow.tier)
     )
@@ -449,11 +449,11 @@ def _delegate(uow: UnitOfWork, cmd: Command, d: Decision) -> CommandResult:
         raise _bad("A delegation ends within 30 days")
     keys = _check_keys(p.permission_keys, tier_audience(to["tier"]))
     lent = _grant(uow, p.scope_kind, p.scope_id, keys)
-    own = [g for g in authz_repo.load_grants(s, org, p.from_user_id) if g.role_id is not None]
+    own = [g for g in authz_repo.load_grants(s, org, p.from_user_id, uow.now()) if g.role_id is not None]
     lacking = sorted(set(keys) - effective_keys(own, scope_resource(lent)))
     if lacking:
         raise _bad("The person delegating doesn't hold these here", ", ".join(lacking))
-    check_sod(authz_repo.load_grants(s, org, p.to_user_id), lent)
+    check_sod(authz_repo.load_grants(s, org, p.to_user_id, uow.now()), lent)
     did = new_id()
     row = {
         "id": did, "org": org, "from_user": p.from_user_id, "to_user": p.to_user_id, "kind": p.scope_kind,
@@ -652,6 +652,9 @@ def _settings(uow: UnitOfWork, cmd: Command, d: Decision) -> CommandResult:
         raise _bad("Settings can't be cleared")
     if "mfa_factors" in changed:
         check_factors(changed["mfa_factors"])
+    hours = changed.get("working_day_hours")
+    if hours is not None and not (0 < hours <= 24 and hours == round(hours, 2)):
+        raise _bad("A working day is above 0 and at most 24 hours, to two decimals")
     admin_repo.settings_update(s, org, {k: v for k, v in (row | changed).items() if k != "version"})
     return CommandResult(
         _kit.dump(w.Settings, admin_repo.settings_get(s, org) or {}), 200, "org_settings", org, changed

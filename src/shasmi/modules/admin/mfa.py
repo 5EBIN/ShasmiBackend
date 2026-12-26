@@ -46,10 +46,10 @@ def status_for(uow: UnitOfWork, user: UUID) -> MfaRequirement:
     if m is None:
         raise _missing()
     joined, required, minutes = authz_repo.load_mfa_member(s, org, user)
-    subject = subject_from_grants(user, m[0], authz_repo.load_grants(s, org, user), joined)
+    subject = subject_from_grants(user, m[0], authz_repo.load_grants(s, org, user, uow.now()), joined)
     return resolve(
         authz_repo.load_mfa_rules(s, org),
-        authz_repo.load_mfa_exceptions(s, org, user),
+        authz_repo.load_mfa_exceptions(s, org, user, uow.now()),
         subject,
         MfaOrg(org, required, minutes),
     )
@@ -136,14 +136,16 @@ def _exception_create(uow: UnitOfWork, cmd: Command, d: Decision) -> CommandResu
     if m is None:
         raise _missing()
     joined = authz_repo.load_mfa_member(s, org, p.user_id)[0]
-    if is_floor(subject_from_grants(p.user_id, m[0], authz_repo.load_grants(s, org, p.user_id), joined)):
+    if is_floor(
+        subject_from_grants(p.user_id, m[0], authz_repo.load_grants(s, org, p.user_id, uow.now()), joined)
+    ):
         raise _no("Owners, Admins and approvers always need MFA", "no exception can lower that")
     eid, now = new_id(), uow.now()
     mfa_repo.exception_insert(
         s, {"id": eid, "org": org, "user_id": p.user_id, "reason": p.reason, "granted_by": me,
             "created_at": now, "expires_at": now + timedelta(days=p.days)},
     )  # fmt: skip
-    out = mfa_repo.exception_get(s, org, eid)
+    out = mfa_repo.exception_get(s, org, eid, uow.now())
     detail = {"user_id": str(p.user_id), "days": p.days, "reason": p.reason}
     return CommandResult(_kit.dump(w.MfaException, out or {}), 201, "mfa_exception", eid, detail)
 
@@ -151,11 +153,11 @@ def _exception_create(uow: UnitOfWork, cmd: Command, d: Decision) -> CommandResu
 def _exception_revoke(uow: UnitOfWork, cmd: Command, d: Decision) -> CommandResult:
     _online(uow)
     s, org, eid = uow.session, uow.caller.org_id, _kit.uuid_of(cmd, "exception_id")
-    if mfa_repo.exception_get(s, org, eid) is None:
+    if mfa_repo.exception_get(s, org, eid, uow.now()) is None:
         raise _missing()
     if not mfa_repo.exception_revoke(s, org, eid, uow.caller.user_id, uow.now()):
         raise ShasmiError(ProblemType.CONFLICT_LOCKED, "This exception has already ended")
-    out = mfa_repo.exception_get(s, org, eid)
+    out = mfa_repo.exception_get(s, org, eid, uow.now())
     return CommandResult(_kit.dump(w.MfaException, out or {}), 200, "mfa_exception", eid)
 
 

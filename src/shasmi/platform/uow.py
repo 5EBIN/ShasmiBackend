@@ -186,7 +186,7 @@ class UnitOfWork:
                     kind=c.kind,
                     grants=()
                     if c.kind is ActorKind.SUPPORT
-                    else authz_repo.load_grants(s, c.org_id, c.user_id),
+                    else authz_repo.load_grants(s, c.org_id, c.user_id, self.now()),
                     context=AccessContext(
                         c.client_ip, c.aal, self.device_registered(), c.offline, self.now(), self.audience
                     ),
@@ -202,7 +202,10 @@ class UnitOfWork:
                 factor_verified_at=c.factor_verified_at,
                 mfa_trusted=c.mfa_trusted,
             )  # fmt: skip
-            self._principal = replace(cached, context=ctx)  # request facts are never cached
+            now = self.now()
+            live = tuple(g for g in cached.grants if g.valid_until is None or g.valid_until > now)
+            # request facts are never cached; a cached grant ends at its valid_until by the app clock
+            self._principal = replace(cached, context=ctx, grants=live)
         return self._principal
 
     def _mfa(self, p: Principal) -> MfaRequirement | None:
@@ -214,7 +217,7 @@ class UnitOfWork:
         subject = subject_from_grants(c.user_id, self.tier, p.grants, joined)
         return resolve(
             authz_repo.load_mfa_rules(s, c.org_id),
-            authz_repo.load_mfa_exceptions(s, c.org_id, c.user_id),
+            authz_repo.load_mfa_exceptions(s, c.org_id, c.user_id, self.now()),
             subject,
             MfaOrg(c.org_id, org_required, minutes),
         )

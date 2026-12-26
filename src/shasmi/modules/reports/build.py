@@ -351,7 +351,8 @@ class _Builder:
         cells_t = (None, "Total net resource cost", None, None, None, f.amt(total))
         self._add(Row("TOTAL", cells_t, sums=tuple(sums), expected=f.amt(total), grand=True))
         crews = depth_repo.crew_resources(self.uow.session, self.uow.caller.org_id, self.project["id"])
-        hrs = hours_of(self.wb, self.rows_in, crews, only=frozenset(str(i) for i in wanted))
+        day = depth_repo.working_day_hours(self.uow.session, self.uow.caller.org_id)
+        hrs = hours_of(self.wb, self.rows_in, crews, day, frozenset(str(i) for i in wanted))
         for label, value in (("Labour hours", hrs.labour), ("Plant hours", hrs.plant)):
             if value:  # T10: hour totals from the build-ups (resources measured in hours)
                 self._add(Row("NOTE", (None, label, "hr", f.qty(value), None, None)))

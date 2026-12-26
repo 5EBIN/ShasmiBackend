@@ -131,9 +131,11 @@ def test_crew_build_up_gives_rate_hours_and_duration(world: World, app: FastAPI,
     assert Decimal(b.node(item["id"])["net_unit_rate"]) == Decimal("13.75")  # (3 x 15 + 120) / 12 m3 per hour
     h = b.api.get(f"{b.p}/hours").json()
     assert (Decimal(h["labour_hours"]), Decimal(h["plant_hours"])) == (Decimal(30), Decimal(10))
-    assert h["rows"][0]["duration_days"] is None  # hours to days needs the working day's length
+    assert Decimal(h["rows"][0]["duration_days"]) == Decimal("1.25")  # 10 crew hours / the 8-hour day
+    world.sql("UPDATE org_settings SET working_day_hours = 10 WHERE org_id = :o", o=world.org)
+    assert Decimal(b.api.get(f"{b.p}/hours").json()["rows"][0]["duration_days"]) == 1  # the company's day
     h8 = b.api.get(f"{b.p}/hours", hours_per_day="8").json()
-    assert Decimal(h8["rows"][0]["duration_days"]) == Decimal("1.25")  # 10 crew hours / 8
+    assert Decimal(h8["rows"][0]["duration_days"]) == Decimal("1.25")  # a day length asked for wins
     by_res = b.api.get(f"{b.p}/hours", by="RESOURCE").json()["rows"]
     assert {r["resource_id"]: Decimal(r["labour_hours"]) for r in by_res}[lab["id"]] == Decimal(30)
     up = b.api.patch(f"{b.p}/crews/{crew['id']}", {"output_qty": "15"}, crew["version"])

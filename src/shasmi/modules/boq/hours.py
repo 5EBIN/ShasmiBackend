@@ -3,10 +3,10 @@
 For every priced worksheet line the quantity per item (the same figure the resource summary adds up,
 `qty x line quantity / per / divisor`) is expanded through complex resources and crews to its leaf
 resources. Labour (L) and plant (P) leaves measured in hours add to the hours; leaves measured in days
-add only when the caller gives the working day's length (`hours_per_day`), because no working-day length
-is set anywhere yet and none is assumed. A line on a crew also gives the crew's time: quantity / output,
-in hours (output per HOUR) or days (per DAY); an item's duration is the sum of its crew lines' time in
-days, again converting hours only with `hours_per_day`.
+add as days x `hours_per_day`, the company's working day (org_settings.working_day_hours, default 8, the
+UAE normal working day, Federal Decree-Law 33/2021 Art. 17). A line on a crew also gives the crew's time:
+quantity / output, in hours (output per HOUR) or days (per DAY); an item's duration is the sum of its crew
+lines' time in days (hours / `hours_per_day`). With no working day known, day figures are left out.
 
 Exact values throughout; figures are given at the quantity scale (Kind.QTY), and the totals are the sums
 of the given per-resource figures, so they add up as printed.

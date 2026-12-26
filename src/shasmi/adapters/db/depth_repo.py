@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 from collections.abc import Mapping, Sequence
 from datetime import datetime
+from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
@@ -46,6 +47,7 @@ __all__ = [
     "price_code_update",
     "print_layout_get",
     "print_layout_set",
+    "working_day_hours",
 ]
 
 _PC_GET = text("""
@@ -119,6 +121,7 @@ SELECT count(*) FROM shasmi.boq_nodes
 _LINK_VERSION = text("""
 SELECT COALESCE(max(version), 1) FROM shasmi.cost_code_links WHERE org_id = :org AND project_id = :project
 """)
+_WORKING_DAY = text("SELECT working_day_hours FROM shasmi.org_settings WHERE org_id = :org")
 _CREW_GET = text("""
 SELECT id, code, name, output_qty, output_unit, per, resource_id, version FROM shasmi.crews
  WHERE org_id = :org AND project_id = :project AND id = :id AND deleted_at IS NULL
@@ -279,6 +282,12 @@ def live_node_count(s: Session, org: UUID, project: UUID, ids: Sequence[UUID]) -
     return int(
         s.execute(_LIVE_NODES, {"org": org, "project": project, "ids": [str(i) for i in ids]}).scalar_one()
     )
+
+
+def working_day_hours(s: Session, org: UUID) -> Decimal | None:
+    """The company's working day in hours (org_settings), or None when it has no settings row."""
+    v = s.scalar(_WORKING_DAY, {"org": org})
+    return None if v is None else Decimal(v)
 
 
 # registry-allow-duplicate: one-line wrapper per table; the statement differs

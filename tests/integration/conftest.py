@@ -177,14 +177,15 @@ class World:
         gid = uuid.uuid4()
         self.sql(
             "INSERT INTO role_assignments (id, org_id, user_id, role_id, scope_kind, scope_id, "
-            "valid_until, "
-            "granted_by, reason) VALUES (:id, :o, :u, :r, :k, :s, :v, :u, 'test')",
+            "valid_from, valid_until, "
+            "granted_by, reason) VALUES (:id, :o, :u, :r, :k, :s, :f, :v, :u, 'test')",
             id=gid,
             o=self.org,
             u=self.users[user],
             r=self.roles[role],
             k=kind,
             s=scope,
+            f=NOW,  # granted at the app clock's start: grants are live by the app's clock, not now()
             v=valid_until,
         )
         return gid
@@ -198,9 +199,9 @@ def world(admin_engine: Engine) -> World:
     return w
 
 
-# The app clock starts at the real time of this run. SQL that checks liveness with Postgres now() (MFA
-# exceptions, grants, device grace) runs on the database server's clock, which no fake can move, so a
-# fixed date here turns into an expiry failure once real time passes it plus the window under test.
+# The app clock starts at the real time of this run. The app checks grant, delegation and MFA exception
+# expiry by this clock (passed into the queries); RLS functions still read Postgres now(), the database
+# server's clock, which no fake can move, so a fixed date here would fail once real time passed it.
 NOW = datetime.now(UTC).replace(microsecond=0)
 
 

@@ -9,7 +9,7 @@ from uuid import UUID
 
 from pydantic import AfterValidator, BeforeValidator, Field, model_validator
 
-from shasmi.api.types import Amount, StrictModel
+from shasmi.api.types import Amount, Qty, StrictModel
 
 __all__ = [
     "AccessReview",
@@ -634,6 +634,7 @@ class Settings(StrictModel):
     mfa_factors: list[Factor]
     step_up_minutes: int
     mfa_trusted_device_days: int
+    working_day_hours: Qty  # hours in the company's working day (T10: day-rated resources, durations)
     version: int
 
 
@@ -648,6 +649,7 @@ class SettingsPatch(StrictModel):
     mfa_factors: Annotated[list[Factor], Field(max_length=3, default_factory=list)]  # only totp ships now
     step_up_minutes: Annotated[int, Field(ge=5, le=60)] | None = None  # re-check window; can't be off
     mfa_trusted_device_days: Annotated[int, Field(ge=0, le=30)] | None = None  # 0 = ask at every sign-in
+    working_day_hours: Qty | None = None  # above 0, at most 24, two decimals
 
 
 # ---- audit and review -----------------------------------------------------------------------------

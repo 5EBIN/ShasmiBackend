@@ -46,7 +46,7 @@ SELECT a.role_id, a.scope_kind, a.scope_id, a.scope_project_id, a.valid_until, r
   LEFT JOIN shasmi.unit_projects up ON up.org_id = a.org_id AND up.member_project = a.scope_project_id
   LEFT JOIN shasmi.org_units pu ON pu.id = up.unit_id AND pu.org_id = a.org_id
  WHERE a.org_id = :org AND a.user_id = :user AND a.revoked_at IS NULL AND a.deleted_at IS NULL
-   AND a.valid_from <= now() AND (a.valid_until IS NULL OR a.valid_until > now())
+   AND a.valid_from <= :now AND (a.valid_until IS NULL OR a.valid_until > :now)
  GROUP BY a.id, a.role_id, a.scope_kind, a.scope_id, a.scope_project_id, a.valid_until, r.audience,
           u.path, pu.path
 """)
@@ -58,7 +58,7 @@ SELECT d.from_user_id, d.scope_kind, d.scope_id, d.scope_project_id, d.permissio
   LEFT JOIN shasmi.unit_projects up ON up.org_id = d.org_id AND up.member_project = d.scope_project_id
   LEFT JOIN shasmi.org_units pu ON pu.id = up.unit_id AND pu.org_id = d.org_id
  WHERE d.org_id = :org AND d.to_user_id = :user AND d.revoked_at IS NULL AND d.deleted_at IS NULL
-   AND d.valid_until > now()
+   AND d.valid_until > :now
 """)
 _POLICIES = text("""
 SELECT id, name, effect, applies_role_id, applies_audience, allowed_cidrs::text[] AS allowed_cidrs,
@@ -77,7 +77,7 @@ SELECT p.id, p.target_kind, p.target_id, p.setting, p.grace_days, u.path::text A
 _MFA_EXCEPTIONS = text("""
 SELECT id, user_id, expires_at, reason FROM shasmi.mfa_exceptions
  WHERE org_id = :org AND user_id = :user AND revoked_at IS NULL AND deleted_at IS NULL
-   AND expires_at > now()
+   AND expires_at > :now
 """)
 _MFA_MEMBER = text("""
 SELECT m.joined_at, coalesce(st.mfa_required, false) AS mfa_required,
@@ -120,22 +120,23 @@ def _grant(org: UUID, row: Any, perms: frozenset[str], *, role: UUID | None, by:
     )
 
 
-def _own_grants(s: Session, org: UUID, user: UUID) -> list[Grant]:
-    rows = s.execute(_GRANTS, {"org": org, "user": user}).all()
+def _own_grants(s: Session, org: UUID, user: UUID, now: datetime) -> list[Grant]:
+    rows = s.execute(_GRANTS, {"org": org, "user": user, "now": now}).all()
     return [_grant(org, r, frozenset(r.perms), role=r.role_id) for r in rows]
 
 
-def load_grants(s: Session, org: UUID, user: UUID) -> tuple[Grant, ...]:
+def load_grants(s: Session, org: UUID, user: UUID, now: datetime) -> tuple[Grant, ...]:
     """Live role assignments, the org tier's admin grant (ACTIVE members only) and live delegations
-    (each delegation lends only keys its giver holds there)."""
-    grants = _own_grants(s, org, user)
+    (each delegation lends only keys its giver holds there). Live at `now`, the app's clock-port time
+    (not Postgres now(), which is the transaction's start), so every expiry check reads one clock."""
+    grants = _own_grants(s, org, user, now)
     m = load_membership(s, org, user)
     tier = tier_grant(org, m[0]) if m is not None and m[1] == "ACTIVE" else None
     if tier is not None:
         grants.append(tier)
-    for d in s.execute(_DELEGATIONS, {"org": org, "user": user}).all():
+    for d in s.execute(_DELEGATIONS, {"org": org, "user": user, "now": now}).all():
         lent = _grant(org, d, frozenset(d.permission_keys), role=None, by=d.from_user_id)
-        held = effective_keys(_own_grants(s, org, d.from_user_id), scope_resource(lent))
+        held = effective_keys(_own_grants(s, org, d.from_user_id, now), scope_resource(lent))
         if held & lent.permissions:
             grants.append(_grant(org, d, held & lent.permissions, role=None, by=d.from_user_id))
     return tuple(grants)
@@ -180,9 +181,9 @@ def load_mfa_rules(s: Session, org: UUID) -> tuple[MfaRule, ...]:
     )
 
 
-def load_mfa_exceptions(s: Session, org: UUID, user: UUID) -> tuple[MfaException, ...]:
-    """The person's live MFA exceptions."""
-    rows = s.execute(_MFA_EXCEPTIONS, {"org": org, "user": user}).all()
+def load_mfa_exceptions(s: Session, org: UUID, user: UUID, now: datetime) -> tuple[MfaException, ...]:
+    """The person's MFA exceptions live at `now` (the app's clock-port time)."""
+    rows = s.execute(_MFA_EXCEPTIONS, {"org": org, "user": user, "now": now}).all()
     return tuple(MfaException(r.id, r.user_id, r.expires_at, r.reason) for r in rows)
 
 

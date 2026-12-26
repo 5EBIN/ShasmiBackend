@@ -6,6 +6,7 @@ Changes to rules and exceptions land in authz_change_log by trigger and bump the
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Any
 from uuid import UUID
 
@@ -72,8 +73,8 @@ SELECT e.id, e.user_id, u.name AS user_name, e.reason, e.granted_by, e.created_a
        e.revoked_at, e.version
   FROM shasmi.mfa_exceptions e JOIN shasmi.users u ON u.id = e.user_id
  WHERE e.org_id = :org AND e.deleted_at IS NULL AND (CAST(:id AS uuid) IS NULL OR e.id = :id)
-   AND (:live = false OR (e.revoked_at IS NULL AND e.expires_at > now()))
- ORDER BY (e.revoked_at IS NULL AND e.expires_at > now()) DESC, e.expires_at DESC, e.id
+   AND (:live = false OR (e.revoked_at IS NULL AND e.expires_at > :now))
+ ORDER BY (e.revoked_at IS NULL AND e.expires_at > :now) DESC, e.expires_at DESC, e.id
  LIMIT :limit OFFSET :offset
 """)
 _EXCEPTION_INSERT = text("""
@@ -153,15 +154,15 @@ def target_exists(s: Session, org: UUID, kind: str, tid: UUID) -> bool:
 
 
 def exception_list(
-    s: Session, org: UUID, *, live: bool = False, limit: int = 100, offset: int = 0
+    s: Session, org: UUID, now: datetime, *, live: bool = False, page: tuple[int, int] = (100, 0)
 ) -> list[dict[str, Any]]:
-    """MFA exceptions, live first."""
-    return all_rows(s, _EXCEPTIONS, _page({"org": org, "id": None, "live": live}, limit, offset))
+    """MFA exceptions, live (at `now`, the app's clock-port time) first; page = (limit, offset)."""
+    return all_rows(s, _EXCEPTIONS, _page({"org": org, "id": None, "live": live, "now": now}, *page))
 
 
-def exception_get(s: Session, org: UUID, eid: UUID) -> dict[str, Any] | None:
+def exception_get(s: Session, org: UUID, eid: UUID, now: datetime) -> dict[str, Any] | None:
     """One MFA exception."""
-    return first_row(s, _EXCEPTIONS, _page({"org": org, "id": eid, "live": False}, 1, 0))
+    return first_row(s, _EXCEPTIONS, _page({"org": org, "id": eid, "live": False, "now": now}, 1, 0))
 
 
 def exception_insert(s: Session, row: dict[str, Any]) -> None:

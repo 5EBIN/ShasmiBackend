@@ -239,14 +239,14 @@ def get_hours(
     limit: Limit = 200,
     cursor: Cursor = None,
 ) -> HourTotals:
-    """Labour and plant hours and durations, by item or by resource. Resources measured in days count, and
-    crews per hour give a duration in days, only with `hours_per_day` (the working day's length)."""
+    """Labour and plant hours and durations, by item or by resource. Day-rated resources and crews per hour
+    convert with the company's working day (settings, default 8 hours) unless `hours_per_day` is given."""
     s, org, pid = auth.uow.session, auth.uow.caller.org_id, project_of(auth)
     project = project_repo.project_get(s, org, pid)
     if project is None:
         raise ShasmiError(ProblemType.NOT_FOUND, "Not found")
     rows = estimate_repo.load_estimate(s, org, pid)
-    hpd = None if hours_per_day is None else Decimal(hours_per_day)
+    hpd = depth_repo.working_day_hours(s, org) if hours_per_day is None else Decimal(hours_per_day)
     if hpd is not None and hpd <= 0:
         raise ShasmiError(ProblemType.VALIDATION, "hours_per_day must be above zero")
     h = hours_of(Workbook(estimate_of(project, rows)), rows, depth_repo.crew_resources(s, org, pid), hpd)

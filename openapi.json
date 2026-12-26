@@ -13888,6 +13888,15 @@
           "version": {
             "title": "Version",
             "type": "integer"
+          },
+          "working_day_hours": {
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "title": "Working Day Hours",
+            "type": "string",
+            "x-kind": "d_qty",
+            "x-precision": 20,
+            "x-scale": 6
           }
         },
         "required": [
@@ -13899,6 +13908,7 @@
           "mfa_factors",
           "step_up_minutes",
           "mfa_trusted_device_days",
+          "working_day_hours",
           "version"
         ],
         "title": "Settings",
@@ -14011,6 +14021,22 @@
               }
             ],
             "title": "Step Up Minutes"
+          },
+          "working_day_hours": {
+            "anyOf": [
+              {
+                "format": "decimal",
+                "pattern": "^-?\\d+(\\.\\d+)?$",
+                "type": "string",
+                "x-kind": "d_qty",
+                "x-precision": 20,
+                "x-scale": 6
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Working Day Hours"
           }
         },
         "title": "SettingsPatch",
@@ -33393,7 +33419,7 @@
     },
     "/v1/orgs/{org_id}/projects/{project_id}/hours": {
       "get": {
-        "description": "Labour and plant hours and durations, by item or by resource. Resources measured in days count, and\ncrews per hour give a duration in days, only with `hours_per_day` (the working day's length).",
+        "description": "Labour and plant hours and durations, by item or by resource. Day-rated resources and crews per hour\nconvert with the company's working day (settings, default 8 hours) unless `hours_per_day` is given.",
         "operationId": "core_depth_get_hours",
         "parameters": [
           {
