@@ -13,6 +13,7 @@ from uuid import UUID
 from shasmi.adapters.db import revision_repo
 from shasmi.core.problems import ProblemType, ShasmiError
 from shasmi.modules import _kit
+from shasmi.modules.revisions import alternatives
 from shasmi.modules.revisions.schemas import Delta, Revision, RevisionCreate
 from shasmi.platform.authz.decide import Decision
 from shasmi.platform.bus import CommandBus, CommandResult
@@ -83,6 +84,7 @@ def _create(uow: UnitOfWork, cmd: Command, d: Decision) -> CommandResult:
     )  # fmt: skip
     revision_repo.snapshot_copy(s, org, pid, snap)
     revision_repo.snapshot_seal(s, org, snap)
+    alternatives.freeze_detail(uow, pid, snap)  # Sprint 3 T1: build-ups and resources for the deep compare
     revision_repo.revision_insert(
         s,
         {"id": rid, "org": org, "project": pid, "snapshot": snap, "label": p.label, "note": p.note,
@@ -96,3 +98,4 @@ def _create(uow: UnitOfWork, cmd: Command, d: Decision) -> CommandResult:
 def register(bus: CommandBus) -> None:
     """Register the revision commands."""
     bus.register("revision.snapshot.create", 1, permission="estimate.prepare", handler=_create)
+    alternatives.register(bus)

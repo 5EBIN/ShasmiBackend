@@ -39908,25 +39908,12 @@
         "summary": "List Options",
         "tags": [
           "revisions"
-        ],
-        "x-shasmi-stub": "T1"
+        ]
       },
       "post": {
         "description": "Start an alternative estimate inside this tender.",
         "operationId": "revisions_create_option",
         "parameters": [
-          {
-            "description": "The organisation (every org route checks membership)",
-            "in": "path",
-            "name": "org_id",
-            "required": true,
-            "schema": {
-              "description": "The organisation (every org route checks membership)",
-              "format": "uuid",
-              "title": "Org Id",
-              "type": "string"
-            }
-          },
           {
             "description": "The project",
             "in": "path",
@@ -39936,6 +39923,18 @@
               "description": "The project",
               "format": "uuid",
               "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
               "type": "string"
             }
           },
@@ -40023,8 +40022,7 @@
         "summary": "Create Option",
         "tags": [
           "revisions"
-        ],
-        "x-shasmi-stub": "T1"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/options/{option_id}": {
@@ -40032,6 +40030,18 @@
         "description": "Rename, select as the tendered option, or discard an alternative estimate.",
         "operationId": "revisions_patch_option",
         "parameters": [
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
           {
             "in": "path",
             "name": "option_id",
@@ -40051,18 +40061,6 @@
               "description": "The organisation (every org route checks membership)",
               "format": "uuid",
               "title": "Org Id",
-              "type": "string"
-            }
-          },
-          {
-            "description": "The project",
-            "in": "path",
-            "name": "project_id",
-            "required": true,
-            "schema": {
-              "description": "The project",
-              "format": "uuid",
-              "title": "Project Id",
               "type": "string"
             }
           },
@@ -40245,8 +40243,7 @@
         "summary": "Patch Option",
         "tags": [
           "revisions"
-        ],
-        "x-shasmi-stub": "T1"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/packages": {
@@ -45702,7 +45699,7 @@
     },
     "/v1/orgs/{org_id}/projects/{project_id}/revisions/{revision_id}/compare": {
       "get": {
-        "description": "Compare two revisions or options: BOQ lines, rate build-ups or resources, with the total explained.",
+        "description": "Compare two revisions or options: BOQ lines, rate build-ups or resources, with the total explained.\n\nThe revision or option in the path is the new side and `against` the old one: old_* values come from\n`against`, and by_cause adds up exactly to base_total - against_total.",
         "operationId": "revisions_compare_revision",
         "parameters": [
           {
@@ -45859,8 +45856,7 @@
         "summary": "Compare Revision",
         "tags": [
           "revisions"
-        ],
-        "x-shasmi-stub": "T1"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/revisions/{revision_id}/compare/exports": {
@@ -45868,6 +45864,18 @@
         "description": "Queue the variance report of a compare as an xlsx, CSV or PDF file.",
         "operationId": "revisions_export_compare",
         "parameters": [
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
           {
             "in": "path",
             "name": "revision_id",
@@ -45887,18 +45895,6 @@
               "description": "The organisation (every org route checks membership)",
               "format": "uuid",
               "title": "Org Id",
-              "type": "string"
-            }
-          },
-          {
-            "description": "The project",
-            "in": "path",
-            "name": "project_id",
-            "required": true,
-            "schema": {
-              "description": "The project",
-              "format": "uuid",
-              "title": "Project Id",
               "type": "string"
             }
           },
@@ -45994,8 +45990,7 @@
         "summary": "Export Compare",
         "tags": [
           "revisions"
-        ],
-        "x-shasmi-stub": "T1"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/revisions/{revision_id}/diff": {
