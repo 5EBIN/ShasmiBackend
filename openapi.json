@@ -1,6 +1,26 @@
 {
   "components": {
     "schemas": {
+      "AcceptChoice": {
+        "additionalProperties": false,
+        "description": "Optional body: which of the suggestion's options to accept (none: as proposed). A rate match offers\n`accept_rate`, which also prices the item by the copied build-up.",
+        "properties": {
+          "option": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Option"
+          }
+        },
+        "title": "AcceptChoice",
+        "type": "object"
+      },
       "AccessReview": {
         "additionalProperties": false,
         "description": "Who can do what where: external and expiring grants first.",
@@ -6657,6 +6677,17 @@
             ],
             "title": "Expected Version"
           },
+          "options": {
+            "maxProperties": 8,
+            "patternProperties": {
+              "^[a-z][a-z0-9_]{0,39}$": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            },
+            "title": "Options",
+            "type": "object"
+          },
           "payload": {
             "additionalProperties": true,
             "title": "Payload",
@@ -9319,7 +9350,7 @@
       },
       "WorksheetCopy": {
         "additionalProperties": false,
-        "description": "Copy another item's build-up (in this project or another the caller can read) into this item.",
+        "description": "Copy another item's build-up (in this project or another the caller can read) into this item.\n`price_by_worksheet`: also switch the item to WORKSHEET pricing in the same command (needs\nboq.rate.edit as well); otherwise its pricing stays as it is.",
         "properties": {
           "from_node_id": {
             "format": "uuid",
@@ -9346,6 +9377,11 @@
             ],
             "title": "Mode",
             "type": "string"
+          },
+          "price_by_worksheet": {
+            "default": false,
+            "title": "Price By Worksheet",
+            "type": "boolean"
           }
         },
         "required": [
@@ -27903,7 +27939,7 @@
     },
     "/v1/orgs/{org_id}/suggestions/{suggestion_id}/accept": {
       "post": {
-        "description": "Accept: the proposed command runs as you and the suggestion is marked accepted with it.",
+        "description": "Accept: the proposed command (or a chosen option of it) runs as you; the suggestion is marked\naccepted with it.",
         "operationId": "suggestions_accept_suggestion",
         "parameters": [
           {
@@ -27940,6 +27976,23 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/AcceptChoice"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "content": {

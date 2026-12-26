@@ -116,11 +116,14 @@ class Simulation(StrictModel):
 
 
 class WorksheetCopy(StrictModel):
-    """Copy another item's build-up (in this project or another the caller can read) into this item."""
+    """Copy another item's build-up (in this project or another the caller can read) into this item.
+    `price_by_worksheet`: also switch the item to WORKSHEET pricing in the same command (needs
+    boq.rate.edit as well); otherwise its pricing stays as it is."""
 
     from_project_id: UUID | None = None
     from_node_id: UUID
     mode: Literal["REPLACE", "APPEND"] = "REPLACE"
+    price_by_worksheet: bool = False
 
 
 class WorksheetChange(StrictModel):

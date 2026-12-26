@@ -6160,6 +6160,18 @@
    }
   },
   {
+   "id": "py:shasmi.api.routes.suggestions.AcceptChoice",
+   "lang": "py",
+   "kind": "class",
+   "name": "AcceptChoice",
+   "qualname": "shasmi.api.routes.suggestions.AcceptChoice",
+   "module": "shasmi.api.routes.suggestions",
+   "file": "src/shasmi/api/routes/suggestions.py",
+   "signature": "(StrictModel)",
+   "doc": "Optional body: which of the suggestion's options to accept (none: as proposed). A rate match offers",
+   "exported": false
+  },
+  {
    "id": "py:shasmi.api.routes.suggestions.Decided",
    "lang": "py",
    "kind": "class",
@@ -6191,8 +6203,8 @@
    "qualname": "shasmi.api.routes.suggestions.accept_suggestion",
    "module": "shasmi.api.routes.suggestions",
    "file": "src/shasmi/api/routes/suggestions.py",
-   "signature": "(suggestion_id: UUID, request: Request, caller: Annotated[Caller, Depends(current_caller)]) -> JSONResponse",
-   "doc": "Accept: the proposed command runs as you and the suggestion is marked accepted with it.",
+   "signature": "(suggestion_id: UUID, request: Request, caller: Annotated[Caller, Depends(current_caller)], body: AcceptChoice | None=None) -> JSONResponse",
+   "doc": "Accept: the proposed command (or a chosen option of it) runs as you; the suggestion is marked",
    "exported": false
   },
   {
@@ -8512,7 +8524,7 @@
    "module": "shasmi.ml.suggestions",
    "file": "src/shasmi/ml/suggestions.py",
    "signature": "(StrictModel)",
-   "doc": "Request body: accept one suggestion as one command.",
+   "doc": "Request body: accept one suggestion as one command, as proposed or with one of its options.",
    "exported": true
   },
   {
@@ -8574,6 +8586,18 @@
    "signature": "(cls, v: dict[str, Any]) -> dict[str, Any]",
    "doc": "",
    "exported": false
+  },
+  {
+   "id": "py:shasmi.ml.suggestions.Proposal.chosen",
+   "lang": "py",
+   "kind": "method",
+   "name": "chosen",
+   "qualname": "shasmi.ml.suggestions.Proposal.chosen",
+   "module": "shasmi.ml.suggestions",
+   "file": "src/shasmi/ml/suggestions.py",
+   "signature": "(self, option: str | None) -> dict[str, Any]",
+   "doc": "The payload to run for an option (None: the payload as proposed); 422 for an unknown one.",
+   "exported": true
   },
   {
    "id": "py:shasmi.ml.suggestions.Status",

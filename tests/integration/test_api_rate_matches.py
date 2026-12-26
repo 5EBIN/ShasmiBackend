@@ -125,3 +125,51 @@ def test_model_rerank_stays_off_until_flagged(world: World, app: FastAPI) -> Non
     app.state.adapters.flags._on.add((MODEL_FLAG, world.org))
     other = _item(new, "Excavation in soft soil to trenches", "m3")
     assert _match(new, other).json()["suggestions"][0]["model"] == "pg-trgm-fts-rrf-1+rerank"
+
+
+def _mode(b: Boq, node: dict[str, Any]) -> str:
+    got = b.node(node["id"])
+    return str(got.get("node", got)["pricing_mode"])
+
+
+def _setup(world: World, app: FastAPI) -> tuple[Api, Boq]:
+    estimator(world, "est", *ALL_EDIT, "suggestion.accept")
+    api = Api(app, world, "est")
+    past = Boq(api, "P-OLD")
+    _item(past, "Reinforced concrete grade C40 in columns", "m3", _library(api, past.p))
+    new = Boq(api, "P-NEW")
+    _res(api, new.p, "L1001", "L", base_rate="20")
+    assert api.post(f"{new.p}/fx-rates", {"currency": "USD", "rate": "3.6725"}).status_code == 201
+    return api, new
+
+
+def test_copy_lines_or_accept_rate(world: World, app: FastAPI) -> None:
+    api, new = _setup(world, app)
+    copy_only = _item(new, "Reinforced concrete C40 to columns", "m3")
+    rate = _item(new, "Reinforced concrete C40 in columns, level 2", "m3")
+    s1 = _match(new, copy_only).json()["suggestions"][0]
+    s2 = _match(new, rate).json()["suggestions"][0]
+    assert s1["proposal"]["options"] == {"accept_rate": {"price_by_worksheet": True}}
+
+    # "Copy lines": the build-up is copied, the item's pricing stays as it is
+    r = api.post(f"/suggestions/{s1['id']}/accept")
+    assert r.status_code == 200, r.text
+    assert len(r.json()["result"]["lines"]) == 2
+    assert _mode(new, copy_only) == "UNPRICED"
+
+    # unknown option: refused, still open
+    assert api.post(f"/suggestions/{s2['id']}/accept", {"option": "nope"}).status_code == 422
+    # "Accept rate" needs boq.rate.edit as well as ra.edit: refused and nothing changes
+    world.user("ra")
+    world.role("RAONLY", "project.read", "ra.edit", "cost.net.read", "suggestion.accept")
+    world.grant("ra", "RAONLY", "ORG", world.org)
+    ra = Api(app, world, "ra")
+    assert ra.post(f"/suggestions/{s2['id']}/accept", {"option": "accept_rate"}).status_code == 403
+    assert _mode(new, rate) == "UNPRICED"
+    assert len(api.get(f"{new.p}/items/{rate['id']}/worksheet").json()["lines"]) == 0
+
+    # "Accept rate": copied and priced by the build-up in one command
+    r = api.post(f"/suggestions/{s2['id']}/accept", {"option": "accept_rate"})
+    assert r.status_code == 200, r.text
+    assert r.json()["result"]["changes"]["items"][0]["net_unit_rate"] == "168.61000000"
+    assert _mode(new, rate) == "WORKSHEET"

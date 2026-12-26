@@ -76,20 +76,32 @@ def match_past_rates(
     return once(request, caller, {}, work)
 
 
+class AcceptChoice(StrictModel):
+    """Optional body: which of the suggestion's options to accept (none: as proposed). A rate match offers
+    `accept_rate`, which also prices the item by the copied build-up."""
+
+    option: Annotated[str, Field(pattern=r"^[a-z][a-z0-9_]{0,39}$")] | None = None
+
+
 @routes.post(ONE + "/accept", openapi_extra=IDEMPOTENT, response_model=Decided)
 @requires("suggestion.accept", per="suggestion")
 def accept_suggestion(
-    suggestion_id: UUID, request: Request, caller: Annotated[Caller, Depends(current_caller)]
+    suggestion_id: UUID,
+    request: Request,
+    caller: Annotated[Caller, Depends(current_caller)],
+    body: AcceptChoice | None = None,
 ) -> JSONResponse:
-    """Accept: the proposed command runs as you and the suggestion is marked accepted with it."""
+    """Accept: the proposed command (or a chosen option of it) runs as you; the suggestion is marked
+    accepted with it."""
     rt = request.app.state.platform.runtime
-    req = AcceptSuggestion(suggestion_id=suggestion_id, client_command_id=new_id())
+    option = body.option if body else None
+    req = AcceptSuggestion(suggestion_id=suggestion_id, client_command_id=new_id(), option=option)
 
     def work() -> tuple[int, Any]:
         out = suggestions.accept(rt, caller, BUS, req)
         return out.status_code, {"status": "ACCEPTED", "result": out.body}
 
-    return once(request, caller, {}, work)
+    return once(request, caller, {"option": option}, work)
 
 
 @routes.post(ONE + "/dismiss", openapi_extra=IDEMPOTENT, response_model=Decided)

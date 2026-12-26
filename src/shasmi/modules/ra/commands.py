@@ -1,4 +1,5 @@
 """Worksheet line commands (ra.edit, checked on the item's bill): an item's rate build-up.
+A copy can also switch the item to WORKSHEET pricing (price_by_worksheet), which needs boq.rate.edit too.
 
 Each line has its own `per` (wireframe decision); the item's pricing mode decides whether the build-up
 is the rate (WORKSHEET, RATE_ONLY) or is kept beside a typed rate. Formulas are parsed by the engine,
@@ -169,8 +170,14 @@ def _copy(uow: UnitOfWork, cmd: Command, d: Decision) -> CommandResult:
                 "sort_key": keys[-1],
             },
         )
+    inverse: dict[str, Any] = {"op": "copy", "from": str(node["id"]), "added": added}
     summary = f"Copied a build-up ({len(lines)} lines, {p.mode.lower()})"
-    change = Change(summary, {"op": "copy", "from": str(node["id"]), "added": added}, (item["id"],))
+    if p.price_by_worksheet and item["pricing_mode"] != "WORKSHEET":
+        uow.require("boq.rate.edit", uow.bill(item["id"]), write=True)
+        boq_repo.node_set_pricing(s, org, item["id"], item | {"pricing_mode": "WORKSHEET"})
+        inverse["pricing_mode"] = item["pricing_mode"]
+        summary += " and priced the item by its build-up"
+    change = Change(summary, inverse, (item["id"],))
     body = _answer(uow, cmd, project, change, d)
     return CommandResult(body, 200, "boq_node", item["id"], {"from": str(node["id"]), "mode": p.mode})
 

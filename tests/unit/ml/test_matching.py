@@ -5,7 +5,12 @@ from __future__ import annotations
 import uuid
 from decimal import Decimal
 
+import pytest
+from pydantic import ValidationError
+
+from shasmi.core.problems import ShasmiError
 from shasmi.ml.matching import RRF_K, fuse
+from shasmi.ml.suggestions import Proposal
 
 P = uuid.uuid4()
 
@@ -29,3 +34,14 @@ def test_order_is_stable_and_exact() -> None:
     assert [c.node_id for c in out] == [a["node_id"], b["node_id"]]
     assert all(isinstance(c.fused, Decimal) for c in out)
     assert fuse([]) == []
+
+
+def test_proposal_options() -> None:
+    p = Proposal(type="ra.worksheet.copy", version=1, payload={"mode": "REPLACE"},
+                 options={"accept_rate": {"price_by_worksheet": True}})  # fmt: skip
+    assert p.chosen(None) == {"mode": "REPLACE"}
+    assert p.chosen("accept_rate") == {"mode": "REPLACE", "price_by_worksheet": True}
+    with pytest.raises(ShasmiError):
+        p.chosen("nope")
+    with pytest.raises(ValidationError):  # a float in an option would become a wrong rate
+        Proposal(type="a.b", version=1, payload={}, options={"x": {"rate": 1.5}})

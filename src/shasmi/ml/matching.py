@@ -4,10 +4,12 @@ Candidates come from Postgres alone: trigram similarity (pg_trgm) and full-text 
 fused by reciprocal rank fusion (Cormack, Clarke and Buettcher, SIGIR 2009; the same fusion Supabase's
 hybrid-search guide uses, with k = 50). A candidate is a live item with a live build-up and the same unit,
 in another project of the org where the caller can read net cost (a build-up is net cost). Each match is
-stored as an OPEN RATE_MATCH suggestion whose proposal is `ra.worksheet.copy` (REPLACE) from that item, so
-accepting it runs the copy through the command bus as the person accepting (shasmi.ml.suggestions), and
-the engine prices it as usual. A model reranker (RerankPort) is a seam that stays off unless the org's
-`ml.rate_match.model` flag is on; no model ever computes a rate (AGENTS invariant 3).
+stored as an OPEN RATE_MATCH suggestion whose proposal is `ra.worksheet.copy` (REPLACE) from that item.
+Two ways to accept (Sebin, Dec 26: nothing switches by itself): as proposed ("Copy lines", pricing stays as
+it is) or with option `accept_rate` ("Accept rate", the copy also switches the item to WORKSHEET pricing).
+Either runs through the command bus as the person accepting (shasmi.ml.suggestions); the engine prices it.
+A model reranker (RerankPort) stays off unless the org's `ml.rate_match.model` flag is on; no model ever
+computes a rate (AGENTS invariant 3).
 """
 
 from __future__ import annotations
@@ -28,6 +30,7 @@ from shasmi.platform.uow import Caller, Runtime, UnitOfWork, transaction
 from shasmi.ports.protocols import FlagsPort, RerankPort
 
 __all__ = [
+    "ACCEPT_RATE",
     "MODEL_FLAG",
     "RRF_K",
     "Candidate",
@@ -37,6 +40,7 @@ __all__ = [
     "suggest_rate_matches",
 ]
 
+ACCEPT_RATE = "accept_rate"  # the "Accept rate" button: copy and price the item by the build-up
 MODEL_FLAG = "ml.rate_match.model"  # off by default: lexical matching only
 RRF_K = 50  # reciprocal rank constant (Supabase hybrid search default; 60 in Cormack et al.)
 POOL = 50  # candidates per search method
@@ -120,7 +124,8 @@ class PastRateMatcher:
         unit = f" ({c.unit})" if c.unit else ""
         return Suggestion(
             id=new_id(), org_id=org, project_id=project, kind=SuggestionKind.RATE_MATCH, subject_id=node,
-            proposal=Proposal(type="ra.worksheet.copy", version=1, project_id=project, payload=payload),
+            proposal=Proposal(type="ra.worksheet.copy", version=1, project_id=project, payload=payload,
+                              options={ACCEPT_RATE: {"price_by_worksheet": True}}),
             explanation=f"Build-up of a past item: {c.description[:_DESC]}{unit}", model=model,
             score=c.similarity, created_at=self._uow.now(),
         )  # fmt: skip

@@ -13,7 +13,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from datetime import datetime
 from enum import StrEnum
-from typing import Any, Protocol, runtime_checkable
+from typing import Annotated, Any, Protocol, runtime_checkable
 from uuid import UUID
 
 from pydantic import Field, field_validator
@@ -67,8 +67,12 @@ class Proposal(StrictModel):
     project_id: UUID | None = None
     expected_version: int | None = Field(default=None, ge=1)
     payload: dict[str, Any]
+    # Named ways to accept (one button each): fields merged over `payload` when that option is chosen.
+    options: dict[Annotated[str, Field(pattern=r"^[a-z][a-z0-9_]{0,39}$")], dict[str, Any]] = Field(
+        default_factory=dict, max_length=8
+    )
 
-    @field_validator("payload")
+    @field_validator("payload", "options")
     @classmethod
     def _no_floats(cls, v: dict[str, Any]) -> dict[str, Any]:
         try:
@@ -76,6 +80,14 @@ class Proposal(StrictModel):
         except CanonError as exc:  # a float from a model would turn into a wrong rate
             raise ValueError(str(exc)) from exc
         return v
+
+    def chosen(self, option: str | None) -> dict[str, Any]:
+        """The payload to run for an option (None: the payload as proposed); 422 for an unknown one."""
+        if option is None:
+            return self.payload
+        if option not in self.options:
+            raise ShasmiError(ProblemType.VALIDATION, "This suggestion has no such option")
+        return self.payload | self.options[option]
 
 
 class Suggestion(StrictModel):
@@ -97,10 +109,11 @@ class Suggestion(StrictModel):
 
 
 class AcceptSuggestion(StrictModel):
-    """Request body: accept one suggestion as one command."""
+    """Request body: accept one suggestion as one command, as proposed or with one of its options."""
 
     suggestion_id: UUID
     client_command_id: UUID
+    option: str | None = None
 
 
 @runtime_checkable
@@ -197,7 +210,7 @@ def accept(rt: Runtime, caller: Caller, bus: CommandBus, req: AcceptSuggestion) 
     cmd = Command(
         type=p.type, version=p.version, client_command_id=req.client_command_id, org_id=caller.org_id,
         project_id=p.project_id, expected_version=p.expected_version, issued_at=rt.clock.now(),
-        payload=p.payload,
+        payload=p.chosen(req.option),
     )  # fmt: skip
 
     def after(uow: UnitOfWork, out: Outcome) -> None:  # same transaction as the command
