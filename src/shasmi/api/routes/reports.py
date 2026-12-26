@@ -184,7 +184,11 @@ def download_job_file(
     """Download the file a finished export or print job made (only its requester can)."""
     uow = auth.uow
     job = report_repo.job_file(uow.session, uow.caller.org_id, project_of(auth), job_id)
-    if job is None or job["kind"] not in {"EXPORT", "PRINT"} or job["requested_by"] != uow.caller.user_id:
+    if (
+        job is None
+        or job["kind"] not in {"EXPORT", "PRINT", "IPC_PRINT"}
+        or job["requested_by"] != uow.caller.user_id
+    ):
         raise ShasmiError(ProblemType.NOT_FOUND, "Not found")
     if job["status"] != "DONE" or not job["result_key"]:
         raise ShasmiError(ProblemType.CONFLICT_LOCKED, "The file isn't ready", f"the job is {job['status']}")

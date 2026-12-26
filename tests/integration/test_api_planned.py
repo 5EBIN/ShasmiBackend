@@ -126,9 +126,8 @@ def test_planned_routes_answer_501_after_their_check(world: World, app: FastAPI)
     keys = _keys(app)
     callers: dict[str, Api] = {}
     planned = list(_planned(app))
-    assert (
-        len(planned) == 35
-    )  # Sprint 3 T0 made 97; T1 built 5, T10 18, T2 20, T4 17, T7 2; each takes its own off
+    # Sprint 3 T0 made 97; T1 built 5, T10 18, T2 20, T4 17, T7 2, T3 29; each takes its own off
+    assert len(planned) == 6
     for method, path, op in planned:
         key = keys[(method, path)]
         if key not in callers:

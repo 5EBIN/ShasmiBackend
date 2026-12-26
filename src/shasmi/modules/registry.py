@@ -10,6 +10,7 @@ from shasmi.modules.boq import crews, layout, markups, price_codes, recalc
 from shasmi.modules.library import commands as library_commands
 from shasmi.modules.library import versions as library_versions
 from shasmi.modules.notifications import settings as notification_settings
+from shasmi.modules.post_contract import commands as post_contract_commands
 from shasmi.modules.procurement import commands as procurement_commands
 from shasmi.modules.projects import commands as project_commands
 from shasmi.modules.ra import commands as ra_commands
@@ -40,6 +41,7 @@ def build_bus() -> CommandBus:
     approval_commands.register(bus)
     procurement_commands.register(bus)
     notification_settings.register(bus)
+    post_contract_commands.register(bus)
     admin_commands.register(bus)
     admin_commands.register(bus, admin_mfa.COMMANDS)
     return bus

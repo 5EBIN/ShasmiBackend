@@ -1,8 +1,9 @@
 """/v1/orgs/{org_id}/settings: company settings that are Sebin's calls (Sprint 3 T0, tracks T3 and T7).
 
 contract-defaults: the rules a new contract starts from (retention, advance recovery, profit on
-variations, indexation, claim notice periods); notifications: which events send email (T7: approval
-requests and decisions and IPC certified, on unless the company turns them off). Changing them needs
+variations, indexation, claim notice periods), the FIDIC 2017 preset until the company sets its own;
+notifications: which events send email (T7: approval requests and decisions and IPC certified, on
+unless the company turns them off). Changing them needs
 org.policies.manage (CRITICAL), like the company's other rules.
 """
 
@@ -20,12 +21,11 @@ from shasmi.api.routes._http import (
     dispatch,
     etag_from_body,
     if_match,
-    not_built,
     router,
-    stub,
 )
 from shasmi.modules._settings import ContractDefaults, NotificationSettings
 from shasmi.modules.notifications.settings import notifications_body
+from shasmi.modules.post_contract import commands as post_contract
 from shasmi.modules.post_contract.schemas import ContractRules
 from shasmi.platform.http import Authorized, require
 from shasmi.platform.uow import Caller
@@ -38,24 +38,26 @@ S = "/orgs/{org_id}/settings"
 KEY = "org.policies.manage"
 
 
-@routes.get(S + "/contract-defaults", openapi_extra=stub("T3"))
+@routes.get(S + "/contract-defaults")
 def get_contract_defaults(auth: Annotated[Authorized, require(KEY)]) -> ContractDefaults:
-    """The company's default contract rules (every value null until set)."""
-    not_built("contract defaults read", "T3")
+    """The company's default contract rules (the FIDIC 2017 preset, version 1, until it sets its own)."""
+    return ContractDefaults.model_validate(post_contract.defaults_body(auth.uow))
 
 
 @routes.patch(
     S + "/contract-defaults",
-    openapi_extra=stub("T3", VERSIONED),
+    openapi_extra=VERSIONED,
     responses=VERSIONED_RESPONSES,
     response_model=ContractDefaults,
 )
 def patch_contract_defaults(
+    request: Request,
     body: Annotated[ContractRules, Body(media_type=MERGE)],
     caller: Annotated[Caller, require(KEY, hold=False)],
 ) -> JSONResponse:
     """Set the company's default contract rules (existing contracts keep their own)."""
-    not_built("org.contract_defaults.update", "T3")
+    on = On(None, {}, if_match(request), lambda b: b.get("version") if isinstance(b, dict) else None)
+    return dispatch(request, caller, "org.contract_defaults.update", body, on)
 
 
 @routes.get(S + "/notifications", response_model=NotificationSettings)

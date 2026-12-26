@@ -1,4 +1,4 @@
-"""Module facade (Sprint 3 T0: contract only; track T3 builds it).
+"""Module facade (built in Sprint 3 T3).
 
 The frozen contract BOQ, its rules (all per contract, from company defaults), variations, contract sums,
 IPCs, and seams for price adjustment, subcontractor certificates and claims (wire models in `schemas`).
@@ -24,24 +24,4 @@ FACADE = Facade(
         "finance.read",
     ),
 )
-PLANNED_COMMANDS: tuple[str, ...] = (
-    "contract.freeze",
-    "contract.update",
-    "contract.milestones.set",
-    "variation.raise",
-    "variation.update",
-    "variation.approve",
-    "contract.sum.record",
-    "ipc.open",
-    "ipc.valuations.set",
-    "ipc.materials.set",
-    "ipc.submit",
-    "ipc.certify",
-    "ipc.print",
-    "contract.indices.set",
-    "subcert.open",
-    "subcert.certify",
-    "claim.create",
-    "claim.update",
-    "org.contract_defaults.update",
-)
+PLANNED_COMMANDS: tuple[str, ...] = ()

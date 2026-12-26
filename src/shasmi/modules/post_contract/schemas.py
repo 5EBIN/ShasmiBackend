@@ -85,11 +85,14 @@ class ContractFreeze(StrictModel):
 
 
 class ContractPatch(StrictModel):
-    """Change the contract's own rules (contract.edit). The frozen BOQ itself never changes."""
+    """Change the contract's own rules (contract.edit). The frozen BOQ itself never changes. The taking-over
+    date releases the first part of retention and the end of the defects period the rest (FIDIC 14.9)."""
 
     advance_amount: Amount | None = None
     vat_pct: Pct | None = None
     rules: ContractRules | None = None
+    taking_over_on: date | None = None
+    defects_expiry_on: date | None = None
 
 
 class Milestone(StrictModel):
@@ -118,6 +121,8 @@ class Contract(StrictModel):
     vat_pct: Pct | None = None
     rules: ContractRules
     milestones: list[Milestone]
+    taking_over_on: date | None = None
+    defects_expiry_on: date | None = None
     frozen_at: datetime
     frozen_by: UUID
     version: int

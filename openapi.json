@@ -2415,6 +2415,18 @@
             "x-precision": 20,
             "x-scale": 4
           },
+          "defects_expiry_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Defects Expiry On"
+          },
           "frozen_at": {
             "format": "date-time",
             "title": "Frozen At",
@@ -2439,6 +2451,18 @@
           },
           "rules": {
             "$ref": "#/components/schemas/ContractRules"
+          },
+          "taking_over_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taking Over On"
           },
           "vat_pct": {
             "anyOf": [
@@ -2582,7 +2606,7 @@
       },
       "ContractPatch": {
         "additionalProperties": false,
-        "description": "Change the contract's own rules (contract.edit). The frozen BOQ itself never changes.",
+        "description": "Change the contract's own rules (contract.edit). The frozen BOQ itself never changes. The taking-over\ndate releases the first part of retention and the end of the defects period the rest (FIDIC 14.9).",
         "properties": {
           "advance_amount": {
             "anyOf": [
@@ -2600,6 +2624,18 @@
             ],
             "title": "Advance Amount"
           },
+          "defects_expiry_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Defects Expiry On"
+          },
           "rules": {
             "anyOf": [
               {
@@ -2609,6 +2645,18 @@
                 "type": "null"
               }
             ]
+          },
+          "taking_over_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taking Over On"
           },
           "vat_pct": {
             "anyOf": [
@@ -29369,25 +29417,12 @@
         "summary": "List Claims",
         "tags": [
           "post_contract"
-        ],
-        "x-shasmi-stub": "T3"
+        ]
       },
       "post": {
         "description": "Log a claim event; its notice and full-claim dates follow the contract's notice periods (seam).",
         "operationId": "post_contract_log_claim",
         "parameters": [
-          {
-            "description": "The organisation (every org route checks membership)",
-            "in": "path",
-            "name": "org_id",
-            "required": true,
-            "schema": {
-              "description": "The organisation (every org route checks membership)",
-              "format": "uuid",
-              "title": "Org Id",
-              "type": "string"
-            }
-          },
           {
             "description": "The project",
             "in": "path",
@@ -29397,6 +29432,18 @@
               "description": "The project",
               "format": "uuid",
               "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
               "type": "string"
             }
           },
@@ -29484,8 +29531,7 @@
         "summary": "Log Claim",
         "tags": [
           "post_contract"
-        ],
-        "x-shasmi-stub": "T3"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/claims/{claim_id}": {
@@ -29493,6 +29539,18 @@
         "description": "Record a claim's notice, submission or outcome (seam).",
         "operationId": "post_contract_patch_claim",
         "parameters": [
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
           {
             "in": "path",
             "name": "claim_id",
@@ -29512,18 +29570,6 @@
               "description": "The organisation (every org route checks membership)",
               "format": "uuid",
               "title": "Org Id",
-              "type": "string"
-            }
-          },
-          {
-            "description": "The project",
-            "in": "path",
-            "name": "project_id",
-            "required": true,
-            "schema": {
-              "description": "The project",
-              "format": "uuid",
-              "title": "Project Id",
               "type": "string"
             }
           },
@@ -29706,8 +29752,7 @@
         "summary": "Patch Claim",
         "tags": [
           "post_contract"
-        ],
-        "x-shasmi-stub": "T3"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/commitments": {
@@ -30072,13 +30117,24 @@
         "summary": "List Sub Certificates",
         "tags": [
           "post_contract"
-        ],
-        "x-shasmi-stub": "T3"
+        ]
       },
       "post": {
         "description": "Open a payment certificate to a subcontractor (seam).",
         "operationId": "post_contract_open_sub_certificate",
         "parameters": [
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
           {
             "in": "path",
             "name": "commitment_id",
@@ -30098,18 +30154,6 @@
               "description": "The organisation (every org route checks membership)",
               "format": "uuid",
               "title": "Org Id",
-              "type": "string"
-            }
-          },
-          {
-            "description": "The project",
-            "in": "path",
-            "name": "project_id",
-            "required": true,
-            "schema": {
-              "description": "The project",
-              "format": "uuid",
-              "title": "Project Id",
               "type": "string"
             }
           },
@@ -30197,8 +30241,7 @@
         "summary": "Open Sub Certificate",
         "tags": [
           "post_contract"
-        ],
-        "x-shasmi-stub": "T3"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/commitments/{commitment_id}/certificates/{certificate_id}/certify": {
@@ -30334,8 +30377,7 @@
         "summary": "Certify Sub Certificate",
         "tags": [
           "post_contract"
-        ],
-        "x-shasmi-stub": "T3"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/contract": {
@@ -30430,25 +30472,12 @@
         "summary": "Get Contract",
         "tags": [
           "post_contract"
-        ],
-        "x-shasmi-stub": "T3"
+        ]
       },
       "patch": {
         "description": "Change this contract's own rules (retention, advance, profit, indexation, notice periods).",
         "operationId": "post_contract_patch_contract",
         "parameters": [
-          {
-            "description": "The organisation (every org route checks membership)",
-            "in": "path",
-            "name": "org_id",
-            "required": true,
-            "schema": {
-              "description": "The organisation (every org route checks membership)",
-              "format": "uuid",
-              "title": "Org Id",
-              "type": "string"
-            }
-          },
           {
             "description": "The project",
             "in": "path",
@@ -30458,6 +30487,18 @@
               "description": "The project",
               "format": "uuid",
               "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
               "type": "string"
             }
           },
@@ -30640,8 +30681,7 @@
         "summary": "Patch Contract",
         "tags": [
           "post_contract"
-        ],
-        "x-shasmi-stub": "T3"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/contract/freeze": {
@@ -30649,18 +30689,6 @@
         "description": "Freeze the awarded revision as the contract BOQ and take the company's default rules.",
         "operationId": "post_contract_freeze_contract",
         "parameters": [
-          {
-            "description": "The organisation (every org route checks membership)",
-            "in": "path",
-            "name": "org_id",
-            "required": true,
-            "schema": {
-              "description": "The organisation (every org route checks membership)",
-              "format": "uuid",
-              "title": "Org Id",
-              "type": "string"
-            }
-          },
           {
             "description": "The project",
             "in": "path",
@@ -30670,6 +30698,18 @@
               "description": "The project",
               "format": "uuid",
               "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
               "type": "string"
             }
           },
@@ -30757,13 +30797,12 @@
         "summary": "Freeze Contract",
         "tags": [
           "post_contract"
-        ],
-        "x-shasmi-stub": "T3"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/contract/indices": {
       "get": {
-        "description": "The price adjustment schedule (seam; used only where the contract switches indexation on).",
+        "description": "The price adjustment schedule (used only where the contract switches indexation on).",
         "operationId": "post_contract_get_indices",
         "parameters": [
           {
@@ -30853,25 +30892,12 @@
         "summary": "Get Indices",
         "tags": [
           "post_contract"
-        ],
-        "x-shasmi-stub": "T3"
+        ]
       },
       "put": {
-        "description": "Replace the price adjustment schedule and its published index values (seam).",
+        "description": "Replace the price adjustment schedule and its published index values (the contract's version).",
         "operationId": "post_contract_set_indices",
         "parameters": [
-          {
-            "description": "The organisation (every org route checks membership)",
-            "in": "path",
-            "name": "org_id",
-            "required": true,
-            "schema": {
-              "description": "The organisation (every org route checks membership)",
-              "format": "uuid",
-              "title": "Org Id",
-              "type": "string"
-            }
-          },
           {
             "description": "The project",
             "in": "path",
@@ -30881,6 +30907,18 @@
               "description": "The project",
               "format": "uuid",
               "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
               "type": "string"
             }
           },
@@ -31063,8 +31101,7 @@
         "summary": "Set Indices",
         "tags": [
           "post_contract"
-        ],
-        "x-shasmi-stub": "T3"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/contract/milestones": {
@@ -31072,18 +31109,6 @@
         "description": "Replace the milestone plan used for progress by milestone.",
         "operationId": "post_contract_set_milestones",
         "parameters": [
-          {
-            "description": "The organisation (every org route checks membership)",
-            "in": "path",
-            "name": "org_id",
-            "required": true,
-            "schema": {
-              "description": "The organisation (every org route checks membership)",
-              "format": "uuid",
-              "title": "Org Id",
-              "type": "string"
-            }
-          },
           {
             "description": "The project",
             "in": "path",
@@ -31093,6 +31118,18 @@
               "description": "The project",
               "format": "uuid",
               "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
               "type": "string"
             }
           },
@@ -31275,8 +31312,7 @@
         "summary": "Set Milestones",
         "tags": [
           "post_contract"
-        ],
-        "x-shasmi-stub": "T3"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/contract/sums": {
@@ -31401,8 +31437,7 @@
         "summary": "List Contract Sums",
         "tags": [
           "post_contract"
-        ],
-        "x-shasmi-stub": "T3"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/contract/sums/{sum_id}/entries": {
@@ -31410,6 +31445,18 @@
         "description": "Record spend against a contract sum (a daywork sheet, an instructed provisional sum).",
         "operationId": "post_contract_record_sum_entry",
         "parameters": [
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
           {
             "in": "path",
             "name": "sum_id",
@@ -31429,18 +31476,6 @@
               "description": "The organisation (every org route checks membership)",
               "format": "uuid",
               "title": "Org Id",
-              "type": "string"
-            }
-          },
-          {
-            "description": "The project",
-            "in": "path",
-            "name": "project_id",
-            "required": true,
-            "schema": {
-              "description": "The project",
-              "format": "uuid",
-              "title": "Project Id",
               "type": "string"
             }
           },
@@ -31528,8 +31563,7 @@
         "summary": "Record Sum Entry",
         "tags": [
           "post_contract"
-        ],
-        "x-shasmi-stub": "T3"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/cost-code-links": {
@@ -33952,7 +33986,7 @@
     },
     "/v1/orgs/{org_id}/projects/{project_id}/ipcs": {
       "get": {
-        "description": "IPCs, newest first.",
+        "description": "IPCs, newest first, each with its totals (lines left out).",
         "operationId": "post_contract_list_ipcs",
         "parameters": [
           {
@@ -34072,25 +34106,12 @@
         "summary": "List Ipcs",
         "tags": [
           "post_contract"
-        ],
-        "x-shasmi-stub": "T3"
+        ]
       },
       "post": {
         "description": "Open the next IPC period.",
         "operationId": "post_contract_open_ipc",
         "parameters": [
-          {
-            "description": "The organisation (every org route checks membership)",
-            "in": "path",
-            "name": "org_id",
-            "required": true,
-            "schema": {
-              "description": "The organisation (every org route checks membership)",
-              "format": "uuid",
-              "title": "Org Id",
-              "type": "string"
-            }
-          },
           {
             "description": "The project",
             "in": "path",
@@ -34100,6 +34121,18 @@
               "description": "The project",
               "format": "uuid",
               "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
               "type": "string"
             }
           },
@@ -34187,13 +34220,12 @@
         "summary": "Open Ipc",
         "tags": [
           "post_contract"
-        ],
-        "x-shasmi-stub": "T3"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/ipcs/{ipc_id}": {
       "get": {
-        "description": "One IPC: valuation lines (ours beside theirs), materials on site and totals.",
+        "description": "One IPC with its valuation lines (ours beside theirs), materials on site and totals.",
         "operationId": "post_contract_get_ipc",
         "parameters": [
           {
@@ -34293,15 +34325,26 @@
         "summary": "Get Ipc",
         "tags": [
           "post_contract"
-        ],
-        "x-shasmi-stub": "T3"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/ipcs/{ipc_id}/certify": {
       "post": {
-        "description": "Certify and lock the IPC (never by the person who prepared it).",
+        "description": "Certify and lock the IPC (never by the person who submitted it).",
         "operationId": "post_contract_certify_ipc",
         "parameters": [
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
           {
             "in": "path",
             "name": "ipc_id",
@@ -34321,18 +34364,6 @@
               "description": "The organisation (every org route checks membership)",
               "format": "uuid",
               "title": "Org Id",
-              "type": "string"
-            }
-          },
-          {
-            "description": "The project",
-            "in": "path",
-            "name": "project_id",
-            "required": true,
-            "schema": {
-              "description": "The project",
-              "format": "uuid",
-              "title": "Project Id",
               "type": "string"
             }
           },
@@ -34420,8 +34451,7 @@
         "summary": "Certify Ipc",
         "tags": [
           "post_contract"
-        ],
-        "x-shasmi-stub": "T3"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/ipcs/{ipc_id}/materials": {
@@ -34429,6 +34459,18 @@
         "description": "Replace the IPC's materials on site.",
         "operationId": "post_contract_set_materials",
         "parameters": [
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
           {
             "in": "path",
             "name": "ipc_id",
@@ -34448,18 +34490,6 @@
               "description": "The organisation (every org route checks membership)",
               "format": "uuid",
               "title": "Org Id",
-              "type": "string"
-            }
-          },
-          {
-            "description": "The project",
-            "in": "path",
-            "name": "project_id",
-            "required": true,
-            "schema": {
-              "description": "The project",
-              "format": "uuid",
-              "title": "Project Id",
               "type": "string"
             }
           },
@@ -34642,8 +34672,7 @@
         "summary": "Set Materials",
         "tags": [
           "post_contract"
-        ],
-        "x-shasmi-stub": "T3"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/ipcs/{ipc_id}/prints": {
@@ -34781,8 +34810,7 @@
         "summary": "Print Ipc",
         "tags": [
           "post_contract"
-        ],
-        "x-shasmi-stub": "T3"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/ipcs/{ipc_id}/submit": {
@@ -34790,6 +34818,18 @@
         "description": "Submit the IPC for certification.",
         "operationId": "post_contract_submit_ipc",
         "parameters": [
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
           {
             "in": "path",
             "name": "ipc_id",
@@ -34809,18 +34849,6 @@
               "description": "The organisation (every org route checks membership)",
               "format": "uuid",
               "title": "Org Id",
-              "type": "string"
-            }
-          },
-          {
-            "description": "The project",
-            "in": "path",
-            "name": "project_id",
-            "required": true,
-            "schema": {
-              "description": "The project",
-              "format": "uuid",
-              "title": "Project Id",
               "type": "string"
             }
           },
@@ -34898,8 +34926,7 @@
         "summary": "Submit Ipc",
         "tags": [
           "post_contract"
-        ],
-        "x-shasmi-stub": "T3"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/ipcs/{ipc_id}/valuations": {
@@ -34907,6 +34934,18 @@
         "description": "Replace the IPC's valuation lines (by quantity, percent complete or milestone).",
         "operationId": "post_contract_set_valuations",
         "parameters": [
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
           {
             "in": "path",
             "name": "ipc_id",
@@ -34926,18 +34965,6 @@
               "description": "The organisation (every org route checks membership)",
               "format": "uuid",
               "title": "Org Id",
-              "type": "string"
-            }
-          },
-          {
-            "description": "The project",
-            "in": "path",
-            "name": "project_id",
-            "required": true,
-            "schema": {
-              "description": "The project",
-              "format": "uuid",
-              "title": "Project Id",
               "type": "string"
             }
           },
@@ -35120,8 +35147,7 @@
         "summary": "Set Valuations",
         "tags": [
           "post_contract"
-        ],
-        "x-shasmi-stub": "T3"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/items/{node_id}/price-code": {
@@ -48436,25 +48462,12 @@
         "summary": "List Variations",
         "tags": [
           "post_contract"
-        ],
-        "x-shasmi-stub": "T3"
+        ]
       },
       "post": {
         "description": "Raise a variation by instruction or by request for proposal.",
         "operationId": "post_contract_raise_variation",
         "parameters": [
-          {
-            "description": "The organisation (every org route checks membership)",
-            "in": "path",
-            "name": "org_id",
-            "required": true,
-            "schema": {
-              "description": "The organisation (every org route checks membership)",
-              "format": "uuid",
-              "title": "Org Id",
-              "type": "string"
-            }
-          },
           {
             "description": "The project",
             "in": "path",
@@ -48464,6 +48477,18 @@
               "description": "The project",
               "format": "uuid",
               "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
               "type": "string"
             }
           },
@@ -48551,8 +48576,7 @@
         "summary": "Raise Variation",
         "tags": [
           "post_contract"
-        ],
-        "x-shasmi-stub": "T3"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/variations/{variation_id}": {
@@ -48657,13 +48681,24 @@
         "summary": "Get Variation",
         "tags": [
           "post_contract"
-        ],
-        "x-shasmi-stub": "T3"
+        ]
       },
       "patch": {
         "description": "Change a variation before it is decided.",
         "operationId": "post_contract_patch_variation",
         "parameters": [
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
           {
             "in": "path",
             "name": "variation_id",
@@ -48683,18 +48718,6 @@
               "description": "The organisation (every org route checks membership)",
               "format": "uuid",
               "title": "Org Id",
-              "type": "string"
-            }
-          },
-          {
-            "description": "The project",
-            "in": "path",
-            "name": "project_id",
-            "required": true,
-            "schema": {
-              "description": "The project",
-              "format": "uuid",
-              "title": "Project Id",
               "type": "string"
             }
           },
@@ -48877,8 +48900,7 @@
         "summary": "Patch Variation",
         "tags": [
           "post_contract"
-        ],
-        "x-shasmi-stub": "T3"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/variations/{variation_id}/approve": {
@@ -48886,6 +48908,18 @@
         "description": "Approve a variation at its valued amount.",
         "operationId": "post_contract_approve_variation",
         "parameters": [
+          {
+            "description": "The project",
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "description": "The project",
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
           {
             "in": "path",
             "name": "variation_id",
@@ -48905,18 +48939,6 @@
               "description": "The organisation (every org route checks membership)",
               "format": "uuid",
               "title": "Org Id",
-              "type": "string"
-            }
-          },
-          {
-            "description": "The project",
-            "in": "path",
-            "name": "project_id",
-            "required": true,
-            "schema": {
-              "description": "The project",
-              "format": "uuid",
-              "title": "Project Id",
               "type": "string"
             }
           },
@@ -49004,13 +49026,12 @@
         "summary": "Approve Variation",
         "tags": [
           "post_contract"
-        ],
-        "x-shasmi-stub": "T3"
+        ]
       }
     },
     "/v1/orgs/{org_id}/settings/contract-defaults": {
       "get": {
-        "description": "The company's default contract rules (every value null until set).",
+        "description": "The company's default contract rules (the FIDIC 2017 preset, version 1, until it sets its own).",
         "operationId": "settings_get_contract_defaults",
         "parameters": [
           {
@@ -49088,8 +49109,7 @@
         "summary": "Get Contract Defaults",
         "tags": [
           "settings"
-        ],
-        "x-shasmi-stub": "T3"
+        ]
       },
       "patch": {
         "description": "Set the company's default contract rules (existing contracts keep their own).",
@@ -49286,8 +49306,7 @@
         "summary": "Patch Contract Defaults",
         "tags": [
           "settings"
-        ],
-        "x-shasmi-stub": "T3"
+        ]
       }
     },
     "/v1/orgs/{org_id}/settings/notifications": {
