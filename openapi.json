@@ -5238,7 +5238,8 @@
               "IMPORT_APPLY",
               "EXPORT",
               "PRINT",
-              "TEMPLATE_COPY"
+              "TEMPLATE_COPY",
+              "IPC_PRINT"
             ],
             "title": "Kind",
             "type": "string"

@@ -16,7 +16,7 @@ from shasmi.api.types import StrictModel
 
 __all__ = ["Job", "JobKind", "JobResult", "JobStatus"]
 
-JobKind = Literal["RECALC", "IMPORT_PARSE", "IMPORT_APPLY", "EXPORT", "PRINT", "TEMPLATE_COPY"]
+JobKind = Literal["RECALC", "IMPORT_PARSE", "IMPORT_APPLY", "EXPORT", "PRINT", "TEMPLATE_COPY", "IPC_PRINT"]
 JobStatus = Literal["QUEUED", "RUNNING", "DONE", "FAILED", "CANCELLED"]
 
 
