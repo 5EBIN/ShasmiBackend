@@ -33,8 +33,14 @@ Required: `SHASMI_DB_DSN` (app login, a member of `shasmi_app`, no password in t
 1. Install the Supabase CLI and Docker. Once per clone: `cd supabase && supabase gen signing-key
    --algorithm ES256` (writes the gitignored `supabase/signing_keys.json`, so Auth signs with ES256
    and publishes a JWKS, as hosted projects do).
-2. `supabase start -x vector,logflare,imgproxy,postgres-meta,supavisor,realtime,studio,edge-runtime`
-   (database, Auth, Storage with the private `shasmi` bucket, Mailpit on 54324, SMTP on 54325).
+2. `SHASMI_TURNSTILE_SECRET=1x0000000000000000000000000000000AA supabase start -x vector,logflare,imgproxy,postgres-meta,supavisor,realtime,studio,edge-runtime`
+   (database, Auth, Storage with the private `shasmi` bucket, Mailpit on 54324, SMTP on 54325). Auth asks
+   for a Cloudflare Turnstile token on sign-up and password sign-in (Sprint 3 T7); the secret above is
+   Cloudflare's always-pass test secret, and the web app uses the matching test site key
+   (`turnstileSiteKey` in config.json). Where the machine can't reach Cloudflare, add
+   `SUPABASE_AUTH_CAPTCHA_ENABLED=false` (Supabase CLI config override). A hosted project sets its real
+   Turnstile secret in the dashboard (Authentication > Attack Protection) and keeps Supabase's rate limits.
+   Mail from `shasmi relay` (approval requests and decisions, IPC certified) lands in Mailpit too.
 3. Migrate a database on it. Supabase's `postgres` login has CREATEROLE but is not a superuser, so on
    Postgres 16+ it needs `createrole_self_grant` to use the roles migration 0001 creates:
    `PGOPTIONS="-c createrole_self_grant=set,inherit" SHASMI_MIGRATE_DSN=... alembic upgrade head`.

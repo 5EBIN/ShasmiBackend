@@ -241,12 +241,17 @@
       "web3": 30
     },
 
-    // Configure one of the supported captcha providers: `hcaptcha`, `turnstile`.
-    // "captcha": {
-    //   "enabled": true,
-    //   "provider": "hcaptcha",
-    //   "secret": ""
-    // },
+    // Sign-up abuse limit (Sprint 3 T7): Cloudflare Turnstile through Supabase Auth's CAPTCHA, on top of
+    // the rate limits above. Supabase then asks for a token on sign-up, password sign-in, magic link and
+    // recovery. Locally the secret is Cloudflare's always-pass test secret
+    // (1x0000000000000000000000000000000AA, developers.cloudflare.com/turnstile/troubleshooting/testing),
+    // exported as SHASMI_TURNSTILE_SECRET by tools/e2e_stack.py; a hosted project sets its real secret
+    // in the dashboard (Authentication > Attack Protection), never from this file.
+    "captcha": {
+      "enabled": true,
+      "provider": "turnstile",
+      "secret": "env(SHASMI_TURNSTILE_SECRET)"
+    },
 
     "email": {
       // Allow/disallow the email provider. When false, users can't sign up or sign in with email.

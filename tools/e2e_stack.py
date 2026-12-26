@@ -33,6 +33,15 @@ STATE = ROOT / ".e2e"  # gitignored: pids, logs, env
 DB = "shasmi_e2e"
 SKIP = "vector,logflare,imgproxy,postgres-meta,supavisor,realtime,studio,edge-runtime"
 PROCS = ("serve", "worker", "relay")
+# Cloudflare Turnstile's always-pass test keys (developers.cloudflare.com/turnstile/troubleshooting/testing):
+# the local stack's CAPTCHA (supabase/config.jsonc) accepts the dummy token they produce. Where the
+# machine can't reach Cloudflare, SUPABASE_AUTH_CAPTCHA_ENABLED=false starts the stack without it.
+TURNSTILE_TEST_SECRET = "1x0000000000000000000000000000000AA"  # noqa: S105 - Cloudflare's public test secret
+TURNSTILE_TEST_SITE_KEY = "1x00000000000000000000AA"
+
+
+def _captcha_on() -> bool:
+    return os.environ.get("SUPABASE_AUTH_CAPTCHA_ENABLED", "true").lower() != "false"
 
 
 def _run(*cmd: str, env: dict[str, str] | None = None) -> str:
@@ -89,7 +98,8 @@ def up(port: int) -> dict[str, str]:
     down()
     st = _status()
     if st is None:
-        _run("supabase", "start", "-x", SKIP)
+        captcha = {"SHASMI_TURNSTILE_SECRET": TURNSTILE_TEST_SECRET}
+        _run("supabase", "start", "-x", SKIP, env=os.environ | captcha)
         st = _status()
     if st is None:
         raise SystemExit("supabase start did not bring the stack up")
@@ -153,6 +163,7 @@ def up(port: int) -> dict[str, str]:
         "E2E_SUPABASE_URL": st["API_URL"],
         "E2E_ANON_KEY": st["PUBLISHABLE_KEY"],
         "E2E_ADMIN_DSN": f"postgresql://postgres@127.0.0.1:54322/{DB}",  # perf seeding and the restore drill
+        "E2E_TURNSTILE_SITE_KEY": TURNSTILE_TEST_SITE_KEY if _captcha_on() else "",
     }
     (STATE / "env").write_text("".join(f"{k}={v}\n" for k, v in out.items()))
     return out
