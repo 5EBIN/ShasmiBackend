@@ -1,4 +1,4 @@
-"""Module facade (Sprint 3 T0: contract only; track T9 builds it).
+"""Module facade (built in Sprint 3 T9).
 
 Monthly cash flow and the S-curve from the IPC plan, and the earned value seam (wire models in `schemas`).
 """
@@ -16,7 +16,4 @@ FACADE = Facade(
         "finance.read",
     ),
 )
-PLANNED_COMMANDS: tuple[str, ...] = (
-    "cashflow.settings.update",
-    "cashflow.plan.set",
-)
+PLANNED_COMMANDS: tuple[str, ...] = ()

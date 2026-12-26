@@ -1,19 +1,21 @@
 """/v1/orgs/{org_id}/projects/{project_id}/cashflow: monthly cash flow and S-curve from the IPC plan (T9).
 
-Sprint 3 T0 contract: every route has its final shape and permission check and answers 501 until T9
-builds it. Retention and advance recovery come from the contract's rules; the payment delay is a
-per-contract setting, null until someone sets it. Earned value is a seam (it needs actual cost and a
-CPM programme).
+Built in Sprint 3 T9 (shasmi.modules.schedule). The forecast runs the contract's IPC rules on the planned
+value per month; the payment delay is the cash flow's own setting, the contract's payment period until
+someone sets it. Every route needs the frozen contract (404 before). Earned value is a seam: planned value
+and the work certified to date; actual cost waits for cost capture.
 """
 
 from __future__ import annotations
 
-from typing import Annotated
+from typing import Annotated, Any
+from uuid import UUID
 
-from fastapi import Body
+from fastapi import Body, Request
 from fastapi.responses import JSONResponse
 
-from shasmi.api.routes._http import VERSIONED, VERSIONED_RESPONSES, not_built, router, stub
+from shasmi.api.routes._http import VERSIONED, VERSIONED_RESPONSES, On, dispatch, if_match, project_of, router
+from shasmi.modules.schedule import commands as sc
 from shasmi.modules.schedule.schemas import Cashflow, CashflowPlan, CashflowSettings, EarnedValue
 from shasmi.platform.http import Authorized, require
 from shasmi.platform.uow import Caller
@@ -26,37 +28,49 @@ CF = "/orgs/{org_id}/projects/{project_id}/cashflow"
 PR = "project_id"
 
 
-@routes.get(CF, openapi_extra=stub("T9"))
+def _version(body: Any) -> Any:
+    return body.get("version") if isinstance(body, dict) else None
+
+
+@routes.get(CF)
 def get_cashflow(auth: Annotated[Authorized, require("finance.read", project=PR)]) -> Cashflow:
     """The monthly forecast against certified actuals, with running totals for the S-curve."""
-    not_built("cashflow read", "T9")
+    return Cashflow.model_validate(sc.cashflow_body(auth.uow, sc.project_row(auth.uow, project_of(auth))))
 
 
 @routes.patch(
     CF + "/settings",
-    openapi_extra=stub("T9", VERSIONED),
+    openapi_extra=VERSIONED,
     responses=VERSIONED_RESPONSES,
     response_model=Cashflow,
 )
 def patch_cashflow_settings(
+    project_id: UUID,
+    request: Request,
     body: Annotated[CashflowSettings, Body(media_type=MERGE)],
     caller: Annotated[Caller, require("cashflow.edit", project=PR, hold=False)],
 ) -> JSONResponse:
     """Set the forecast's assumptions (payment delay, start month)."""
-    not_built("cashflow.settings.update", "T9")
+    on = On(project_id, {}, if_match(request), _version)
+    return dispatch(request, caller, "cashflow.settings.update", body, on)
 
 
-@routes.put(
-    CF + "/plan", openapi_extra=stub("T9", VERSIONED), responses=VERSIONED_RESPONSES, response_model=Cashflow
-)
+# registry-allow-duplicate: route glue, one per operation; the command it sends differs
+@routes.put(CF + "/plan", openapi_extra=VERSIONED, responses=VERSIONED_RESPONSES, response_model=Cashflow)
 def set_cashflow_plan(
-    body: CashflowPlan, caller: Annotated[Caller, require("cashflow.edit", project=PR, hold=False)]
+    project_id: UUID,
+    request: Request,
+    body: CashflowPlan,
+    caller: Annotated[Caller, require("cashflow.edit", project=PR, hold=False)],
 ) -> JSONResponse:
     """Replace the planned value per month."""
-    not_built("cashflow.plan.set", "T9")
+    on = On(project_id, {}, if_match(request), _version)
+    return dispatch(request, caller, "cashflow.plan.set", body, on)
 
 
-@routes.get(CF + "/earned-value", openapi_extra=stub("T9"))
+@routes.get(CF + "/earned-value")
 def get_earned_value(auth: Annotated[Authorized, require("finance.read", project=PR)]) -> EarnedValue:
-    """Earned value against plan (seam)."""
-    not_built("earned value read", "T9")
+    """Earned value against plan (seam: planned value and work certified to date; no actual cost yet)."""
+    return EarnedValue.model_validate(
+        sc.earned_value_body(auth.uow, sc.project_row(auth.uow, project_of(auth)))
+    )

@@ -19,7 +19,7 @@ PLANNED_IN = (
     "procurement", "post_contract", "takeoff", "schedule", "_settings",
 )  # fmt: skip
 # Sprint 3 T0: the planned routes per track (each track removes its marks as it builds them).
-PLANNED = {"T2": 2, "T9": 4}
+PLANNED = {"T2": 2}
 
 
 def _permission(route: APIRoute) -> str | None:

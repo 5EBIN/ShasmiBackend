@@ -16,6 +16,7 @@ from shasmi.modules.projects import commands as project_commands
 from shasmi.modules.ra import commands as ra_commands
 from shasmi.modules.reports import commands as report_commands
 from shasmi.modules.revisions import commands as revision_commands
+from shasmi.modules.schedule import commands as schedule_commands
 from shasmi.modules.takeoff import commands as takeoff_commands
 from shasmi.platform.bus import CommandBus
 
@@ -42,6 +43,7 @@ def build_bus() -> CommandBus:
     procurement_commands.register(bus)
     notification_settings.register(bus)
     post_contract_commands.register(bus)
+    schedule_commands.register(bus)
     admin_commands.register(bus)
     admin_commands.register(bus, admin_mfa.COMMANDS)
     return bus

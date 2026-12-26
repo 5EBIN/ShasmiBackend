@@ -28403,13 +28403,12 @@
         "summary": "Get Cashflow",
         "tags": [
           "cashflow"
-        ],
-        "x-shasmi-stub": "T9"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/cashflow/earned-value": {
       "get": {
-        "description": "Earned value against plan (seam).",
+        "description": "Earned value against plan (seam: planned value and work certified to date; no actual cost yet).",
         "operationId": "cashflow_get_earned_value",
         "parameters": [
           {
@@ -28499,8 +28498,7 @@
         "summary": "Get Earned Value",
         "tags": [
           "cashflow"
-        ],
-        "x-shasmi-stub": "T9"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/cashflow/plan": {
@@ -28508,18 +28506,6 @@
         "description": "Replace the planned value per month.",
         "operationId": "cashflow_set_cashflow_plan",
         "parameters": [
-          {
-            "description": "The organisation (every org route checks membership)",
-            "in": "path",
-            "name": "org_id",
-            "required": true,
-            "schema": {
-              "description": "The organisation (every org route checks membership)",
-              "format": "uuid",
-              "title": "Org Id",
-              "type": "string"
-            }
-          },
           {
             "description": "The project",
             "in": "path",
@@ -28529,6 +28515,18 @@
               "description": "The project",
               "format": "uuid",
               "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
               "type": "string"
             }
           },
@@ -28711,8 +28709,7 @@
         "summary": "Set Cashflow Plan",
         "tags": [
           "cashflow"
-        ],
-        "x-shasmi-stub": "T9"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/cashflow/settings": {
@@ -28720,18 +28717,6 @@
         "description": "Set the forecast's assumptions (payment delay, start month).",
         "operationId": "cashflow_patch_cashflow_settings",
         "parameters": [
-          {
-            "description": "The organisation (every org route checks membership)",
-            "in": "path",
-            "name": "org_id",
-            "required": true,
-            "schema": {
-              "description": "The organisation (every org route checks membership)",
-              "format": "uuid",
-              "title": "Org Id",
-              "type": "string"
-            }
-          },
           {
             "description": "The project",
             "in": "path",
@@ -28741,6 +28726,18 @@
               "description": "The project",
               "format": "uuid",
               "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The organisation (every org route checks membership)",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "description": "The organisation (every org route checks membership)",
+              "format": "uuid",
+              "title": "Org Id",
               "type": "string"
             }
           },
@@ -28923,8 +28920,7 @@
         "summary": "Patch Cashflow Settings",
         "tags": [
           "cashflow"
-        ],
-        "x-shasmi-stub": "T9"
+        ]
       }
     },
     "/v1/orgs/{org_id}/projects/{project_id}/checkouts": {
