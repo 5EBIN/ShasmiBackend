@@ -16,8 +16,9 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from decimal import Decimal
 
-from shasmi.core.money import D, engine_context, quantize
+from shasmi.core.money import D, Kind, engine_context, quantize
 from shasmi.core.problems import ProblemType, ShasmiError
+from shasmi.engine.rounding import DEFAULT_POLICY
 
 __all__ = [
     "QTY_PLACES",
@@ -108,7 +109,9 @@ def scale_from_calibration(cal: Calibration, aspect: Decimal) -> Decimal:
         d = _dist(cal.a, cal.b, aspect)
         if d == 0 or cal.length <= 0:
             raise _bad("Calibrate with two different points and a length above zero")
-        return quantize(cal.length / d, 8)
+        # Not core.money.quantize: a quotient of click positions carries the engine's 50 digits, which
+        # D() refuses; the engine's own cache rounding takes it in one HALF_UP step (d_factor, 8 places).
+        return DEFAULT_POLICY.cache(Kind.FACTOR, cal.length / d)
 
 
 def scale_from_ratio(ratio: Decimal, unit: str, page_width_pt: Decimal) -> Decimal:
@@ -166,4 +169,4 @@ def measure(shape: Shape, sc: Scale) -> Measured:
                 raw *= depth
         if raw < 0:
             raise _bad("The cutouts are larger than the area")
-        return Measured(quantize(raw, QTY_PLACES), _unit(geometry, unit))
+        return Measured(DEFAULT_POLICY.cache(Kind.QTY, raw), _unit(geometry, unit))  # d_qty: QTY_PLACES

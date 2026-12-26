@@ -5,10 +5,13 @@ from __future__ import annotations
 from decimal import Decimal
 
 import pytest
+from hypothesis import assume, given, settings
+from hypothesis import strategies as st
 
-from shasmi.core.money import D
+from shasmi.core.money import D, Kind
 from shasmi.core.problems import ShasmiError
 from shasmi.modules.takeoff.geometry import (
+    QTY_PLACES,
     Calibration,
     Scale,
     Shape,
@@ -66,3 +69,36 @@ def test_scales_from_calibration_and_ratio() -> None:
         scale_from_ratio(D("100"), "yd", D("1000"))
     with pytest.raises(ShasmiError):
         scale_from_calibration(Calibration(cal.a, cal.a, D("1")), HALF)
+
+
+# Points as the viewer sends them: a click divided by the page size, so up to 17 significant digits that
+# rarely divide evenly. Square roots and quotients of such points run past the engine's 50 digits.
+_CLICK = st.decimals(min_value=D("0"), max_value=D("1"), places=17, allow_nan=False, allow_infinity=False)
+_PT = st.tuples(_CLICK, _CLICK)
+
+
+@settings(max_examples=200, deadline=None)
+@given(
+    a=_PT, b=_PT, length=st.sampled_from(["10", "7.25", "3"]), aspect=st.sampled_from(["0.7075", "0.5", "1"])
+)
+def test_screen_clicks_calibrate_and_measure(
+    a: tuple[Decimal, Decimal], b: tuple[Decimal, Decimal], length: str, aspect: str
+) -> None:
+    assume(a != b)
+    scale = scale_from_calibration(Calibration(a, b, D(length)), D(aspect))
+    assert scale > 0 and scale.as_tuple().exponent == -8
+    got = measure(Shape("LINEAR", [a, b]), Scale(scale, "m", D(aspect))).qty
+    assert got is not None and got.as_tuple().exponent == -6
+    # The calibrated pair measures back to its known length, within the scale's 8 decimal places.
+    assert abs(got - D(length)) <= D("0.0001") * max(D(1), D(length))
+
+
+def test_rounding_of_long_quotients_is_one_step_half_up() -> None:
+    assert QTY_PLACES == Kind.QTY.spec.scale  # quantities round to the d_qty column's scale
+    a, b = (
+        (D("0.08403361344537815"), D("0.1187648456057007")),
+        (D("0.9159663865546218"), D("0.1187648456057007")),
+    )
+    assert scale_from_calibration(Calibration(a, b, D("10")), D("0.7075")) == D("12.02020202")
+    got = measure(Shape("LINEAR", [a, (D("0.5"), D("0.3"))]), Scale(D("12.02020202"), "m", D("0.7075"))).qty
+    assert got is not None and got.as_tuple().exponent == -6
