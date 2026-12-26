@@ -57,3 +57,14 @@ commits the "published" mark only after the handler returns. A failing handler r
 the relay retries with backoff, so later events wait and order holds. Delivery is at least once: handlers
 dedupe on the event id. Topics with no handler are never taken and stay queued. No handlers are
 registered yet; which events send email is still to be decided.
+
+## End-to-end stack (Sprint 2 S8)
+
+`tools/e2e_stack.py` runs the stack the frontend's browser suite (`shasmi` repo, `apps/e2e`) talks to: the
+local Supabase stack, a fresh `shasmi_e2e` database migrated to head, and `shasmi serve --profile cloud`,
+`shasmi worker` and `shasmi relay` on it (logs in `.e2e/`). Passwords are random per run; keys come from
+`supabase status`. `up` prints the variables the suite reads, `seed-perf` adds a member and a priced
+10,000-line BOQ for the grid budgets, `restore-drill` backs up the suite's database with `ops/db/dbops.py`,
+restores it into a fresh PG17 + pgvector container, runs dbops' checks plus project totals and the audit
+chain, and (`--log`) appends the row to `docs/runbooks/drill-log.md`; `down` stops the processes. From the
+frontend repo: `pnpm e2e` (flows) or `pnpm e2e:all` (flows, grid budgets, restore drill).
