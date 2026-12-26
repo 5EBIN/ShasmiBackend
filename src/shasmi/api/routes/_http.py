@@ -177,7 +177,10 @@ def if_match(request: Request) -> int:
     tag = raw.strip()
     if len(tag) > 24 or not (tag.startswith('"') and tag.endswith('"') and tag[1:-1].isdigit()):
         raise ShasmiError(ProblemType.PRECONDITION_FAILED, 'If-Match must be a strong ETag like "3"')
-    return int(tag[1:-1])
+    version = int(tag[1:-1])
+    if version < 1:  # versions start at 1, so "0" can never match (and the command envelope refuses it)
+        raise ShasmiError(ProblemType.PRECONDITION_FAILED, "No version 0 exists", 'versions start at "1"')
+    return version
 
 
 def _idempotency(request: Request, payload: Mapping[str, Any]) -> IdempotentRequest:

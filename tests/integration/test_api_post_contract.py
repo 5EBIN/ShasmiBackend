@@ -240,6 +240,7 @@ def test_claims_defaults_and_indices(app: FastAPI, world: World) -> None:
     p, _, rev = _tender(est)
     preset = boss.get("/settings/contract-defaults").json()
     assert preset["version"] == 1 and preset["rules"]["retention_pct"] == "10"
+    assert boss.patch("/settings/contract-defaults", {"retention_pct": "5"}, 0).status_code == 412
     r = boss.patch("/settings/contract-defaults", {"retention_pct": "5", "indexation_enabled": True}, 1)
     assert r.status_code == 200, r.text
     assert (
